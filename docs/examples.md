@@ -2,6 +2,10 @@
 
 Tap a file to inspect it in the read-only pane. Select text to copy. Execution always requires a separate MAIN load and deliberate start. Use fresh offsets and check extents first.
 
+## Commissioning drawings
+
+Open `nc_files/commissioning` from the program loader. File 00 moves the axes without a plasma request. Files 01–50 progress from basic shapes through brackets and curved links to complex flanges. Each file uses the same G54 work area. Check fresh stock, origin and preview for every part. The cutting programs use 3000 mm/min with 1.5 mm kerf already included. See `docs/commissioning-parts.pdf` for the illustrated catalogue and `docs/commissioning-parts.csv` for the path limits and pierce counts.
+
 ## Position and cut
 
 - [Basic motion](../nc_files/basic_motion.ngc) • F2000. A 400 × 300 mm XY rectangle starting at 100,100. No CycleStart output. The GUI still requires arm to run.

@@ -20,6 +20,10 @@ and [current audit](docs/audit.md).
 Use the [standalone CAM posts](postprocessors/README.md) for FreeCAD, SheetCam and Fusion.
 Check the [operator setup](docs/cam-postprocessors.md) before simulation.
 
+The [commissioning set](docs/commissioning-parts.md) includes 50 individual
+cutting programs and a no-cut position check in `nc_files/commissioning`.
+Choose a drawing from the [illustrated catalogue](docs/commissioning-parts.pdf).
+
 ## Start the simulation
 
 ```bash
