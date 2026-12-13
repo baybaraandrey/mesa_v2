@@ -508,6 +508,42 @@ def single():
             pass
 
 
+def shapes():
+    yield from mdi("G0 X40 Y40")
+    w.simStartupDelay.setValue(.1)
+    w.simRetractDelay.setValue(.15)
+    c = self.conversation
+    for key, value in dict(x=40, y=40, width=20, height=12, diameter=16, radius=3, outer=32,
+                           inner=10, pitch=22, holes=3, hole=4, sides=5, kerf=.5, angle=20,
+                           lead_in=.5, lead_out=.5, feed=3000).items():
+        c.inputs[key].setValue(value)
+    for i in range(c.shape.count()):
+        w.mainTabs.setCurrentIndex(self.conversation_index)
+        yield 250
+        c.shape.setCurrentIndex(i)
+        pos = s.actual_position[:2]
+        click(c.buttons[0])
+        yield 700
+        assert c.valid() and pos == s.actual_position[:2] and idle(), (c.note.text(), w.bounds.text())
+        assert not w.btn_run.isEnabled()
+        job = self.generated[c.draft][0]
+        print("shape", job.name, len(job.contours), self.check.box)
+        if i == 4:
+            capture("_conversation")
+        click(c.buttons[2])
+        yield 350
+        live = i % 2 == 0
+        channel = 0 if live else 1
+        count = pulses(channel)
+        yield from start(live)
+        yield from wait(idle, 28)
+        yield 400
+        assert not pin("status-fault") and pulses(channel)-count == len(job.contours)
+        end = job.contours[-1][-1].split()[1:3]
+        for v, goal in zip(s.actual_position, end):
+            near(v, float(goal[1:]))
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -519,7 +555,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 

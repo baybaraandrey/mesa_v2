@@ -19,7 +19,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from qtvcp.core import Action, Info, Status
 from preflight import Preflight, setup, violations, digest
 from cut_jobs import line_job, machine_point
-from cut_forms import single_dialog
+from cut_forms import single_dialog, Conversation
 from mesa_reference import Reference
 
 
@@ -280,8 +280,14 @@ class HandlerClass:
         else:
             w.leftPages.removeWidget(w.simulationTab)
             w.rightPages.removeWidget(w.simStatusFrame)
+        self.preview_only = None
+        self.conversation = Conversation(self)
+        self.conversation_index = w.mainTabs.addTab("CONVERSATIONAL")
+        w.leftPages.addWidget(QtWidgets.QWidget())
+        w.rightPages.addWidget(self.conversation)
         self.reference = Reference(w, PROJECT_ROOT)
-        w.mainTabs.currentChanged.connect(w.leftPages.setCurrentIndex)
+        w.mainTabs.currentChanged.connect(
+            lambda i: w.leftPages.setCurrentIndex(0 if i == self.conversation_index else i))
         w.mainTabs.currentChanged.connect(w.rightPages.setCurrentIndex)
         self.job_bar = QtWidgets.QHBoxLayout()
         w.centerLayout.addLayout(self.job_bar)
@@ -403,7 +409,7 @@ class HandlerClass:
             raise ValueError(str(exc)) from exc
 
     def _can_frame(self):
-        return (self.simulation and self.frame_mode is None and self._can_touch()
+        return (self.preview_only != self.loaded_program and self.simulation and self.frame_mode is None and self._can_touch()
                 and not self._pin("torch-enabled") and not self._pin("status-armed")
                 and self._pin("dry-permission") and self._pin("gui-alive")
                 and not self._pin("phc-cycle-start-request") and STATUS.stat.feedrate > 0
@@ -531,7 +537,7 @@ class HandlerClass:
         if self._pin("status-fault") or self._pin("status-recovery-required"):
             self._message("PHC fault/recovery blocks automatic execution")
             return
-        if not self.check.valid(self.loaded_program, verify=True):
+        if self.preview_only == self.loaded_program or not self.check.valid(self.loaded_program, verify=True):
             self._message("Check program limits and reload before Run")
             return
         ACTION.SET_AUTO_MODE()
@@ -720,7 +726,10 @@ class HandlerClass:
             bounds = f"WITHIN LIMITS   X {x:.2f} … {xx:.2f}    Y {y:.2f} … {yy:.2f} mm"
         self.w.bounds.setText(bounds)
         self._set_property(self.w.bounds, "invalidPath", not valid)
-        self.w.btn_run.setEnabled(valid and machine_on and homed and stopped and bool(self.loaded_program)
+        self.conversation.buttons[0].setEnabled(self._can_prepare())
+        for button in self.conversation.buttons[1:]:
+            button.setEnabled(bool(self.conversation.valid()))
+        self.w.btn_run.setEnabled(self.preview_only != self.loaded_program and valid and machine_on and homed and stopped and bool(self.loaded_program)
                                   and bool(self._pin("status-cut-permitted")) and not fault and not recovery)
         self.w.btn_pause.setEnabled(not idle and stat.task_mode == linuxcnc.MODE_AUTO and not stat.paused)
         self.w.btn_abort.setEnabled(self.frame_mode is not None or not idle or bool(self.touch) or not stat.inpos)
