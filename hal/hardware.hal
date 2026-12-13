@@ -68,13 +68,3 @@ net x-home-neg-limit hm2_[MESA](BOARD).0.inmux.00.input-00-not => joint.0.neg-li
 net x-pos-limit hm2_[MESA](BOARD).0.inmux.00.input-01-not => joint.0.pos-lim-sw-in
 net y-home-neg-limit hm2_[MESA](BOARD).0.inmux.00.input-02-not => joint.1.neg-lim-sw-in joint.1.home-sw-in
 net y-pos-limit hm2_[MESA](BOARD).0.inmux.00.input-03-not => joint.1.pos-lim-sw-in
-
-# Preserve the positive-limit protection while HOME_IGNORE_LIMITS masks limits.
-loadrt logic names=x-home-pos-limit-gate,y-home-pos-limit-gate personality=0x102,0x102
-net x-pos-limit => x-home-pos-limit-gate.in-00
-net x-homing joint.0.homing => x-home-pos-limit-gate.in-01
-net x-home-pos-limit-fault x-home-pos-limit-gate.and => joint.0.amp-fault-in
-net y-pos-limit => y-home-pos-limit-gate.in-00
-net y-homing joint.1.homing => y-home-pos-limit-gate.in-01
-net y-home-pos-limit-fault y-home-pos-limit-gate.and => joint.1.amp-fault-in
-

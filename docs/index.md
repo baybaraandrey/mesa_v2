@@ -3,6 +3,7 @@
 **Simulation only.** Production enable is blocked. The physical table, PHC, drives, plasma source and independent safety circuits require verification.
 
 ## Operating the screen
+- [Bounds and Torch](job-safety.md) explains path checks and dry-run isolation.
 
 - [Quick Start](quick-start.md) guides a first simulated job.
 - [Operator Manual](operator-manual.md) covers movement, offsets, preview and interruption.

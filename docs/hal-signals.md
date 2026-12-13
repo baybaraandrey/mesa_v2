@@ -4,9 +4,69 @@
 
 Each entry gives type, source → readers and the condition or value. Gate expressions describe normal and fault states alike. AND drops if any input drops. OR asserts if any cause asserts. Latches retain their state between events and reset wins. For shared nets, sim and hm2 endpoints are alternatives. A pin on the simulation panel is observational unless shown as a producer. Index pins exchange state bidirectionally.
 
+**disarm-all** · bit\
+disarm-any.or → phc-armed-latch.reset\
+manual-disarm OR phc-disarm-state
+
+**disarm-request** · bit\
+mesav2.disarm-request → disarm-manual.in-00\
+Operator disarm while idle. No reset or restart.
+
+**dry-cycle-start** · bit\
+dry-command.and → dry-ready-delay.in, mesav2.dry-cycle-start\
+dry-qualified AND phc-logical-start
+
+**dry-isolated** · bit\
+sim true / hardware false → dry-safe.in-00\
+Virtual permission only. Physical independent isolation unavailable.
+
+**dry-job** · bit\
+job-mode.out-not → dry-permit.in-00\
+Inverse of live-job
+
+**dry-permission** · bit\
+dry-safe.and → mode-permit.in-01, dry-permit.in-01, mesav2.dry-permission\
+dry-isolated AND phc-retract-complete-raw AND phc-motion-ready-low
+
+**dry-qualified** · bit\
+dry-permit.and → mode-invalid.in-01, dry-command.in-00, dry-return.in-00\
+dry-job AND dry-permission AND gui-alive AND torch-off
+
+**dry-ready** · bit\
+dry-ready-delay.out → ready-select.in-01, mesav2.dry-ready\
+150 ms qualified dry request only. Immediate drop on loss.
+
+**dry-retracted** · bit\
+dry-return-delay.out → return-select.in-01, mesav2.dry-retracted\
+150 ms after a dry request ends. Immediate drop when cycle clears.
+
+**dry-return-request** · bit\
+dry-return.and → dry-return-delay.in\
+dry-qualified AND phc-retraction-pending-state
+
 **estop-loop** · bit\
 iocontrol.0.user-enable-out → iocontrol.0.emc-enable-in\
 Simulation software enable loop. No physical equivalent.
+
+**gui-alive** · bit\
+gui-watch.out → torch-accept.in-05, mode-arm.in-02, live-permit.in-02, dry-permit.in-02, mesav2.gui-alive\
+Retriggered 1.5 s watchdog. Missing blocks arming.
+
+**gui-heartbeat** · bit\
+mesav2.gui-heartbeat → gui-watch.in\
+Alternating Qt update bit. No edges for 1.5 s trips an armed job.
+
+**gui-stale** · bit\
+gui-watch.out-not → torch-reset.in-03\
+Heartbeat absent or expired. Clears torch permission.
+
+**job-ready** · bit\
+ready-select.or → motion.digital-in-00, phc-ready-established-latch.set, mesav2.job-ready\
+phc-motion-ready-valid OR dry-ready
+
+**job-retracted** · bit\
+return-select.or → phc-not-retract.in, phc-valid-retract-a.in0\
+live-retracted OR dry-retracted
 
 **joint-0-enable** · bit\
 joint.0.amp-enable-out → pid.x.enable, hm2_7i97.0.pwmgen.00.enable\
@@ -56,9 +116,41 @@ Measured mm. Tracking error can trip motion.
 joint.1.motor-pos-cmd → joint.1.motor-pos-fb\
 Simulated command feedback. No drive errors modeled.
 
+**live-job** · bit\
+job-mode.out → live-permit.in-00, live-return.in-00\
+Torch state captured on arm and retained through retraction.
+
+**live-qualified** · bit\
+live-permit.and → mode-invalid.in-00, live-command.in-00\
+live-job AND torch-enabled AND gui-alive
+
+**live-retracted** · bit\
+live-return.and → return-select.in-00\
+live-job AND phc-retract-complete-raw
+
 **machine-enabled** · bit\
 motion.motion-enabled → phc-operating-permission.in0\
 Motion ON. Loss removes permission.
+
+**manual-disarm** · bit\
+disarm-manual.and → disarm-any.in-00\
+disarm-request AND phc-program-idle AND phc-clear-state AND phc-request-low
+
+**mode-arm-ok** · bit\
+mode-arm.and → phc-arm-set.in0\
+mode-available AND phc-arm-qualified AND gui-alive
+
+**mode-available** · bit\
+mode-permit.or → mode-arm.in-00\
+torch-enabled OR dry-permission
+
+**mode-fault** · bit\
+mode-stop.and → mode-trip.in-00\
+mode-missing AND phc-armed
+
+**mode-missing** · bit\
+mode-invalid.nor → mode-stop.in-00\
+live-qualified NOR dry-qualified
 
 **phc-abort-request** · bit\
 phc-abort-output.out → halui.abort\
@@ -85,7 +177,7 @@ phc-arm-error-safe.out → phc-arm-press.in1\
 phc-arm-safe-reference-state AND phc-error-clear
 
 **phc-arm-qualified** · bit\
-phc-arm-press.out → phc-arm-set.in0\
+phc-arm-press.out → mode-arm.in-01\
 phc-arm-rise AND phc-arm-error-safe-state
 
 **phc-arm-request** · bit\
@@ -105,15 +197,15 @@ phc-arm-safe.out → phc-arm-safe-reference.in0\
 phc-interlock AND phc-request-low
 
 **phc-arm-set-pulse** · bit\
-phc-arm-set.out → phc-armed-latch.set, phc-fault-latch.reset\
-phc-arm-qualified AND phc-idle-clear
+phc-arm-set.out → phc-armed-latch.set, phc-fault-latch.reset, job-mode.clk, return-reset.in-01\
+mode-arm-ok AND phc-idle-clear
 
 **phc-armed** · bit\
-phc-armed-latch.out → phc-pause-event.in0, phc-not-armed.in, phc-cut-permitted-a.in0, mesav2.status-armed\
+phc-armed-latch.out → phc-pause-event.in0, phc-not-armed.in, phc-cut-permitted-a.in0, mode-stop.in-01, mesav2.status-armed\
 Set by valid arm. End, trip or invalid reference disarms.
 
 **phc-armed-reset-state** · bit\
-phc-armed-reset.out → phc-disarm.in0\
+phc-armed-reset.out → phc-disarm.in0, torch-reset.in-00\
 phc-not-operating-state OR phc-fault-event
 
 **phc-auto-corner-hold** · bit\
@@ -149,7 +241,7 @@ phc-below-hold-level.out → phc-auto-hold-set.in0\
 Actual below activation speed. Requests automatic hold in cut.
 
 **phc-clear-state** · bit\
-phc-clear-idle.out → phc-arm-idle.in0, phc-start-safe.in1\
+phc-clear-idle.out → phc-arm-idle.in0, phc-start-safe.in1, disarm-manual.in-02\
 phc-cycle-clear AND phc-recovery-clear
 
 **phc-clearance-ack-a-state** · bit\
@@ -224,6 +316,10 @@ phc-cycle-command-a-state AND phc-cut-permitted-state
 phc-cycle-command-c.out → phc-cycle-start-gate.in0\
 phc-cycle-command-b-state AND phc-error-clear
 
+**phc-cycle-fault** · bit\
+phc-fault-or-9.out → mode-trip.in-01\
+phc-fault-or-8-state OR phc-bad-cut-reference
+
 **phc-cycle-reset-a-state** · bit\
 phc-cycle-reset-a.out → phc-cycle-reset.in0\
 phc-retract-complete-valid OR phc-clearance-ack-safe-state
@@ -233,19 +329,19 @@ phc-cycle-reset.out → phc-retract-low-latch.reset, phc-cycle-latch.reset, phc-
 phc-cycle-reset-a-state OR phc-not-operating-state
 
 **phc-cycle-start** · bit\
-phc-cycle-start-gate.out → phc-ready-valid.in1, phc-startup-wait.in0, phc-cut-valid-a.in1, mesav2.status-cycle-start, sim-startup-a.in0, sim-not-cycle-start.in, sim-unretracted-latch.set, mesav2.sim-status-cycle-start, hm2_7i97.0.ssr.00.out-00\
+live-command.and → phc-ready-valid.in1, phc-startup-wait.in0, phc-cut-valid-a.in1, phc-ready-loss-a.in1, mesav2.status-cycle-start, sim-startup-a.in0, sim-not-cycle-start.in, sim-unretracted-latch.set, mesav2.sim-status-cycle-start, hm2_7i97.0.ssr.00.out-00\
 Qualified start only. Drops on request removal, loss or trip.
 
 **phc-cycle-start-request** · bit\
-motion.digital-out-00 → phc-not-request.in, phc-request-rising.in, phc-cycle-command-a.in1, phc-retained-request-event.in0, phc-ready-loss-a.in1\
+motion.digital-out-00 → phc-not-request.in, phc-request-rising.in, phc-cycle-command-a.in1, phc-retained-request-event.in0, mesav2.phc-cycle-start-request\
 M64 P0 sets, M65 P0 clears. A retained request cannot re-arm.
 
 **phc-disarm-state** · bit\
-phc-disarm.out → phc-armed-latch.reset\
+phc-disarm.out → disarm-any.in-01\
 phc-armed-reset-state OR phc-job-end-or-invalid
 
 **phc-error-clear** · bit\
-phc-not-error.out → phc-arm-error-safe.in1, phc-fresh-start.in1, phc-cycle-command-c.in1\
+phc-not-error.out → phc-arm-error-safe.in1, phc-fresh-start.in1, phc-cycle-command-c.in1, torch-accept.in-06\
 Inverse of phc-error-raw
 
 **phc-error-raw** · bit\
@@ -253,8 +349,8 @@ mesav2.sim-error / hm2_7i97.0.inmux.00.input-09 → motion.digital-in-01, phc-fa
 Normal low. High forces a latched fault.
 
 **phc-fault-event** · bit\
-phc-fault-or-9.out → phc-fault-latch.set, phc-armed-reset.in1, phc-recovery-set.in1\
-phc-fault-or-8-state OR phc-bad-cut-reference
+mode-trip.or → phc-fault-latch.set, phc-armed-reset.in1, phc-recovery-set.in1\
+mode-fault OR phc-cycle-fault
 
 **phc-fault-latched** · bit\
 phc-fault-latch.out → phc-not-fault.in, phc-abort-output.in0, phc-feed-inhibit-b.in1, mesav2.status-fault\
@@ -305,7 +401,7 @@ phc-feed-inhibit-b.out → phc-feed-inhibit-c.in0\
 phc-feed-inhibit-a-state OR phc-fault-latched
 
 **phc-fresh-start-pulse** · bit\
-phc-fresh-start.out → phc-cycle-latch.set, phc-retract-confirmed-latch.reset, phc-not-fresh-start.in, phc-start-or-continue.in1\
+phc-fresh-start.out → phc-cycle-latch.set, phc-not-fresh-start.in, phc-start-or-continue.in1, return-reset.in-00\
 phc-start-ready-low-state AND phc-error-clear
 
 **phc-gui-manual-corner-request** · bit\
@@ -321,11 +417,11 @@ phc-hold-release-level.out → phc-above-release-level.in0\
 0.95 × reference in mm/s. Independent of override.
 
 **phc-idle-clear** · bit\
-phc-arm-idle.out → phc-arm-set.in1\
+phc-arm-idle.out → phc-arm-set.in1, torch-accept.in-01\
 phc-clear-state AND phc-program-idle
 
 **phc-idle-rise** · bit\
-phc-idle-edge.out → phc-stop-or-invalid.in0\
+phc-idle-edge.out → phc-stop-or-invalid.in0, torch-reset.in-01\
 Rising pulse of phc-program-idle
 
 **phc-inhibit-sustained** · bit\
@@ -333,7 +429,7 @@ phc-feed-inhibit-c.out → phc-inhibit-immediate.in0\
 phc-feed-inhibit-b-state OR phc-recovery-required
 
 **phc-interlock** · bit\
-phc-operating-permission.out → phc-not-operating.in, phc-arm-safe.in0, phc-clearance-ack-safe.in1, phc-cut-permitted-b.in1, mesav2.status-interlock, sim-startup-a.in1, sim-retract-b.in1, mesav2.sim-status-interlock, hm2_7i97.0.ssr.00.out-02\
+phc-operating-permission.out → phc-not-operating.in, phc-arm-safe.in0, phc-clearance-ack-safe.in1, phc-cut-permitted-b.in1, torch-accept.in-04, mesav2.status-interlock, sim-startup-a.in1, sim-retract-b.in1, mesav2.sim-status-interlock, hm2_7i97.0.ssr.00.out-02\
 Machine enabled and communication healthy. Process trips do not open it.
 
 **phc-invalid-start-fault** · bit\
@@ -348,6 +444,10 @@ phc-idle-rise OR phc-reference-invalid
 phc-jog-inhibit.out → motion.jog-inhibit, motion.jog-stop, motion.homing-inhibit\
 phc-cycle-active OR phc-recovery-required
 
+**phc-logical-start** · bit\
+phc-cycle-start-gate.out → live-command.in-01, dry-command.in-01\
+phc-cycle-command-c-state AND phc-unpaused
+
 **phc-manual-corner-hold** · bit\
 phc-manual-hold-any.out → phc-manual-hold-output.in0\
 phc-manual-corner-request OR phc-gui-manual-corner-request
@@ -361,7 +461,7 @@ phc-manual-hold-output.out → phc-corner-hold-any.in0\
 phc-manual-corner-hold AND phc-valid-cut-condition
 
 **phc-motion-ready-low** · bit\
-phc-not-ready.out → phc-start-ready-low.in1, phc-ready-loss-event.in1, phc-startup-wait.in1\
+phc-not-ready.out → phc-start-ready-low.in1, phc-ready-loss-event.in1, phc-startup-wait.in1, dry-safe.in-02\
 Inverse of phc-motion-ready-raw
 
 **phc-motion-ready-raw** · bit\
@@ -369,7 +469,7 @@ sim-ready-output.out / hm2_7i97.0.inmux.00.input-08 → phc-not-ready.in, phc-re
 Expected low before each start, high during cutting. Stale high or loss trips.
 
 **phc-motion-ready-valid** · bit\
-phc-ready-valid.out → motion.digital-in-00, phc-ready-established-latch.set\
+phc-ready-valid.out → ready-select.in-00\
 phc-motion-ready-raw AND phc-cycle-start
 
 **phc-no-fault** · bit\
@@ -381,7 +481,7 @@ phc-request-rising.out-invert → phc-continue.in1\
 Except on rise of phc-cycle-start-request
 
 **phc-not-armed-state** · bit\
-phc-not-armed.out → phc-retained-request-event.in1\
+phc-not-armed.out → phc-retained-request-event.in1, torch-accept.in-03\
 Inverse of phc-armed
 
 **phc-not-cut-valid-state** · bit\
@@ -421,7 +521,7 @@ phc-not-program-idle.out → phc-abort-output.in1\
 Inverse of phc-program-idle
 
 **phc-program-idle** · bit\
-halui.program.is-idle → phc-arm-idle.in1, phc-ack-idle.in1, phc-idle-edge.in, phc-abort-event.in1, phc-not-program-idle.in\
+halui.program.is-idle → phc-arm-idle.in1, phc-ack-idle.in1, phc-idle-edge.in, phc-abort-event.in1, phc-not-program-idle.in, disarm-manual.in-01\
 HALUI idle. A sustained idle with a live cycle trips.
 
 **phc-program-paused** · bit\
@@ -437,12 +537,12 @@ phc-ready-established-latch.out → phc-ready-loss-a.in0, phc-cut-valid-a.in0, p
 Ready accepted this cycle. Subsequent loss while requested trips.
 
 **phc-ready-loss** · bit\
-phc-ready-loss-event.out → phc-fault-or-2.in0\
+phc-ready-loss-event.out → phc-fault-or-2.in0, mesav2.phc-ready-loss\
 phc-ready-loss-a-state AND phc-motion-ready-low
 
 **phc-ready-loss-a-state** · bit\
 phc-ready-loss-a.out → phc-ready-loss-event.in0\
-phc-ready-established AND phc-cycle-start-request
+phc-ready-established AND phc-cycle-start
 
 **phc-recovery-clear** · bit\
 phc-recovery-latch.out-not → phc-clear-idle.in1\
@@ -473,7 +573,7 @@ mesav2.reference-velocity → phc-reference-valid-comparator.in1, phc-hold-activ
 Nominal mm/s. Missing or invalid prevents cutting.
 
 **phc-request-low** · bit\
-phc-not-request.out → phc-arm-safe.in1, phc-clearance-ack-a.in1, phc-retraction-pending.in1\
+phc-not-request.out → phc-arm-safe.in1, phc-clearance-ack-a.in1, phc-retraction-pending.in1, torch-accept.in-02, disarm-manual.in-03\
 Inverse of phc-cycle-start-request
 
 **phc-request-rise** · bit\
@@ -485,7 +585,7 @@ phc-retained-request-event.out → phc-fault-or-6.in1\
 phc-cycle-start-request AND phc-not-armed-state
 
 **phc-retract-complete-raw** · bit\
-sim-retract-stuck.out / hm2_7i97.0.inmux.00.input-10 → phc-not-retract.in, phc-valid-retract-a.in0, mesav2.status-retract-complete, mesav2.sim-status-retract\
+sim-retract-stuck.out / hm2_7i97.0.inmux.00.input-10 → dry-safe.in-01, live-return.in-01, mesav2.status-retract-complete, mesav2.sim-status-retract\
 Expect low then high after stop. Stale high blocks confirmation.
 
 **phc-retract-complete-valid** · bit\
@@ -493,12 +593,12 @@ phc-valid-retract.out → phc-not-valid-retract.in, phc-retract-confirmed-latch.
 phc-valid-retract-a-state AND phc-retraction-pending-state
 
 **phc-retract-confirmed** · bit\
-phc-retract-confirmed-latch.out → motion.digital-in-02\
+phc-retract-confirmed-latch.out → motion.digital-in-02, mesav2.phc-retract-confirmed\
 Holds a valid completion for P2. Resets at fresh start.
 
 **phc-retract-low** · bit\
 phc-not-retract.out → phc-retract-low-event.in1\
-Inverse of phc-retract-complete-raw
+Inverse of job-retracted
 
 **phc-retract-low-event-state** · bit\
 phc-retract-low-event.out → phc-retract-low-latch.set\
@@ -509,7 +609,7 @@ phc-retract-low-latch.out → phc-valid-retract-a.in1\
 Sampled low in pending retract. Discarded at cycle reset.
 
 **phc-retract-timeout** · bit\
-phc-retract-timer.out → phc-fault-or-2.in1\
+phc-retract-timer.out → phc-fault-or-2.in1, mesav2.phc-retract-timeout\
 10 s continuous retract wait trips.
 
 **phc-retract-wait-state** · bit\
@@ -517,7 +617,7 @@ phc-retract-wait.out → phc-retract-timer.in\
 phc-retraction-pending-state AND phc-not-valid-retract-state
 
 **phc-retraction-pending-state** · bit\
-phc-retraction-pending.out → phc-retract-low-event.in0, phc-valid-retract.in1, phc-retract-wait.in0, phc-feed-inhibit-a.in1, mesav2.status-retraction-pending\
+phc-retraction-pending.out → phc-retract-low-event.in0, phc-valid-retract.in1, phc-retract-wait.in0, phc-feed-inhibit-a.in1, dry-return.in-01, mesav2.status-retraction-pending\
 phc-cycle-active AND phc-request-low
 
 **phc-start-armed-state** · bit\
@@ -537,7 +637,7 @@ phc-startup-inhibit.out → phc-feed-inhibit-a.in0\
 phc-cycle-active AND phc-not-ready-established-state
 
 **phc-startup-timeout** · bit\
-phc-startup-timer.out → phc-fault-or-1.in1\
+phc-startup-timer.out → phc-fault-or-1.in1, mesav2.phc-startup-timeout\
 30 s continuous startup wait trips.
 
 **phc-startup-wait-state** · bit\
@@ -554,7 +654,11 @@ phc-cut-valid-a-state AND phc-reference-valid
 
 **phc-valid-retract-a-state** · bit\
 phc-valid-retract-a.out → phc-valid-retract.in0\
-phc-retract-complete-raw AND phc-retract-low-seen
+job-retracted AND phc-retract-low-seen
+
+**return-reset-state** · bit\
+return-reset.or → phc-retract-confirmed-latch.reset\
+phc-fresh-start-pulse OR phc-arm-set-pulse OR torch-accepted
 
 **sim-cycle-start-off** · bit\
 sim-not-cycle-start.out → sim-retract-a.in1\
@@ -647,6 +751,34 @@ Acknowledges virtual change. No motion or hardware.
 **tool-prepare-loop** · bit\
 iocontrol.0.tool-prepare → iocontrol.0.tool-prepared\
 Acknowledges virtual tool preparation. No physical changer.
+
+**torch-accepted** · bit\
+torch-accept.and → torch-latch.set, return-reset.in-02\
+torch-rise AND phc-idle-clear AND phc-request-low AND phc-not-armed-state AND phc-interlock AND gui-alive AND phc-error-clear
+
+**torch-disable** · bit\
+mesav2.torch-disable → torch-reset.in-02\
+Disable request. Live interruption trips the frozen mode.
+
+**torch-enabled** · bit\
+torch-latch.out → job-mode.data, mode-permit.in-00, live-permit.in-01, mesav2.torch-enabled\
+Explicit enable accepted while idle and disarmed. Trips and completed jobs clear.
+
+**torch-off** · bit\
+torch-latch.out-not → dry-permit.in-03\
+Inverse of torch-enabled
+
+**torch-request** · bit\
+mesav2.torch-request → torch-edge.in\
+Deliberate enable pulse only. Never a start.
+
+**torch-reset-state** · bit\
+torch-reset.or → torch-latch.reset\
+phc-armed-reset-state OR phc-idle-rise OR torch-disable OR gui-stale
+
+**torch-rise** · bit\
+torch-edge.out → torch-accept.in-00\
+Rising pulse of torch-request
 
 **x-home-neg-limit** · bit\
 hm2_7i97.0.inmux.00.input-00-not → joint.0.neg-lim-sw-in, joint.0.home-sw-in\

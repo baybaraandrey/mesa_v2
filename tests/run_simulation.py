@@ -17,6 +17,14 @@ def copy_simulation(work):
         shutil.copytree(ROOT / folder, work / folder)
     for name in ("simulation.ini", "tool.tbl"):
         shutil.copyfile(ROOT / name, work / name)
+    # Observe every servo sample with native counters in the disposable copy.
+    with (work / "hal/sim_phc.hal").open("a") as out:
+        print("loadrt encoder num_chan=4", file=out)
+        for i, signal_name in enumerate(("phc-cycle-start", "dry-ready", "dry-retracted", "phc-motion-ready-valid")):
+            print(f"setp encoder.{i}.counter-mode true", file=out)
+            print(f"net {signal_name} => encoder.{i}.phase-A", file=out)
+        print("addf encoder.update-counters servo-thread", file=out)
+        print("addf encoder.capture-position servo-thread", file=out)
     # Start with fresh simulation offsets, never the operator's parameter file.
     (work / "simulation.var").touch()
 
@@ -25,7 +33,7 @@ def main():
     if Path("/tmp/linuxcnc.lock").exists() or not os.getenv("DISPLAY"):
         raise SystemExit("Requires an unused LinuxCNC session and a test DISPLAY")
     suite = sys.argv[1] if len(sys.argv) == 2 else "controls"
-    if suite not in ("boundaries", "controls", "faults", "examples", "limits"):
+    if suite not in ("torch", "boundaries", "controls", "faults", "examples", "limits"):
         raise SystemExit("Choose controls, faults, limits or examples")
     with tempfile.TemporaryDirectory(prefix="mesav2-test-") as tmp:
         work = Path(tmp)

@@ -9,6 +9,7 @@ SECTIONS = (
     ("Overview", "index.md"),
     ("Quick Start", "quick-start.md"),
     ("Operator Manual", "operator-manual.md"),
+    ("Bounds and Torch", "job-safety.md"),
     ("Architecture", "architecture.md"),
     ("PHC Interface", "phc-interface.md"),
     ("Mesa Wiring", "mesa-wiring.md"),

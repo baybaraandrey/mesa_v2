@@ -18,7 +18,7 @@
 
 ## Run and finish
 
-9. Check clearance, Error off and Motion Ready low. Press **RESET / ARM**. Confirm Cut permitted. Arming by itself must leave CycleStart off.
+9. Leave TORCH DISABLED for a dry run. For the simulated PHC handshake tap TORCH DISABLED while disarmed to enable it. Check [Bounds and Torch](job-safety.md). Check clearance, Error off and Motion Ready low. Press **RESET / ARM**. Confirm Cut permitted. Arming by itself must leave CycleStart off.
 10. Press **CYCLE START**. Expect positioning, CycleStart, Motion Ready, a square, CycleStart off and retract confirmation. Wait for idle. The job disarms on completion.
 11. For an interruption follow [Recovery](phc-interface.md). Do not continue a partially cut job blindly.
 12. Once idle and clear, turn POWER off, assert E-STOP and close the screen. Follow the site's isolation procedure on any physical equipment.

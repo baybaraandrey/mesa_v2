@@ -106,6 +106,9 @@ class _ScreenEvents(QtCore.QObject):
 
 class HandlerClass:
     INPUT_PINS = (
+        "torch-enabled", "dry-permission", "dry-cycle-start", "dry-ready", "dry-retracted",
+        "job-ready", "phc-retract-confirmed", "phc-cycle-start-request", "phc-startup-timeout",
+        "phc-retract-timeout", "phc-ready-loss", "gui-alive",
         "status-cycle-start", "status-corner-hold", "status-interlock",
         "status-motion-ready", "status-error", "status-retract-complete",
         "status-cut-permitted", "status-fault", "status-retraction-pending",
@@ -116,6 +119,7 @@ class HandlerClass:
     )
     FLOAT_INPUT_PINS = ("status-current-velocity",)
     OUTPUT_PINS = (
+        "torch-request", "torch-disable", "gui-heartbeat", "disarm-request",
         "phc-arm", "clearance-ack", "manual-corner-hold", "sim-error",
         "sim-ready-loss", "sim-missing-ready", "sim-missing-retract",
         "sim-stuck-ready", "sim-stuck-retract",
@@ -191,6 +195,8 @@ class HandlerClass:
         for name in self.OUTPUT_PINS:
             self.pins[name].set(False)
 
+        self.pins["torch-disable"].set(True)
+
     def _connect_controls(self):
         w = self.w
         w.btn_estop.clicked.connect(lambda: ACTION.SET_ESTOP_STATE(True))
@@ -220,7 +226,7 @@ class HandlerClass:
         w.viewFit.clicked.connect(self._fit_graphics)
         w.clearPlot.clicked.connect(lambda: ACTION.SET_GRAPHICS_VIEW("clear"))
         w.reloadProgram.clicked.connect(self._reload_program)
-        w.phcArm.clicked.connect(lambda: self._pulse("phc-arm"))
+        w.phcArm.clicked.connect(lambda: self._pulse("disarm-request" if self._pin("status-armed") else "phc-arm"))
         w.clearanceAck.clicked.connect(lambda: self._pulse("clearance-ack"))
         w.manualCornerHold.toggled.connect(
             lambda state: self.pins["manual-corner-hold"].set(bool(state))
@@ -272,6 +278,13 @@ class HandlerClass:
         self.reference = Reference(w, PROJECT_ROOT)
         w.mainTabs.currentChanged.connect(w.leftPages.setCurrentIndex)
         w.mainTabs.currentChanged.connect(w.rightPages.setCurrentIndex)
+        self.job_bar = QtWidgets.QHBoxLayout()
+        w.centerLayout.addLayout(self.job_bar)
+        w.torch = QtWidgets.QPushButton()
+        w.torch.setFixedHeight(44)
+        w.torch.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
+        w.torch.clicked.connect(self._toggle_torch)
+        self.job_bar.addWidget(w.torch, 3)
         self.check = Preflight(w.graphics, STATUS.stat, INFO.INI)
         w.bounds = QtWidgets.QLabel()
         w.bounds.setFixedHeight(23)
@@ -330,6 +343,12 @@ class HandlerClass:
     def _application_state_changed(self, state):
         if state != QtCore.Qt.ApplicationActive:
             self._stop_all_jogs()
+
+    def _toggle_torch(self):
+        if self._pin("torch-enabled"):
+            self._pulse("torch-disable")
+        elif self._materials_idle() and self._stationary() and not self._pin("status-armed"):
+            self._pulse("torch-request")
 
     def _toggle_machine(self):
         STATUS.stat.poll()
@@ -539,6 +558,13 @@ class HandlerClass:
         fault = bool(self._pin("status-fault"))
         recovery = bool(self._pin("status-recovery-required"))
         armed = bool(self._pin("status-armed"))
+        self.pins["gui-heartbeat"].set(not self._pin("gui-heartbeat"))
+        live = bool(self._pin("torch-enabled"))
+        self.w.torch.setEnabled(live or (machine_on and self._stationary() and not self.touch
+                                         and not armed and not self._pin("status-error")))
+        self.w.torch.setText("TORCH ENABLED • CUT" if live else "TORCH DISABLED • DRY RUN")
+        self._set_property(self.w.torch, "live", live)
+        self.w.phcArm.setText("DISARM" if armed else "RESET / ARM")
         self._set_property(self.w.btn_machine, "machineOn", machine_on)
         self._set_property(self.w.btn_estop, "estopped", int(stat.task_state) == linuxcnc.STATE_ESTOP)
         stopped = self._stationary() and not self.touch
@@ -562,7 +588,7 @@ class HandlerClass:
                                   and bool(self._pin("status-cut-permitted")) and not fault and not recovery)
         self.w.btn_pause.setEnabled(not idle and stat.task_mode == linuxcnc.MODE_AUTO and not stat.paused)
         self.w.btn_abort.setEnabled(not idle or bool(self.touch) or not stat.inpos)
-        self.w.phcArm.setEnabled(machine_on and stopped and not self._pin("status-error")
+        self.w.phcArm.setEnabled(machine_on and stopped and (live or self._pin("dry-permission")) and not self._pin("status-error")
                                  and self.w.nominalProgramFeed.value() > 0)
         for widget in (self.w.jogXMinus, self.w.jogXPlus, self.w.jogYMinus, self.w.jogYPlus):
             widget.setEnabled(machine_on and idle and not self.touch
@@ -639,6 +665,8 @@ class HandlerClass:
             message = "CHECK WCS — program specifies " + ", ".join(sorted(self.program_wcs))
         elif STATUS.stat.rotation_xy or any(STATUS.stat.g92_offset[:2]) or any(STATUS.stat.tool_offset[:2]):
             message = "CHECK OFFSETS — rotation, G52/G92 or tool offset active"
+        elif not self._pin("torch-enabled") and self._pin("dry-cycle-start"):
+            message = "DRY RUN — virtual Ready" if self._pin("dry-ready") else "DRY RUN — virtual startup"
         elif armed and self._pin("status-cycle-start"):
             message = "PHC ARMED — CycleStart active"
         elif armed:
@@ -685,7 +713,7 @@ class HandlerClass:
             "viewTop", "viewFit", "zoomIn", "zoomOut", "clearPlot", "reloadProgram",
             "feedOverrideValue", "rapidOverrideValue", "jogRateValue", "mdiLine",
             "coordValue", "homedValue", "previewMaterial", "actualFeedValue",
-            "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
+            "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
         )
         self.refresh_timer.stop()
         self._geometry_baseline = self._geometry_snapshot()

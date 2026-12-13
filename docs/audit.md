@@ -1,5 +1,7 @@
 # Audit and regression record
 
+This is the pre-extension audit. See [Bounds and Torch](job-safety.md) for the newer mode latch and [HAL Reference](hal-reference.md) for current connections.
+
 The Debian LinuxCNC 2.9.4 simulation uses native XY motion and QtVCP. All motion results below are simulated. The physical configuration remains disabled.
 
 ## Feed Override

@@ -4,7 +4,7 @@
 
 ## What the controller sees
 
-Logical 1 means asserted throughout V2. Verify electrical polarity independently using [Mesa Wiring](mesa-wiring.md).
+For the separate virtual handshake see [Bounds and Torch](job-safety.md). The physical sequence below applies with the torch enabled. Logical 1 means asserted throughout V2. Verify electrical polarity independently using [Mesa Wiring](mesa-wiring.md).
 
 | Signal | Direction at CNC | Asserted meaning |
 |---|---|---|

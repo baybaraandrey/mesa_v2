@@ -1,4 +1,5 @@
 """Loaded as a QtVCP rc file only by tests/run_simulation.py."""
+import hal
 import json
 import os
 import subprocess
@@ -66,7 +67,13 @@ def load(name, feed):
     yield 350
 
 
-def start():
+def start(live=True):
+    if live and not pin("torch-enabled"):
+        yield from wait(w.torch.isEnabled)
+        click(w.torch)
+        yield from wait(lambda: pin("torch-enabled"))
+    assert pin("torch-enabled") == live
+
     yield from wait(w.phcArm.isEnabled)
     click(w.phcArm)
     yield from wait(w.btn_run.isEnabled)
@@ -398,6 +405,47 @@ def faults():
         print("Stopped", case, s.actual_position[:2], pin("status-interlock"))
 
 
+def pulses(channel=0):
+    return hal.get_value(f"encoder.{channel}.rawcounts")
+
+
+def torch():
+    assert not pin("torch-enabled") and pin("status-interlock")
+    Path("nc_files/twice.ngc").write_text(
+        Path("nc_files/runtime_smoke.ngc").read_text().replace("M2", "") +
+        Path("nc_files/runtime_smoke.ngc").read_text().replace("o19", "o29"))
+    yield from load("twice", 3000)
+    yield from start(False)
+    yield from wait(lambda: pin("dry-ready"))
+    assert not w.torch.isEnabled()
+    self._pulse("torch-request")
+    w.feedOverride.setValue(50)
+    yield 450
+    assert not pin("torch-enabled") and not pin("status-motion-ready")
+    near(s.feedrate, .5)
+    yield from wait(idle, 15)
+    yield 400
+    print("dry", pulses(), pulses(1), pulses(2), pulses(3))
+    assert (pulses(), pulses(1), pulses(2), pulses(3)) == (0, 2, 2, 0)
+    assert not pin("status-fault")
+    yield from start()
+    yield from wait(lambda: pin("status-motion-ready"))
+    assert not pin("dry-ready")
+    click(w.torch)
+    yield from wait(lambda: idle() and pin("status-fault"))
+    yield from wait(lambda: not pin("status-cycle-active"))
+    assert not pin("torch-enabled") and pin("status-interlock") and pulses() == 1
+    yield from load("runtime_smoke", 3000)
+    yield from start()
+    yield from wait(lambda: pin("status-cycle-start"))
+    self.refresh_timer.stop()
+    yield 2100
+    self.refresh_timer.start()
+    yield 500
+    assert idle() and not pin("torch-enabled") and not pin("status-cycle-start") and pin("status-fault")
+    print("heartbeat loss", pulses(), pulses(1))
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -409,7 +457,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 

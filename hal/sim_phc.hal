@@ -55,3 +55,6 @@ addf sim-retract-timer servo-thread 12
 addf sim-unretracted-latch servo-thread 13
 addf sim-not-unretracted servo-thread 14
 addf sim-retract-stuck servo-thread 15
+
+# Virtual machine has no physical source.
+sets dry-isolated true
