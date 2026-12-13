@@ -76,18 +76,22 @@ class ConfigurationTests(unittest.TestCase):
             self.assertRegex(text, r"\(abort,\s*[^)]+\)", filename)
 
     def test_material_schema(self):
-        data = json.loads(self.read("materials/profiles.json"))
         required = {
             "id", "name", "material", "thickness_mm", "cutting_velocity_mm_min",
             "kerf_width_mm", "recommended_current_a",
             "recommended_arc_voltage_v", "recommended_pierce_height_mm",
             "recommended_cut_height_mm", "recommended_pierce_delay_s", "notes",
         }
-        self.assertEqual(1, data["schema_version"])
-        self.assertTrue(data["profiles"])
-        for profile in data["profiles"]:
-            self.assertTrue(required.issubset(profile))
-            self.assertGreater(profile["cutting_velocity_mm_min"], 0)
+        for filename in ("profiles.json", "machine_profiles.json"):
+            with self.subTest(filename=filename):
+                data = json.loads(self.read("materials/" + filename))
+                self.assertEqual(1, data["schema_version"])
+                profiles = data["profiles"]
+                self.assertTrue(profiles)
+                self.assertEqual(len(profiles), len({p["id"] for p in profiles}))
+                for profile in profiles:
+                    self.assertTrue(required.issubset(profile))
+                    self.assertGreater(profile["cutting_velocity_mm_min"], 0)
 
     def test_ui_has_stable_fixed_operator_allocations(self):
         root = ET.parse(ROOT / "qtvcp/screens/mesav2/mesav2.ui").getroot()

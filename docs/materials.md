@@ -1,6 +1,6 @@
 # Materials and speed
 
-**Simulation only.** The imported library has 67 profiles. ID 0 is the original local QtPlasmaC metric simulation default. The other 66 entries come from a [community QtPlasmaC material file](https://github.com/cdedwards/qtplasma/blob/a6da08b4b41e4cad10734e271081f7615d869359/qtplasma_material.cfg). These are machine-specific examples. There is no verified Kjellberg process data in this library.
+**Unverified examples.** Both stores received the same 67 profiles. ID 0 is the original local QtPlasmaC metric simulation default. The other 66 entries come from a [community QtPlasmaC material file](https://github.com/cdedwards/qtplasma/blob/a6da08b4b41e4cad10734e271081f7615d869359/qtplasma_material.cfg). There is no verified Kjellberg process data in this library. Verify each profile against approved equipment and process documentation before physical use.
 
 ## Imported profiles
 
@@ -15,7 +15,7 @@ The [QtPlasmaC manual](https://linuxcnc.org/docs/2.9/html/plasma/qtplasmac.html)
 
 On MATERIALS use **ADD** to create a unique ID and name, material, thickness, cutting speed, kerf, current, arc voltage, pierce and cut heights, pierce delay and notes. Use a positive cutting speed in mm/min. Highlight a row to inspect it. **EDIT** then Save replaces it. **DELETE** asks for confirmation. Edits are locked during execution.
 
-Simulation saves to `materials/profiles.json`. The independent `materials/machine_profiles.json` starts empty. Selection is session-only. A malformed file locks editing to avoid overwriting the source. Back it up, repair the data and restart.
+Simulation saves to `materials/profiles.json`. Production saves to `materials/machine_profiles.json`. The copy was made once. Editing a profile in one store leaves the other unchanged. Selection is session-only. A malformed file locks editing to avoid overwriting the source. Back it up, repair the data and restart.
 
 ## Select and adjust
 

@@ -135,8 +135,9 @@ is never derived from decelerating velocity or reduced by manual Feed Override.
 Manual CornerHold is ORed with automatic hold and is qualified by the same valid
 cut state.
 
-Simulation profiles use `materials/profiles.json`. Production has a separate,
-initially empty `materials/machine_profiles.json`. Only cutting velocity
+Simulation profiles use `materials/profiles.json`. Production has an independent
+copy in `materials/machine_profiles.json`. The 67 imported examples remain
+unverified for physical use. Edit profiles only while idle. Only cutting velocity
 controls LinuxCNC. Selection applies the native Feed Override once, clamped to
 the configured 0–120% range. Operators can then adjust Feed Override normally.
 Selecting None while idle restores 100%.

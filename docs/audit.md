@@ -68,7 +68,7 @@ Reviewed both INIs, all HAL adapters, servo order, native components, controller
 
 **Medium • motion controls.** A tap released an incremental move with a premature JOG_STOP. Release now stops only continuous motion. Hide, cancellation and loss of application focus retain stop handling. Native displays already subscribe to file-loaded. Removed redundant reloads and guarded load, home, run and origin changes against inappropriate states. Tests exercised 10 mm taps, held jogging, program execution and native preview refresh.
 
-**Medium • configuration isolation.** Simulation and production shared profile, tool and MDI history paths. Separate files now accompany the already independent parameter files. New production profiles start empty. The earlier simulation profiles, including the suspect voltage entry, were later backed up and replaced. See [Materials](materials.md) for the imported library and its limitations.
+**Medium • configuration isolation.** Simulation and production shared profile, tool and MDI history paths. Separate files now accompany the already independent parameter files. The earlier simulation profiles, including the suspect voltage entry, were backed up and replaced. The empty production store later received an independent copy of the 67 unverified profiles. See [Materials](materials.md) for the imported library and its limitations.
 
 ## Measured motion
 
