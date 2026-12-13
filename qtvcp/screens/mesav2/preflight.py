@@ -1,0 +1,130 @@
+"""Collect machine-space bounds from LinuxCNC's native QtVCP preview canon."""
+import hashlib
+import math
+import re
+from pathlib import Path
+
+import gcode
+
+
+def setup(s):
+    return (s.g5x_index, *s.g5x_offset[:2], *s.g92_offset[:2], s.rotation_xy, *s.tool_offset[:2])
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def violations(box, limits):
+    problems = []
+    for label, v, limit, sign in zip(("X min", "Y min", "X max", "Y max"), box, limits, (-1, -1, 1, 1)):
+        excess = (v - limit) * sign
+        if excess > 1e-7:
+            problems.append(f"{label} by {excess:.4g} mm")
+    return ", ".join(problems)
+
+
+def arc_extrema(start, end, center, turns):
+    """Include cardinal tangencies, even between GL tessellation vertices."""
+    cx, cy = center
+    radius = math.dist(start, center)
+    angle = lambda p: math.atan2(p[1] - cy, p[0] - cx)
+    sign = 1 if turns > 0 else -1
+    first = angle(start)
+    sweep = (sign * (angle(end) - first)) % math.tau
+    if abs(turns) > 1 or math.dist(start, end) < 1e-9:
+        sweep = math.tau
+    for i in range(4):
+        a = i * math.pi / 2
+        if (sign * (a - first)) % math.tau <= sweep + 1e-10:
+            yield cx + radius * math.cos(a), cy + radius * math.sin(a)
+
+
+def supported(text):
+    # A static eligibility screen, never use these words to calculate coordinates.
+    if re.search(r"\(\s*(AXIS|PREVIEW)\s*,", text, re.I):
+        return False
+    code = re.sub(r"\([^()]*\)|;[^\n]*", "", text.upper())
+    code = re.sub(r"(?m)^\s*O\d+\s*(?:IF\s*\[\s*#5399\s*EQ\s*-1\s*\]|ENDIF)\s*$", "", code)
+    if re.search(r"[#\[\]\/O]|\bM0*(?:98|99)\b", code):
+        return False
+    allowed = {0, 1, 2, 3, 4, 17, 20, 21, 40, 49, 53, 54, 55, 56, 57, 58, 59,
+               59.1, 59.2, 59.3, 61, 61.1, 64, 80, 90, 90.1, 91.1, 94}
+    words = [float(w) for w in re.findall(r"G\s*(\d+(?:\.\d*)?)", code)]
+    first = next((line for line in code.splitlines() if re.search("[XY]", line)), "")
+    return (90 in words and (20 in words or 21 in words) and "X" in first and "Y" in first
+            and all(w in allowed for w in words))
+
+
+class Preflight:
+    def __init__(self, graphics, stat, ini):
+        self.stat = stat
+        self.limits = tuple(float(ini.find("AXIS_" + a, key + "_LIMIT"))
+                            for key in ("MIN", "MAX") for a in "XY")
+        self.path = self.hash = ""
+        self.box = self.origin = None
+        self.problem = "NO PROGRAM"
+        self.native = graphics.load_preview
+        graphics.load_preview = self.preview
+
+    def preview(self, filename, canon, *args):
+        self.path = filename
+        self.stat.poll()
+        self.origin = setup(self.stat)
+        self.box = None
+        self.problem = "UNVERIFIED — preview unavailable"
+        self.hash = digest(filename)
+        text = Path(filename).read_text()
+        points = []
+        # LinuxCNC reads a private temporary parameter copy for preview. MDI
+        # may not yet have written its latest active fixture back to disk.
+        index, x, y, gx, gy, rotation, tx, ty = self.origin
+        tmp = Path(canon.parameter_file)
+        params = {int(k): float(v) for k, v in (row.split() for row in tmp.read_text().splitlines() if row.strip())}
+        base = 5200 + 20 * index
+        params.update({5220: index, base + 1: x, base + 2: y, base + 10: rotation,
+                       5210: int(bool(gx or gy)), 5211: gx, 5212: gy})
+        tmp.write_text("".join(f"{k} {v:.12f}\n" for k, v in sorted(params.items())))
+        rapid, feed, arc = canon.straight_traverse, canon.straight_feed, canon.arc_feed
+
+        def move(method, *pos):
+            method(*pos)
+            points.append(canon.lo[:2])
+
+        def circle(x1, y1, cx, cy, turns, *rest):
+            start = canon.lo[:2]
+            center = canon.rotate_and_translate(cx, cy, *([0] * 7))[:2]
+            arc(x1, y1, cx, cy, turns, *rest)
+            end = canon.lo[:2]
+            points.extend([start, end])
+            points.extend(arc_extrema(start, end, center, turns))
+
+        canon.straight_traverse = lambda *p: move(rapid, *p)
+        canon.straight_feed = lambda *p: move(feed, *p)
+        canon.arc_feed = circle
+        try:
+            result = self.native(filename, canon, *args)
+        finally:
+            canon.straight_traverse, canon.straight_feed, canon.arc_feed = rapid, feed, arc
+        if result[0] > gcode.MIN_ERROR or not points or tx or ty or not supported(text):
+            self.problem = "UNVERIFIED — requires static absolute XY program"
+            return result
+        box = tuple(op(p[i] for p in points) * 25.4 for op in (min, max) for i in (0, 1))
+        if all(map(math.isfinite, box)) and self.hash == digest(filename):
+            self.box = box
+            error = violations(box, self.limits)
+            self.problem = "OUT OF BOUNDS — " + error if error else ""
+        return result
+
+    def valid(self, path, verify=False):
+        if not path or self.problem or path != self.path or self.origin != setup(self.stat):
+            return False
+        if verify:
+            try:
+                if digest(path) == self.hash:
+                    return True
+            except OSError:
+                pass
+            self.problem = "UNVERIFIED — file changed, reload"
+            return False
+        return True

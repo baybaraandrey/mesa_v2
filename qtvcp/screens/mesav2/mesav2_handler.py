@@ -16,6 +16,7 @@ import hal
 import linuxcnc
 from PyQt5 import QtCore, QtGui, QtWidgets
 from qtvcp.core import Action, Info, Status
+from preflight import Preflight, setup
 from mesa_reference import Reference
 
 
@@ -271,6 +272,12 @@ class HandlerClass:
         self.reference = Reference(w, PROJECT_ROOT)
         w.mainTabs.currentChanged.connect(w.leftPages.setCurrentIndex)
         w.mainTabs.currentChanged.connect(w.rightPages.setCurrentIndex)
+        self.check = Preflight(w.graphics, STATUS.stat, INFO.INI)
+        w.bounds = QtWidgets.QLabel()
+        w.bounds.setFixedHeight(23)
+        w.bounds.setAlignment(QtCore.Qt.AlignCenter)
+        w.bounds.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
+        w.centerLayout.addWidget(w.bounds)
         w.graphics.use_relative = False  # Machine coordinates here, work coordinates in DRO.
         w.graphics.grid_size = 50 / 25.4  # QtVCP grid spacing is in inches.
         w.graphics.set_alpha_mode(True)
@@ -372,6 +379,9 @@ class HandlerClass:
             return
         if self._pin("status-fault") or self._pin("status-recovery-required"):
             self._message("PHC fault/recovery blocks automatic execution")
+            return
+        if not self.check.valid(self.loaded_program, verify=True):
+            self._message("Check program limits and reload before Run")
             return
         ACTION.SET_AUTO_MODE()
         ACTION.RUN(0)
@@ -536,7 +546,19 @@ class HandlerClass:
         self.w.reloadProgram.setEnabled(stopped and bool(self.loaded_program))
         self.w.btn_home.setEnabled(machine_on and stopped)
         self.w.mdiLine.setEnabled(machine_on and homed and stopped)
-        self.w.btn_run.setEnabled(machine_on and homed and stopped and bool(self.loaded_program)
+        if stopped and self.loaded_program and self.check.origin != setup(stat):
+            self.check.origin = setup(stat)
+            self.check.problem = "UNVERIFIED — offset changed"
+            if Path(self.loaded_program).is_file():
+                ACTION.RELOAD_DISPLAY()
+        valid = self.check.valid(self.loaded_program)
+        bounds = self.check.problem or "UNVERIFIED"
+        if valid:
+            x, y, xx, yy = self.check.box
+            bounds = f"WITHIN LIMITS   X {x:.2f} … {xx:.2f}    Y {y:.2f} … {yy:.2f} mm"
+        self.w.bounds.setText(bounds)
+        self._set_property(self.w.bounds, "invalidPath", not valid)
+        self.w.btn_run.setEnabled(valid and machine_on and homed and stopped and bool(self.loaded_program)
                                   and bool(self._pin("status-cut-permitted")) and not fault and not recovery)
         self.w.btn_pause.setEnabled(not idle and stat.task_mode == linuxcnc.MODE_AUTO and not stat.paused)
         self.w.btn_abort.setEnabled(not idle or bool(self.touch) or not stat.inpos)
@@ -663,7 +685,7 @@ class HandlerClass:
             "viewTop", "viewFit", "zoomIn", "zoomOut", "clearPlot", "reloadProgram",
             "feedOverrideValue", "rapidOverrideValue", "jogRateValue", "mdiLine",
             "coordValue", "homedValue", "previewMaterial", "actualFeedValue",
-            "statusFrame", "gCodes", "mCodes", "modeBanner",
+            "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
         )
         self.refresh_timer.stop()
         self._geometry_baseline = self._geometry_snapshot()

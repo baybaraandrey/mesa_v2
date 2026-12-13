@@ -295,13 +295,32 @@ def limits():
     yield 350
     yield from touch(w.zeroXY, 0, 0)
     near(w.graphics.canon.max_extents[1] * 25.4, 1940)
-    click(w.phcArm)
-    yield from wait(w.btn_run.isEnabled)
-    click(w.btn_run)
-    yield 1800
-    print("Limit test", s.actual_position[:2], w.errorLog.toPlainText())
-    assert idle() and not pin("status-cycle-start") and s.actual_position[1] <= 1820.001
-    assert "limit" in w.errorLog.toPlainText().lower()
+    assert not w.btn_run.isEnabled() and "Y max" in w.bounds.text(), w.bounds.text()
+    # Independent native check in this disposable simulation only.
+    a.CALL_MDI("G0 X100 Y100")
+    yield 1300
+    assert idle() and "limit" in w.errorLog.toPlainText().lower(), w.errorLog.toPlainText()
+
+
+def boundaries():
+    for i, (body, error) in enumerate((
+            ("G0 X-1 Y10", "X min"), ("G0 X6100 Y0", "X max"),
+            ("G0 X1 Y-1", "Y min"), ("G0 X3 Y1902", "Y max"),
+            ("G0 X50 Y50", "WITHIN"), ("G0 X[#1] Y1", "UNVERIFIED"),
+            ("G0 X5 Y5\nG2 X5 Y5 I-3 J0", "X min"),
+            ("G0 X5 Y5\nG1 X50 Y50\nG1 X40 Y-2", "Y min"))):
+        Path(f"nc_files/test{i}.ngc").write_text(f"G21 G17 G90 G91.1 G94 F1000\n{body}\nM2\n")
+        yield from load(f"test{i}", 1000)
+        print(i, w.bounds.text(), self.check.box)
+        assert error in w.bounds.text()
+    yield from load("circles_arcs", 2200)
+    assert self.check.valid(s.file), w.bounds.text()
+    print("arcs", self.check.box)
+    near(self.check.box[0], 300)
+    near(self.check.box[2], 700)
+    yield from mdi("G52 X100 Y50")
+    yield 350
+    near(self.check.box[0], 400)
 
 
 def faults():
@@ -390,7 +409,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 

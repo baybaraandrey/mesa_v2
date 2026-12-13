@@ -230,3 +230,4 @@ QListView QScrollBar:horizontal {
 #referenceMenu::item:selected { color: #16160e; background: #ffee06; }
 QTextBrowser { border: 1px solid #ffee06; border-radius: 4px; font-size: 11pt; }
 #referenceSource { background: black; font: 10pt "DejaVu Sans Mono"; padding: 6px; }
+QLabel[invalidPath="true"] { color: #ffb347; }

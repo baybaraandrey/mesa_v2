@@ -25,7 +25,7 @@ def main():
     if Path("/tmp/linuxcnc.lock").exists() or not os.getenv("DISPLAY"):
         raise SystemExit("Requires an unused LinuxCNC session and a test DISPLAY")
     suite = sys.argv[1] if len(sys.argv) == 2 else "controls"
-    if suite not in ("controls", "faults", "examples", "limits"):
+    if suite not in ("boundaries", "controls", "faults", "examples", "limits"):
         raise SystemExit("Choose controls, faults, limits or examples")
     with tempfile.TemporaryDirectory(prefix="mesav2-test-") as tmp:
         work = Path(tmp)
