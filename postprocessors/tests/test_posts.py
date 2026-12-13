@@ -28,7 +28,8 @@ class Posts(unittest.TestCase):
         self.assertNotIn('M2\n',r.stdout)
 
     def contract(self, text, count, kind='sheetcam', version=None):
-        host, current = {'sheetcam': ('SHEETCAM','1.0.1'), 'fusion360': ('FUSION 360','1.0.0')}[kind]
+        host, current = {'sheetcam': ('SHEETCAM','1.0.1'), 'fusion360': ('FUSION 360','1.0.0'),
+                         'freecad': ('FREECAD','1.0.0')}[kind]
         version = version or current
         self.assertTrue(supported(text,1))
         self.assertFalse(supported(text,2))
@@ -62,6 +63,18 @@ class Posts(unittest.TestCase):
                     # Host name and post release differ. Compare all machine instructions.
                     programs.append(output.splitlines()[4:])
                 self.assertEqual(*programs)
+
+    def test_freecad_exports(self):
+        for name,count in [('profile',2), ('leads',2), ('10x5',100)]:
+            output = (ROOT/'examples/freecad'/f'freecad_{name}.ngc').read_text()
+            self.contract(output,count,'freecad')
+            self.assertEqual(output.count(' F2000\n'),count)
+            if name == 'leads':
+                self.assertIn('G3 X33.004155 Y23.004155 I-0.795495 J0.795495 F2000',output)
+            if name == '10x5':
+                starts = re.findall(r'^G0 X(.*?) Y(.*)$',output,re.M)
+                self.assertEqual(len(set(starts)),100)
+                self.assertEqual(starts[-1],('447.004155','134.75'))
 
     def test_real_sheetcam(self):
         for name in ('multi','kerf'):

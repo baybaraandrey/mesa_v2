@@ -31,7 +31,7 @@ M64 sets and M65 clears an immediate digital output. P0 requests CycleStart, P1 
 - L0 samples immediately after synchronization. L1 waits rising, L2 falling, L3 high, L4 low. For a wait specify a positive Q timeout in seconds. Use L3 here because the qualified signal can already be high.
 - The result is in #5399. Timeout sets −1. Test it before another M66. Timeout alone does not abort. The O-word branch must execute the special **(abort, message)** comment. Independent HAL watchdogs can trip first.
 
-## SheetCam and Fusion 360 output
+## FreeCAD, SheetCam and Fusion 360 output
 
 Use one standalone metric XY file with unique O numbers and a declared main cutting F. Output G21 G17 G40 G49 G80 G90 G91.1 G94 and enable override. Use incremental I/J with G91.1. Leave the active fixture intact unless an explicit verified setup requires another. No Z, spindle torch control, tool changes, automatic retries, origin resets, PHC timing substitutes or plasma power commands. Generate compensated XY geometry in CAM.
 

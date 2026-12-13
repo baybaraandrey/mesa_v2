@@ -1,14 +1,15 @@
 # Mesa V2 CAM posts
 
-**[Install the posts in SheetCam and Fusion 360](INSTALL.md)**
+**[Install the posts in FreeCAD, SheetCam and Fusion 360](INSTALL.md)**
 
-Each post works independently on the CAM computer. Both produce .ngc files for the
+Each post works independently on the CAM computer. All produce .ngc files for the
 Mesa V2 LinuxCNC 2.9.4 XY setup with the standalone Sensor PHC. No machine
 connection or shared library is needed. These are Mesa V2 project posts.
 There is no vendor certification or physical commissioning.
 
 | Host | Copy this file | Installation | Validation |
 |---|---|---|---|
+| FreeCAD CAM | [mesa_v2_post.py](freecad/mesa_v2_post.py) 1.0.0 | [FreeCAD guide](freecad/README.md) | Native FreeCAD 1.0.0 on Linux, including 10×5 array and leads |
 | SheetCam TNG | [mesa_v2.scpost](sheetcam/mesa_v2.scpost) 1.0.1 | [SheetCam guide](sheetcam/README.md) | Actual 7.1.20 Linux demo and callback tests |
 | Autodesk Fusion | [mesa_v2.cps](fusion360/mesa_v2.cps) 1.0.0 | [Windows and cloud guide](fusion360/README.md) | JavaScript callback tests only. Autodesk engine pending |
 
@@ -27,7 +28,7 @@ two native semicircles for reliable LinuxCNC preview after touch off.
 For invalid radii, nonplanar geometry, unsupported controller compensation,
 tool changes, raw NC, pauses or unsupported operations, correct the CAM
 setup and regenerate. Never reuse a failed, truncated or stale output file.
-Both posts defer writing the NC program until the entire job validates.
+The posts defer writing the NC program until the entire job validates.
 Do not add CAM return-to-home moves, height control, pierce timing, code
 snippets or manual CornerHold commands.
 
@@ -40,6 +41,9 @@ in both directions, multi has a Ø10 hole and a rectangle, full_circle
 is a clockwise Ø50 test and straight is a 400 mm feed test. DXF defines
 geometry. Direction, order and feed still need to be chosen in CAM.
 
+- The [FreeCAD CAM job](examples/freecad/mesa_v2_10x5.FCStd) and its
+  [100-contour export](examples/freecad/freecad_10x5.ngc) use a single
+  Profile and a Linear2D array. The FreeCAD guide describes the settings.
 - The SheetCam 7 demo posted multi.dxf with post 1.0.0 for the
   [centerline](examples/sheetcam/sheetcam_7_multi.ngc) and
   [compensated example with leads](examples/sheetcam/sheetcam_7_kerf.ngc).
@@ -72,13 +76,22 @@ geometry. Direction, order and feed still need to be chosen in CAM.
 From the Mesa V2 root, use LinuxCNC's system Python, Lua 5.4 and Duktape
 (duk) or Node on PATH. Run jobs.py only when regenerating mock examples
 and DXFs. Review differences before accepting them. The generator never
-overwrites the three real SheetCam exports. The callback tests also
+overwrites native FreeCAD or SheetCam exports. The callback tests also
 exercise a 10×5 array of two-contour parts.
 
 ```sh
-/usr/bin/python3 postprocessors/tests/test_posts.py
+/usr/bin/python3 -m unittest discover -s postprocessors/tests
 /usr/bin/python3 -m unittest discover -s tests
 /usr/bin/python3 postprocessors/tests/jobs.py
+```
+
+With the FreeCAD post installed, close the example and run the following in
+FreeCAD's Python console, substituting the absolute path on your computer.
+It opens the sample and compares three native exports without saving edits.
+
+```python
+import runpy
+runpy.run_path("/path/to/postprocessors/tests/freecad_check.py", run_name="__main__")
 ```
 
 With an unused LinuxCNC slot and a private test display, run the following
@@ -86,6 +99,7 @@ one at a time. The runner copies simulation files into temporary storage.
 The abort suite shortens waits in test copies only. No HAL timers change.
 
 ```sh
+/usr/bin/python3 tests/run_simulation.py freecad
 /usr/bin/python3 tests/run_simulation.py campreview
 /usr/bin/python3 tests/run_simulation.py camduplicates
 /usr/bin/python3 tests/run_simulation.py cam
@@ -97,10 +111,13 @@ The abort suite shortens waits in test copies only. No HAL timers change.
 
 ## API references and authorship
 
-Both implementations were written for this project using the existing
+These implementations were written for this project using the existing
 Mesa V2 conversational handshake. No third-party post source was copied,
 modified or redistributed. No external post license is incorporated.
 
+- FreeCAD [CAM post customization](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/CAM_Postprocessor_Customization.md)
+  and [WrapperPost](https://freecad.github.io/SourceDoc/dc/d4c/classPath_1_1Post_1_1Processor_1_1WrapperPost.html).
+  Checked the installed FreeCAD 1.0.0 Profile, Array, LeadInOut and controller outputs.
 - SheetCam TNG 7.1.20 Post Processor.htm, LinuxCNC plasma.scpost,
   LinuxCNC THC.scpost and plasmac.scpost in the vendor package, plus
   [SheetCamEMCPlasma](https://github.com/cnc-club/linuxcnc/blob/master/configs/plasma-thc/SheetCam/SheetCamEMCPlasma.scpost)

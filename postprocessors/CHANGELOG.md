@@ -1,5 +1,13 @@
 # Change log
 
+## FreeCAD 1.0.0 · 2026-12-13 · XY contract 1
+
+- Added the standalone FreeCAD CAM post for single-pass Profile, linear
+  arrays and LeadInOut, with one G54 setup and one tool controller.
+- Included an editable 10×5 sample, three native exports, setup instructions,
+  reference path comparisons and LinuxCNC simulation coverage.
+- No changes to the SheetCam or Fusion posts.
+
 ## SheetCam 1.0.1 · 2026-12-13 · XY contract 1
 
 - Accept early part and operation announcements between duplicates.

@@ -33,7 +33,7 @@ def main():
     if Path("/tmp/linuxcnc.lock").exists() or not os.getenv("DISPLAY"):
         raise SystemExit("Requires an unused LinuxCNC session and a test DISPLAY")
     suite = sys.argv[1] if len(sys.argv) == 2 else "controls"
-    choices = ("camduplicates", "campreview", "cam", "camfaults", "camabort", "boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
+    choices = ("freecad", "camduplicates", "campreview", "cam", "camfaults", "camabort", "boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
                "stats", "history", "recovery", "controls", "faults", "examples")
     if suite not in choices:
         raise SystemExit("Choose one of " + ", ".join(choices))
@@ -49,7 +49,7 @@ def main():
         process = subprocess.Popen(["linuxcnc", "-r", "simulation.ini"], cwd=work,
                                    start_new_session=True, env=env, stdin=subprocess.DEVNULL)
         try:
-            if process.wait(timeout=550 if suite == "examples" else 240) or not (work / "pass").exists():
+            if process.wait(timeout=550 if suite in ("examples", "freecad") else 240) or not (work / "pass").exists():
                 raise SystemExit(f"Failed simulation suite {suite}")
         finally:
             if process.poll() is None:

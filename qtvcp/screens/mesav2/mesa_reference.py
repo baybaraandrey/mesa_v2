@@ -71,7 +71,7 @@ class Reference:
         self.sources = {p.name: p for p in (root / "nc_files").glob("*.ngc")}
         posts = root / "postprocessors"
         for pattern in ("*.md", "*/README.md", "sheetcam/mesa_v2.scpost",
-                        "fusion360/mesa_v2.cps", "examples/*/*.ngc"):
+                        "freecad/mesa_v2_post.py", "fusion360/mesa_v2.cps", "examples/*/*.ngc"):
             for path in posts.glob(pattern):
                 self.sources[str(path.relative_to(root))] = path
         self.examples.addItems(sorted(self.sources))

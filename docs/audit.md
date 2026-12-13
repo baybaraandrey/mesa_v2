@@ -163,3 +163,25 @@ All 22 project tests and eight post test groups passed. A 10×5 callback
 test produced 100 complete contours. The demo reached its evaluation
 limit during the larger native export. The original Windows job was
 unavailable. The tests used simulation only.
+
+## FreeCAD CAM post 1.0.0 · 2026-12-13
+
+FreeCAD 1.0.0 on Linux discovered mesa_v2 in the test user's macro
+directory. Its CAM postprocessor factory exported a Profile, a Profile with
+LeadInOut and a 10×5 Linear2D array. Reopening the packaged FCStd,
+recomputing and exporting all three variants reproduced the saved files
+byte for byte. The model uses representative geometry and test feed data.
+Windows and other FreeCAD versions remain unverified.
+
+- The 15 post test groups and 22 project tests passed. Ten equivalent
+  paths matched the existing posts apart from generator metadata.
+- Native preview accepted all 26 examples. Reference displayed all three
+  post sources without changing the loaded job. The 72 operator controls
+  stayed fixed at both 1366×768 and 1920×1080.
+- The freecad suite executed 100 contours, with 100 simulated CycleStart
+  edges, requests, Ready signals and confirmed returns. Preview limits
+  were X9.25–464.75 and Y9.25–134.75 mm. The job ended at X447.004155
+  Y134.75 with no interrupted cycle.
+- The simulation host logged unexpected real-time delay during the array
+  and a task-loop latency excursion during preview. These results cover
+  functional behavior only. No production configuration or hardware ran.

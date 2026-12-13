@@ -843,6 +843,34 @@ def camabort():
             yield 500
 
 
+def freecad():
+    # Native FreeCAD Profile plus 49 copies. Count real simulated output edges.
+    yield from load("../postprocessors/examples/freecad/freecad_10x5", 2000)
+    assert self.check.valid(s.file, verify=True), self.check.problem
+    plan = self.jobs.estimate()
+    assert plan[3] == 100
+    for value, target in zip(plan[0], (9.25, 9.25, 464.75, 134.75)):
+        near(value, target)
+    print("FreeCAD preview", plan[:4])
+    w.simStartupDelay.setValue(.15)
+    w.simRetractDelay.setValue(.15)
+    before = pulses()
+    yield from start()
+    j = self.jobs
+    for total in range(10, 101, 10):
+        yield from wait(lambda: j.completed >= total or idle(), 55)
+        if total < 100:
+            assert j.completed >= total
+            print("FreeCAD completed", j.completed, s.actual_position[:2], pulses()-before)
+    yield from wait(idle)
+    yield 500
+    assert j.requested == j.ready == j.returned == j.completed == 100
+    assert pulses() - before == 100 and not j.interrupted and not pin("status-fault")
+    near(s.actual_position[0], 447.004155)
+    near(s.actual_position[1], 134.75)
+    print("FreeCAD completed", j.completed, s.actual_position[:2], pulses()-before)
+
+
 def camduplicates():
     # Native 2 x 2 SheetCam array. Each duplicate has a bore and a profile.
     yield from load("../postprocessors/examples/sheetcam/sheetcam_7_duplicates", 2000)
@@ -883,7 +911,7 @@ def campreview():
     w.mainTabs.setCurrentIndex(w.mainTabs.count()-1)
     original = s.file
     ref.open_link(QUrl("cam-postprocessors.md"))
-    for post in ("sheetcam/mesa_v2.scpost", "fusion360/mesa_v2.cps"):
+    for post in ("freecad/mesa_v2_post.py", "sheetcam/mesa_v2.scpost", "fusion360/mesa_v2.cps"):
         ref.open_link(QUrl("../postprocessors/" + post))
         assert ref.source.toPlainText() == Path("postprocessors",post).read_text()
         assert idle() and s.file == original
@@ -959,7 +987,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    suites = {fn.__name__: fn for fn in (camduplicates, campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
+    suites = {fn.__name__: fn for fn in (freecad, camduplicates, campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
                                          framing, torch, boundaries, controls, limits, examples, faults)}
     yield from suites[suite]()
     print("PASS", suite)

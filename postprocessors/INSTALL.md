@@ -6,6 +6,17 @@ Follow the section for each application you use. Each application needs only
 its own post file. On Windows, show file name extensions and check that the
 file name does not end in `.txt`.
 
+## FreeCAD CAM
+
+1. Open **Macro → Macros** and copy [freecad/mesa_v2_post.py](freecad/mesa_v2_post.py)
+   to the user macros folder shown there. Restart FreeCAD and choose CAM.
+2. Open the [10×5 example job](examples/freecad/mesa_v2_10x5.FCStd).
+   In **Job → Output** choose **mesa_v2**, clear the arguments, choose
+   a fresh .ngc file and keep G54 only with Split Output off.
+3. Recompute, select Job and click **Post Process**. Expect 100 contours.
+   See the [FreeCAD guide](freecad/README.md) for single-pass Profile,
+   kerf, feed, LeadInOut and array settings.
+
 ## SheetCam TNG
 
 1. Open **Options → Machine → Machine type** and enable **Jet cutting**.
@@ -48,7 +59,8 @@ before relying on its output.
 ## Check the installation
 
 Open the new `.ngc` file in a text editor. The first line should be
-`(MESA V2 XY 1)`. For SheetCam, check for `(POST: SHEETCAM)` and
+`(MESA V2 XY 1)`. For FreeCAD, check for `(POST: FREECAD)` and
+`(POST VERSION: 1.0.0)`. For SheetCam, check for `(POST: SHEETCAM)` and
 `(POST VERSION: 1.0.1)`. For Fusion, check for `(POST: FUSION 360)` and
 `(POST VERSION: 1.0.0)`. If the header differs, reselect the imported
 post and generate a fresh file. Discard any output from a failed post.

@@ -1,8 +1,14 @@
 # CAM POSTPROCESSORS
 
-Open the [step-by-step installation guide for both applications](../postprocessors/INSTALL.md).
+Open the [step-by-step installation guide for CAM applications](../postprocessors/INSTALL.md).
 
-**SheetCam 1.0.1 • Fusion 1.0.0 • XY contract 1**. Select any local source link to read the file on the left. This never loads a job for execution. Copy the original post file from the project folder to the CAM computer. Look in the project’s postprocessors folder for the [package guide](../postprocessors/README.md), [contract](../postprocessors/GCODE_CONTRACT.md) and [change log](../postprocessors/CHANGELOG.md).
+**FreeCAD 1.0.0 • SheetCam 1.0.1 • Fusion 1.0.0 • XY contract 1**. Select any local source link to read the file on the left. This never loads a job for execution. Copy the original post file from the project folder to the CAM computer. Look in the project’s postprocessors folder for the [package guide](../postprocessors/README.md), [contract](../postprocessors/GCODE_CONTRACT.md) and [change log](../postprocessors/CHANGELOG.md).
+
+## FreeCAD CAM installation
+
+Copy [mesa_v2_post.py](../postprocessors/freecad/mesa_v2_post.py) into the FreeCAD user macros folder shown in Macro → Macros. Restart FreeCAD, switch to CAM and select mesa_v2 under Job → Output. Keep G54 only, leave arguments blank, turn off Split Output and choose a new .ngc file. Recompute, select Job and click Post Process.
+
+Use a single-pass Profile. Set tool diameter to kerf, Spindle Direction and coolant to None and Horizontal Feed in mm/min. The virtual plunge and retract mark each PHC cycle. For a 10×5 Linear2D array, use 9 copies in X and 4 in Y plus the active original. Review [FreeCAD setup](../postprocessors/freecad/README.md), the [single profile](../postprocessors/examples/freecad/freecad_profile.ngc), [profile with leads](../postprocessors/examples/freecad/freecad_leads.ngc) and [100-contour example](../postprocessors/examples/freecad/freecad_10x5.ngc).
 
 ## SheetCam installation
 
@@ -14,7 +20,7 @@ Copy [mesa_v2.cps](../postprocessors/fusion360/mesa_v2.cps). In Manufacture → 
 
 ## CAM setup and kerf compensation
 
-Use one tool, process, material and nominal cutting feed per file. Confirm tool kerf, hole order, lead clearance and directions in CAM. Compensate once in CAM. For a drawing of the desired torch centerline choose no additional offset. Disable snippets, machine return, dwells and controller compensation. SheetCam and Fusion can display process heights. The PHC independently controls the lifter, ignition and pierce timing, so the posts omit Z, M3/M5 and pierce delays.
+Use one tool, process, material and nominal cutting feed per file. Confirm tool kerf, hole order, lead clearance and directions in CAM. Compensate once in CAM. For a drawing of the desired torch centerline choose no additional offset. Disable snippets, machine return, dwells and controller compensation. CAM applications can display process heights. The PHC independently controls the lifter, ignition and pierce timing, so the posts omit Z, M3/M5 and pierce delays.
 
 ## Material Feed Override
 
