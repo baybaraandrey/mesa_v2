@@ -1,0 +1,189 @@
+-- Mesa V2 XY plasma, SheetCam TNG. Standalone, metric, G54.
+local version = "1.0.0"
+local lines, failed, nominal, plasma, count, active, lastFeed, position, operation
+post.SetOptions(post.DISABLE_ROTARY)
+post.ForceExtension("ngc")
+
+local function check(ok, message)
+   if not ok then
+      failed = true
+      post.Error("Mesa V2: " .. message)
+      error(message)
+   end
+end
+
+local function number(v)
+   check(type(v) == "number" and math.abs(v) < 1e7, "Invalid coordinate or feed")
+   local s = string.format("%.6f", v):gsub(",", "."):gsub("0+$", ""):gsub("%.$", "")
+   if s == "-0" then return "0" end
+   return s
+end
+
+local function feed(v)
+   local s = number(v)
+   check(v > 0 and v <= 6000 and s ~= "0", "Expected feed above zero through 6000 mm/min")
+   return s
+end
+
+local function xy(x,y)
+   return "X" .. number(x) .. " Y" .. number(y)
+end
+
+local function add(line)
+   lines[#lines+1] = line
+end
+
+function OnAbout(event)
+   event:GetTextCtrl():AppendText("Mesa V2 " .. version .. " | XY plasma | mm | G54 | CAM kerf only")
+end
+
+function OnInit()
+   lines, failed, count, active = {}, false, 0, false
+   nominal, plasma, lastFeed, position, operation = nil, nil, nil, nil, nil
+   minarcsize = 0.001
+   check(scale == metric, "Choose metric post output")
+   add("(MESA V2 XY 1)")
+   add("(MACHINE: MESA V2)")
+   add("(POST: SHEETCAM)")
+   add("(POST VERSION: " .. version .. ")")
+   add("(GCODE CONTRACT: 1)")
+end
+
+local function boundary()
+   check(not active, "Contour still active at a job boundary")
+   check(operation == nil or count > operation, "Operation has no plasma contour")
+   operation = nil
+end
+
+function OnNewPart()
+   boundary()
+end
+
+function OnNewOperation()
+   boundary()
+   check(operationClass == "JetOperation", "Use plasma jet operations only. Remove code inserts")
+   operation = count
+   -- Operation feed precedes lead and path-rule feed changes.
+   local f = feed(feedRate)
+   check(not nominal or nominal == f, "Post different nominal feeds separately")
+   if not nominal then
+      nominal = f
+      add("(NOMINAL FEED: " .. f .. " MM/MIN)")
+      add("G21 G17 G40 G49 G80 G90 G91.1 G94 G61 G54")
+      add("M65 P0")
+      add("M65 P1")
+      add("M48")
+      add("F" .. f)
+   end
+end
+
+function OnToolChange()
+   check(not active and toolClass == "PlasmaTool" and type(tool) == "number",
+         "Only plasma tools are supported")
+   check(not plasma or plasma == tool, "Post different tools and materials separately")
+   plasma = tool
+end
+
+function OnRapid()
+   if not position and endX == currentX and endY == currentY then return end
+   local dest = xy(endX, endY)
+   if dest == position then return end -- virtual lift
+   check(not active and nominal, "Unexpected XY rapid")
+   add("G0 " .. dest)
+   position = dest
+end
+
+function OnPenDown()
+   check(not active and operation and nominal and plasma and toolClass == "PlasmaTool"
+         and tool == plasma, "Expected one plasma tool and a balanced pen cycle")
+   count = count + 1
+   check(count <= 49949, "Split this job into fewer contours")
+   active, lastFeed = true, nil
+   -- Keep intermediate traverses. Label the final approach even at job zero.
+   local start = xy(currentX, currentY)
+   if lines[#lines] == "G0 " .. start then lines[#lines] = nil end
+   position = start
+   local label = "o" .. (100 + count * 2)
+   add("(MESA CONTOUR " .. count .. ")")
+   add("G0 " .. start)
+   add("M64 P0")
+   add("M66 P0 L3 Q30")
+   add(label .. " if [#5399 EQ -1]")
+   add(" M65 P0")
+   add(" (abort, Ready timeout)")
+   add(label .. " endif")
+end
+
+local function cut(code, dest, offsets)
+   check(active and xy(currentX,currentY) == position, "Discontinuous or unpowered cut")
+   number(endZ)
+   number(currentZ)
+   check(math.abs(endZ-currentZ) < 1e-7, "3D cutting is unsupported")
+   local f = feed(feedRate)
+   add(code .. " " .. dest .. offsets .. (lastFeed == f and "" or " F" .. f))
+   lastFeed, position = f, dest
+end
+
+function OnMove()
+   local dest = xy(endX,endY)
+   if endX == currentX and endY == currentY then return end
+   check(dest ~= position, "Move below coordinate resolution")
+   cut("G1", dest, "")
+end
+
+function OnArc()
+   local dest = xy(endX,endY)
+   number(arcAngle)
+   number(arcCentreX)
+   number(arcCentreY)
+   local i,j = arcCentreX-currentX, arcCentreY-currentY
+   local r = math.sqrt(i*i+j*j)
+   local dx,dy = endX-arcCentreX, endY-arcCentreY
+   local angle = math.abs(arcAngle)
+   check(r >= 0.001 and math.abs(r-math.sqrt(dx*dx+dy*dy)) < 0.0001
+         and angle > 0 and angle <= math.pi*2+1e-7
+         and ((dest == position) == (math.abs(angle-math.pi*2) < 1e-7)),
+         "Invalid XY arc or ambiguous full circle")
+   local code = arcAngle > 0 and "G2" or "G3"
+   local offsets = " I" .. number(i) .. " J" .. number(j)
+   if dest == position then
+      -- Avoid double-length full-circle previews after work-offset changes.
+      cut(code, xy(currentX+2*i,currentY+2*j), offsets)
+      add(code .. " " .. dest .. " I" .. number(-i) .. " J" .. number(-j))
+      position = dest
+   else
+      cut(code, dest, offsets)
+   end
+end
+
+function OnPenUp()
+   check(active and lastFeed, "Unmatched pen up or empty contour")
+   local label = "o" .. (101 + count * 2)
+   add("M66 P0 L0")
+   add("M65 P0")
+   add("M66 P2 L3 Q10")
+   add(label .. " if [#5399 EQ -1]")
+   add(" (abort, Retract timeout)")
+   add(label .. " endif")
+   active = false
+end
+
+function OnComment() end -- no untrusted text in the NC file
+
+local function unsupported()
+   check(false, "Remove snippets, drilling, tapping and spindle operations. Use CAM kerf")
+end
+OnDrill, OnDrillStart, OnTapStart = unsupported, unsupported, unsupported
+OnSpindleCW, OnSpindleCCW = unsupported, unsupported
+-- Normal output uses TextDirect. Reject lines inserted through SheetCam's
+-- numbered output channel (including raw code snippets).
+OnNewLine = unsupported
+
+function OnFinish()
+   boundary()
+   check(not failed and count > 0, "No complete job available")
+   add("M65 P0")
+   add("M65 P1")
+   add("M2")
+   for n=1,#lines do post.TextDirect(lines[n] .. "\n") end
+end

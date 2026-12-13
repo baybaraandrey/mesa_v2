@@ -32,3 +32,6 @@
   Recovery requires validated whole contours and unchanged file and setup.
 - Keep statistics and history observational. Test actual HAL outputs in
   isolated simulation and retain both fixed-size geometry checks.
+- Keep postprocessors/GCODE_CONTRACT.md, both standalone CAM posts, their
+  examples, regression tests and Reference instructions in sync whenever
+  Mesa V2 G-code conventions change. Test equivalent paths in both posts.
