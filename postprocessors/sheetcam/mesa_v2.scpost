@@ -1,5 +1,5 @@
 -- Mesa V2 XY plasma, SheetCam TNG. Standalone, metric, G54.
-local version = "1.0.0"
+local version = "1.0.1"
 local lines, failed, nominal, plasma, count, active, lastFeed, position, operation
 post.SetOptions(post.DISABLE_ROTARY)
 post.ForceExtension("ngc")
@@ -49,18 +49,19 @@ function OnInit()
    add("(GCODE CONTRACT: 1)")
 end
 
-local function boundary()
-   check(not active, "Contour still active at a job boundary")
+-- SheetCam can announce the next duplicate (and operation) before the
+-- previous virtual lift and PenUp. Only PenUp closes a cutting cycle.
+local function endOperation()
    check(operation == nil or count > operation, "Operation has no plasma contour")
    operation = nil
 end
 
 function OnNewPart()
-   boundary()
+   endOperation()
 end
 
 function OnNewOperation()
-   boundary()
+   endOperation()
    check(operationClass == "JetOperation", "Use plasma jet operations only. Remove code inserts")
    operation = count
    -- Operation feed precedes lead and path-rule feed changes.
@@ -115,6 +116,7 @@ function OnPenDown()
 end
 
 local function cut(code, dest, offsets)
+   check(operation and count > operation, "XY cut before pen down for this operation")
    check(active and xy(currentX,currentY) == position, "Discontinuous or unpowered cut")
    number(endZ)
    number(currentZ)
@@ -180,7 +182,8 @@ OnSpindleCW, OnSpindleCCW = unsupported, unsupported
 OnNewLine = unsupported
 
 function OnFinish()
-   boundary()
+   check(not active, "Missing pen up at end of job")
+   endOperation()
    check(not failed and count > 0, "No complete job available")
    add("M65 P0")
    add("M65 P1")

@@ -843,6 +843,23 @@ def camabort():
             yield 500
 
 
+def camduplicates():
+    # Native 2 x 2 SheetCam array. Each duplicate has a bore and a profile.
+    yield from load("../postprocessors/examples/sheetcam/sheetcam_7_duplicates", 2000)
+    w.simStartupDelay.setValue(.3)
+    w.simRetractDelay.setValue(.3)
+    before = pulses()
+    yield from start()
+    yield from wait(idle, 55)
+    yield 500
+    j = self.jobs
+    assert j.requested == j.ready == j.returned == j.completed == 8
+    assert pulses() - before == 8 and not j.interrupted
+    near(s.actual_position[0], 96.75)
+    near(s.actual_position[1], 30)
+    print("SheetCam duplicates", j.completed, s.actual_position[:2])
+
+
 def campreview():
     for file in sorted(Path("postprocessors/examples").glob("*/*.ngc")):
         yield from load("../"+str(file.with_suffix("")), 2000)
@@ -942,7 +959,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    suites = {fn.__name__: fn for fn in (campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
+    suites = {fn.__name__: fn for fn in (camduplicates, campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
                                          framing, torch, boundaries, controls, limits, examples, faults)}
     yield from suites[suite]()
     print("PASS", suite)

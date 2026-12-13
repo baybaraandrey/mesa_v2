@@ -26,7 +26,7 @@ The status panel echoes raw feedback and logical outputs. Change one cause at a 
 Use an unused test X display and the system Python. The following suites copy the simulation into a temporary folder with fresh work parameters. They issue real LinuxCNC commands to that simulated controller. Do not interact with it during tests.
 
 ```
-for suite in boundaries torch dryfaults framing single shapes stats history recovery campreview cam camabort camfaults
+for suite in boundaries torch dryfaults framing single shapes stats history recovery campreview camduplicates cam camabort camfaults
 do
     /usr/bin/python3 tests/run_simulation.py "$suite" || exit 1
 done
@@ -37,6 +37,6 @@ done
 /usr/bin/python3 tests/run_geometry_regression.py
 ```
 
-For [CAM Postprocessors](cam-postprocessors.md), campreview checks all examples and samples arc and line motion against the graphics. The cam suite compares the SheetCam export and Fusion callback job with a shifted G54, checks dry and enabled starts, then exercises feed changes. The camabort suite forces the active interpreter branches with shorter waits in disposable files. The camfaults suite uses the posted waits with the normal HAL timers. Recovery remains restricted to internal jobs.
+For [CAM Postprocessors](cam-postprocessors.md), campreview checks all examples and samples arc and line motion against the graphics. The camduplicates suite checks eight complete cycles and the final position of a SheetCam 2×2 duplicate array. The cam suite compares the SheetCam export and Fusion callback job with a shifted G54, checks dry and enabled starts, then exercises feed changes. The camabort suite forces the active interpreter branches with shorter waits in disposable files. The camfaults suite uses the posted waits with the normal HAL timers. Recovery remains restricted to internal jobs.
 
 For a failure record the exact job, offsets, nominal speed, injection, elapsed time, motion line, first diagnostic and HAL status. Compare the same job in fresh simulation. Never troubleshoot by forcing production outputs.

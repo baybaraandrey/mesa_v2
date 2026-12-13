@@ -14,7 +14,8 @@ file name does not end in `.txt`.
    Confirm the import. If you have a customized copy with the same name,
    back it up before replacing it.
 4. Select **mesa_v2** in the post list. SheetCam may show **mesa_v2 (Edited)**.
-   Check that the description starts with **Mesa V2 1.0.0**.
+   Check that the description starts with **Mesa V2 1.0.1**. Reimport the
+   file if you still see 1.0.0 after updating the project folder.
 5. Set **Output file units** to **Metric** and **Output file extension** to
    `ngc`. Click **OK**.
 6. For a test, import the [sample drawing](examples/geometry/multi.dxf)
@@ -47,8 +48,9 @@ before relying on its output.
 ## Check the installation
 
 Open the new `.ngc` file in a text editor. The first line should be
-`(MESA V2 XY 1)`. Check for `(POST: SHEETCAM)` or `(POST: FUSION 360)`
-and `(POST VERSION: 1.0.0)`. If the header differs, reselect the imported
+`(MESA V2 XY 1)`. For SheetCam, check for `(POST: SHEETCAM)` and
+`(POST VERSION: 1.0.1)`. For Fusion, check for `(POST: FUSION 360)` and
+`(POST VERSION: 1.0.0)`. If the header differs, reselect the imported
 post and generate a fresh file. Discard any output from a failed post.
 
 Copy the completed `.ngc` file to Mesa V2's `nc_files` folder. Follow the

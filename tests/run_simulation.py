@@ -33,7 +33,7 @@ def main():
     if Path("/tmp/linuxcnc.lock").exists() or not os.getenv("DISPLAY"):
         raise SystemExit("Requires an unused LinuxCNC session and a test DISPLAY")
     suite = sys.argv[1] if len(sys.argv) == 2 else "controls"
-    choices = ("campreview", "cam", "camfaults", "camabort", "boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
+    choices = ("camduplicates", "campreview", "cam", "camfaults", "camabort", "boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
                "stats", "history", "recovery", "controls", "faults", "examples")
     if suite not in choices:
         raise SystemExit("Choose one of " + ", ".join(choices))

@@ -149,3 +149,17 @@ in simulation only. Sample-to-preview distances measure agreement with
 graphics segments. They do not measure machine accuracy. Verify real-time
 latency under load and complete [commissioning](commissioning.md) before
 physical use. No production launch, real I/O test or machine change occurred.
+
+## SheetCam post 1.0.1 · 2026-12-13
+
+SheetCam TNG 7.1.20 on Linux reproduced the boundary error when it
+announced the next duplicate before the previous pen lift. With 1.0.1
+it exported a 2×2 array from multi.dxf. In simulation, camduplicates
+counted eight start pulses, eight Ready signals and eight completed
+returns, ending at X96.75 Y30. The campreview suite passed all 23
+programs. The simulator logged task-loop latency excursions.
+
+All 22 project tests and eight post test groups passed. A 10×5 callback
+test produced 100 complete contours. The demo reached its evaluation
+limit during the larger native export. The original Windows job was
+unavailable. The tests used simulation only.

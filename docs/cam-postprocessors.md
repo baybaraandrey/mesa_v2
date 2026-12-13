@@ -2,11 +2,11 @@
 
 Open the [step-by-step installation guide for both applications](../postprocessors/INSTALL.md).
 
-**Mesa V2 1.0.0 • XY contract 1**. Select any local source link to read the file on the left. This never loads a job for execution. Copy the original post file from the project folder to the CAM computer. Look in the project’s postprocessors folder for the [package guide](../postprocessors/README.md), [contract](../postprocessors/GCODE_CONTRACT.md) and [change log](../postprocessors/CHANGELOG.md).
+**SheetCam 1.0.1 • Fusion 1.0.0 • XY contract 1**. Select any local source link to read the file on the left. This never loads a job for execution. Copy the original post file from the project folder to the CAM computer. Look in the project’s postprocessors folder for the [package guide](../postprocessors/README.md), [contract](../postprocessors/GCODE_CONTRACT.md) and [change log](../postprocessors/CHANGELOG.md).
 
 ## SheetCam installation
 
-Copy [mesa_v2.scpost](../postprocessors/sheetcam/mesa_v2.scpost). In Options → Machine choose Jet cutting, then Post processor → Import post. Select mesa_v2 and metric output. Import a millimeter DXF, create a plasma tool, select the layer and use Plasma cut. Run the post with Ctrl+P. See the [SheetCam setup guide](../postprocessors/sheetcam/README.md).
+Copy [mesa_v2.scpost](../postprocessors/sheetcam/mesa_v2.scpost). In Options → Machine choose Jet cutting, then Post processor → Import post. Select mesa_v2, check the description for Mesa V2 1.0.1 and choose metric output. Import a millimeter DXF, create a plasma tool, select the layer and use Plasma cut. Run the post with Ctrl+P. See the [SheetCam setup guide](../postprocessors/sheetcam/README.md).
 
 ## Fusion 360 installation
 
@@ -44,7 +44,7 @@ o103 endif
 
 ## Example programs
 
-Open [SheetCam centerline](../postprocessors/examples/sheetcam/sheetcam_7_multi.ngc) or [SheetCam compensated with leads](../postprocessors/examples/sheetcam/sheetcam_7_kerf.ngc) for actual SheetCam 7.1.20 output. Compare the [Fusion callback example](../postprocessors/examples/fusion360/mock_multi.ngc) and [variable feeds](../postprocessors/examples/sheetcam/mock_straight.ngc). Files named mock come from a test harness.
+Open [SheetCam centerline](../postprocessors/examples/sheetcam/sheetcam_7_multi.ngc), [SheetCam compensated with leads](../postprocessors/examples/sheetcam/sheetcam_7_kerf.ngc) or the [SheetCam 2×2 duplicate array](../postprocessors/examples/sheetcam/sheetcam_7_duplicates.ngc) for actual SheetCam 7.1.20 output. Compare the [Fusion callback example](../postprocessors/examples/fusion360/mock_multi.ngc) and [variable feeds](../postprocessors/examples/sheetcam/mock_straight.ngc). Files named mock come from a test harness.
 
 Transfer the completed .ngc file into nc_files under a new name. Verify G54, ZERO XY, preview, limits, framing, references and mode in simulation. Use the same file with Torch Disabled and then Torch Enabled in simulation. The hardware configuration remains locked. Physical framing, isolated dry run and live cutting require [commissioning](commissioning.md). Operator mode and HAL determine the signal path.
 

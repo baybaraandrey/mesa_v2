@@ -1,5 +1,13 @@
 # Change log
 
+## SheetCam 1.0.1 · 2026-12-13 · XY contract 1
+
+- Accept early part and operation announcements between duplicates.
+  Require the previous pen lift before travel and a new pen down before
+  cutting. Reject an incomplete final contour.
+- Added a native SheetCam 7.1.20 duplicate export, an eight-contour
+  simulation check and a 50-part callback test. Fusion remains at 1.0.0.
+
 ## 1.0.0 · 2026-12-13 · XY contract 1
 
 - First independent SheetCam TNG and Autodesk Fusion posts for Mesa V2.

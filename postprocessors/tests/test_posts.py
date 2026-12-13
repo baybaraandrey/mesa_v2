@@ -27,12 +27,15 @@ class Posts(unittest.TestCase):
         self.assertNotIn('M64 P0',r.stdout)
         self.assertNotIn('M2\n',r.stdout)
 
-    def contract(self, text, count):
+    def contract(self, text, count, kind='sheetcam', version=None):
+        host, current = {'sheetcam': ('SHEETCAM','1.0.1'), 'fusion360': ('FUSION 360','1.0.0')}[kind]
+        version = version or current
         self.assertTrue(supported(text,1))
         self.assertFalse(supported(text,2))
-        self.assertTrue(text.startswith('(MESA V2 XY 1)\n(MACHINE: MESA V2)\n(POST: '))
-        self.assertIn('(POST VERSION: 1.0.0)\n(GCODE CONTRACT: 1)\n(NOMINAL FEED: 2000 MM/MIN)\n'
-                      'G21 G17 G40 G49 G80 G90 G91.1 G94 G61 G54\nM65 P0\nM65 P1\nM48\nF2000\n',text)
+        self.assertTrue(text.startswith(
+            f'(MESA V2 XY 1)\n(MACHINE: MESA V2)\n(POST: {host})\n(POST VERSION: {version})\n'
+            '(GCODE CONTRACT: 1)\n(NOMINAL FEED: 2000 MM/MIN)\n'
+            'G21 G17 G40 G49 G80 G90 G91.1 G94 G61 G54\nM65 P0\nM65 P1\nM48\nF2000\n'))
         self.assertTrue(text.endswith('M65 P0\nM65 P1\nM2\n'))
         self.assertEqual(text.count('M64 P0'),count)
         self.assertEqual(text.count('(MESA CONTOUR'),count)
@@ -55,17 +58,50 @@ class Posts(unittest.TestCase):
                 for kind in KINDS:
                     output = self.output(kind,events(name))
                     self.assertEqual(output,(ROOT/'examples'/kind/f'mock_{name}.ngc').read_text())
-                    self.contract(output,len(paths))
-                    programs.append(output.replace('FUSION 360','SHEETCAM'))
+                    self.contract(output,len(paths),kind)
+                    # Host name and post release differ. Compare all machine instructions.
+                    programs.append(output.splitlines()[4:])
                 self.assertEqual(*programs)
 
     def test_real_sheetcam(self):
         for name in ('multi','kerf'):
             output = (ROOT/'examples/sheetcam'/f'sheetcam_7_{name}.ngc').read_text()
-            self.contract(output,2)
+            self.contract(output,2,version='1.0.0')
         self.assertIn('G1 X10 Y30.75',output)
         self.assertIn('G3 X9.25 Y30 I0 J-0.75',output)
         self.assertIn('G2 X26.994796 Y16.994796 I-3.005204 J-3.005204',output)
+        array = (ROOT/'examples/sheetcam/sheetcam_7_duplicates.ngc').read_text()
+        self.contract(array,8)
+        self.assertEqual(re.findall(r'^G0 (.*)$',array,re.M)[1::2],
+                         ['X50.75 Y30','X50.75 Y56','X96.75 Y56','X96.75 Y30'])
+
+    def test_sheetcam_duplicate_array(self):
+        # TNG 7.1.20 announces the next part and operation before lifting.
+        # One tool change for the entire 10-column, 5-row nest.
+        calls = ['section(2000)']
+        for n in range(50):
+            x,y = 10 + n%10*46, 10 + n//10*26
+            if n:
+                calls += ['OnNewPart()', 'move(currentX,currentY,100,10)',
+                          'feedRate=2000', 'OnNewOperation()', 'power(0)']
+            calls += [f'rapid({x+25},{y+10})', 'power(1)',
+                      f'arc({x+25},{y+10},{x+20},{y+10},360,1000)', 'power(0)',
+                      f'rapid({x},{y})', 'power(1)', f'move({x+40},{y},2000)',
+                      f'move({x+40},{y+20},2000)', f'move({x},{y+20},2000)',
+                      f'move({x},{y},2000)']
+        output = self.output('sheetcam',';'.join(calls+[END]))
+        self.contract(output,100)
+        self.assertEqual(output.count('M66 P0 L0'),100)
+        self.assertEqual(output.count('G0 '),100)
+        self.assertEqual(output.count('G2 '),100)
+
+    def test_sheetcam_missing_lift(self):
+        early = START+'move(15,10,2000);OnNewPart();'
+        for bad in ('rapid(22,10)', 'move(22,10,2000)', 'power(1)', 'finish()',
+                    'OnNewOperation();rapid(22,10)', 'OnNewOperation();move(22,10,2000)',
+                    'OnNewOperation();power(1)', 'OnNewOperation();power(0);finish()',
+                    'feedRate=900;OnNewOperation()', 'operationClass="CodeOperation";OnNewOperation()'):
+            self.reject('sheetcam',early+bad)
 
     def test_geometry(self):
         for kind in KINDS:
@@ -110,10 +146,10 @@ class Posts(unittest.TestCase):
                      START+'plane=7;arc(20,10,15,10,180,100)', START+'move(20,10,2000);onSectionEnd()'):
             self.reject('fusion360',case)
         fallback = self.output('fusion360','configured=2000;section();power(1);move(15,10,2000);'+END)
-        self.contract(fallback,1)
+        self.contract(fallback,1,'fusion360')
         out = self.output('fusion360',START+'power(1);move(15,10,2000);power(0);power(0);'
                           'section(2000,1,40,30);power(1);move(50,30,1000);'+END)
-        self.contract(out,2)
+        self.contract(out,2,'fusion360')
 
 
 if __name__ == '__main__':
