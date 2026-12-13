@@ -33,8 +33,14 @@ been completed on the physical machine.
 
 After homing, use ZERO X, ZERO Y or ZERO XY to set the active work origin.
 The large DRO shows work position. The preview uses machine coordinates.
-On each new filename, set NOMINAL PROGRAM FEED in MATERIALS before arming.
+On each new external filename, set NOMINAL PROGRAM FEED in MATERIALS before arming.
 Use SELECT NONE for programmed feed. See [Quick Start](docs/quick-start.md).
+
+Torch permission starts OFF. Review [bounds, FRAME and dry run](docs/job-safety.md)
+before arming. Physical dry run, framing and recovery remain unavailable.
+See [Single Cut and Conversational](docs/making-parts.md),
+[JOBS and event history](docs/job-monitor.md) and
+[contour recovery](docs/contour-recovery.md).
 
 ## Architecture
 
@@ -50,7 +56,7 @@ Use SELECT NONE for programmed feed. See [Quick Start](docs/quick-start.md).
   pins only. All cutting protection remains in realtime HAL.
 
 The common PHC logic uses only installed LinuxCNC components: `and2`, `or2`,
-`not`, `comp`, `scale`, `timedelay`, `flipflop`, and `edge`. The physical
+`not`, `comp`, `scale`, `timedelay`, `flipflop`, `edge`, `logic`, `oneshot` and `updown`. The physical
 home/positive-limit guard retained from V1 uses LinuxCNC's standard `logic`
 component. There are no `.comp`, C, or compiled project modules.
 
@@ -172,7 +178,7 @@ DISPLAY=:99 /usr/bin/python3 tests/run_geometry_regression.py
 That command requires an available X display and permission to run LinuxCNC
 realtime. It launches the actual screen at both supported sizes, mutates long
 text, state colors, enabled states, tab contents, materials, and numerical
-values, then compares 61 critical widget rectangles relative to the top-level
+values, then compares 72 critical widget rectangles relative to the top-level
 window. It also checks the individual tab rectangles and native display
 registration. Reports are written under `screenshots/`.
 

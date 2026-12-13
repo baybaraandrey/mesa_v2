@@ -1,6 +1,39 @@
 # Audit and regression record
 
-This is the pre-extension audit. See [Bounds and Torch](job-safety.md) for the newer mode latch and [HAL Reference](hal-reference.md) for current connections.
+## Advanced operations • 13 December 2026
+
+Tests ran in isolated copies of simulation.ini on LinuxCNC 2.9.4, with the actual QtVCP screen on a virtual display. The production configuration was never launched. See [test commands](simulation.md) and [physical release gates](commissioning.md).
+
+### Results across the staged runs
+
+| Suite | Observed result |
+|---|---|
+| boundaries | All four travel violations rejected. Inch conversion, arc tangencies including full circles, absolute I/J, lead excursions, G52 and unavailable paths checked |
+| limits | G59.3, G52 and 90° rotation exercised. ZERO XY at machine Y1820 shifted the square to Y1920–1940. The GUI blocked Run and LinuxCNC rejected a separate overtravel command |
+| torch | Two dry sequences produced 0 physical-equivalent starts, 2 dry Ready edges, 2 dry returns and 0 qualified live Ready edges. A subsequent deliberate live start worked. Live disable, heartbeat loss and a held high request stopped or blocked execution |
+| dryfaults | Pause, Error, Machine OFF, E-stop, communication fault, lost isolation and heartbeat loss produced zero physical-equivalent starts and zero live Ready edges. See [offset diagnostic](troubleshooting.md) |
+| framing | After G55 ZERO XY at X10 Y10 the smoke frame visited the four 110–130 mm corners. It returned to 110,110 with the same file and fixture and zero ignition requests at the physical-equivalent output. Arc job Abort and out-of-bounds refusal checked |
+| single | From 50,50 four 30 mm moves reached 80,50 then 50,50 then 50,80 then 50,50 at 1500 mm/min. Two live and two dry sequences. Invalid lengths and overtravel refused |
+| shapes | All nine shapes ran in alternating modes. Across 436 moving Ready samples the largest distance to a native preview feed segment was 0.00488 mm. Test flange had three bolt holes. Offline geometry tests and the controls preview checked the eight-hole flange with ten contours |
+| stats | Smoke plan estimated 80 mm feed, 141.42 mm approach and 3.31 s. Monotonic elapsed measured 4.52 s vs 4.47 s from the test observer. Dry completed one sequence. Aborted live run completed zero |
+| history | One Ready loss, one release per observed start, correct mode even on late retraction, severity filter, separate storage, rotation and reopening checked |
+| recovery | Stopped during hole 2 of 3. Preserved completed hole 1, prepared without movement, then explicitly started holes 2 and 3 in order in both modes. Verified modal state, approach, handshake and unchanged source. Rejected unsafe state, changed file, material, nominal F, WCS and test limits |
+| controls | Profile selection, native overrides, jogging, three Touch Off controls, translated path and offline references passed. See measured velocities below |
+| faults | All 13 interruption cases below stopped without automatic restart. Interlock remained on for ordinary process trips |
+| examples | multiple_contours, circles_arcs, corner_hold, basic_motion and single_contour completed with 3, 1, 1, 0 and 1 observed physical-equivalent starts respectively |
+
+The disposable test adapter adds native encoder counters to observe rising edges in the servo thread. The stuck-request injection disconnects only the disposable simulation's request source at the end of the torch test. The watchdog tests stop the GUI refresh timer. No real connection was interrupted. The virtual host reported task-loop latency excursions and an unexpected real-time delay during the 1920 × 1080 control run. The functional checks passed. Resolve timing on the intended target under load before any physical release. These runs cannot establish real-time margins, mechanical accuracy, electrical protection or process quality.
+
+The final offline run passed 19 tests. Geometry reports at 1366 × 768 and 1920 × 1080 each show zero displacement across 72 widgets, stable tabs and registered native displays. Screenshots and geometry JSON are under screenshots/ in the project.
+
+### Implementation map
+
+- qtvcp/screens/mesav2 contains mesav2_handler.py, mesav2.qss, preflight.py, cut_jobs.py, cut_forms.py, job_info.py, event_history.py and mesa_reference.py. The new controls attach to the existing UI.
+- hal/phc.hal contains the common gates, selection, timers, watchdog, causes and counters. postgui.hal links the display. sim_phc.hal and phc_io_mesa.hal provide separate isolation conditions. The physical home protection nets moved from hardware.hal to phc_io_mesa.hal so the shared logic module loads once. Pin assignments and drive tuning remain unchanged.
+- nc_files/mesa_frame.ngc provides the G53 frame. circles_arcs.ngc and complex_cutting.ngc declare incremental arc centers.
+- tests/run_simulation.py, simulation_checks.py, test_configuration.py, test_shapes.py, test_history.py and test_reference.py cover this extension. README.md and AGENTS.md provide the entry points and permanent conventions. The manual remains in docs/.
+
+## Earlier functional audit
 
 The Debian LinuxCNC 2.9.4 simulation uses native XY motion and QtVCP. All motion results below are simulated. The physical configuration remains disabled.
 

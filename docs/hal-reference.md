@@ -29,3 +29,10 @@ and2 requires both inputs. or2 accepts either. not inverts a bit. edge converts 
 ## Expected states
 
 While enabled and idle, permission can be true without arming. During startup and retract, program feed is inhibited. Only active-cycle and unresolved-clearance states block manual jogging through the PHC gates. A process trip sets fault, removes arm, inhibits programmed motion and asserts HALUI abort while the program remains active. Hard loss drops permission as well. Raw values describe inputs only. See [timing and recovery](phc-interface.md).
+
+## Torch, handshake selection and observation
+
+- Watch torch-enabled and job-mode.out (live-job). A fresh accepted arm freezes the path. The complementary output is dry-job. Use [Bounds and Torch](job-safety.md) for the gate conditions.
+- gui-watch is a retriggerable oneshot. Losing gui-alive removes both permissions. A mode trip during an armed run aborts it. The screen cannot replace an independent safety circuit.
+- Compare dry-ready with phc-motion-ready-valid, and dry-retracted with live-retracted. The latter still requires fresh low then high qualification. job-ready supplies motion.digital-in-00. phc-retract-confirmed supplies motion.digital-in-02. Error always uses the raw input.
+- Three updown instances count rising request, selected Ready and confirmed return edges. Diagnostic flipflops retain short causes on seen-* nets until the next valid arm. These readers never feed a permission, hold, abort or movement output. See [Jobs and History](job-monitor.md).

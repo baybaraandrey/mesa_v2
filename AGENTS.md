@@ -21,3 +21,14 @@
 - Whenever a modification changes machine behavior, HAL connections, G-code
   conventions, GUI controls or operator procedures, update the corresponding
   documentation in `docs/` and verify it against the implementation.
+- Derive bounds from the LinuxCNC preview. Block Run and Frame on unknown
+  extents. Keep native limits authoritative and use only the private preview
+  parameter copy for coordinate synchronization.
+- Torch Enable starts off. Freeze live/dry selection at arm in shared HAL.
+  Dry feedback cannot authorize a live cycle. Physical dry run and framing
+  require verified independent ignition isolation and clearance.
+- Prepare metric jobs without motion. Keep one geometric kerf correction,
+  full per-contour PHC waits, explicit contour IDs and deliberate Start.
+  Recovery requires validated whole contours and unchanged file and setup.
+- Keep statistics and history observational. Test actual HAL outputs in
+  isolated simulation and retain both fixed-size geometry checks.

@@ -8,11 +8,11 @@ The native preview interpreter supplies transformed coordinates. The screen also
 
 - **WITHIN LIMITS** permits further preparation. It does not verify the process, physical clearance or G-code safety.
 - **OUT OF BOUNDS** gives the affected axis and excess. Reposition at rest or correct CAM. Never bypass a limit.
-- **UNVERIFIED** prevents Run and Frame. Use a standalone static XY job with explicit G20/G21 and G90, first target containing X and Y, G17 arcs and explicit I/J mode. Use the approved wait/abort blocks. Unsupported expressions, subroutines, hidden preview moves, compensation, incremental endpoint moves and missing files are unsuitable. Reload after editing. Confirm the preview after selecting another fixture or changing offsets. Some programs change the fixture themselves.
+- **UNVERIFIED** prevents Run and Frame. Use a standalone static XY job with explicit G20/G21 and G90, first G0 or G1 containing X and Y, G17 arcs and explicit I/J mode. Use the approved wait/abort blocks. Unsupported expressions, subroutines, hidden preview moves, compensation, incremental endpoint moves and missing files are unsuitable. Reload after editing. Confirm the preview after selecting another fixture or changing offsets. Select the matching fixture before preview. Files that switch to another fixture are unverified. Test all four edges using the boundaries suite. Before release, verify the configured travel, home reference, offset signs and arc extrema independently on the table.
 
 ## Torch mode
 
-Torch permission starts OFF and is never saved. Check mode on MAIN before RESET / ARM. Disarm first to select another mode. Normal job end, an interrupted process, lost permission and the GUI watchdog remove the enable. Re-enable deliberately for the next cut. No enable command starts a job.
+Torch permission starts OFF and is never saved. Check mode on MAIN before RESET / ARM. Disarm first to select another mode. Normal job end, an interrupted process, lost permission and the GUI watchdog remove the enable. Re-enable deliberately for the next cut. No enable command starts a job. DRY LOCKED means a dry permissive is missing. CHECK PHC means the fault or clearance indication needs attention. Verify motion has actually stopped before intervening.
 
 1. For dry run leave **TORCH DISABLED • DRY RUN**. Verify clear travel, physical ignition isolation and the raw Retract indication. In V2 this is available in simulation only.
 2. For a simulated PHC cycle, tap the torch button while idle and disarmed. Confirm **TORCH ENABLED • CUT**. Check Error clear, Ready low and clearance before starting.

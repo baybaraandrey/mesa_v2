@@ -21,3 +21,7 @@
 - Verify realtime latency under load, watchdog margins and independent E-stop in every operating state. Record results, residual risks and signed acceptance. Resolve all failures before any further stage.
 
 Live-process approval requires separate site authorization and verified PHC and Kjellberg process documentation. Simulation establishes none of these physical conditions.
+
+## Additional release gates
+
+Physical dry-isolated remains false. Verify an independent monitored ignition inhibit that also covers local PHC operation, feedback failure, loss of power, stale requests and controller shutdown. Verify real clearance throughout travel. A low CNC output alone is insufficient. FRAME and contour recovery also have explicit simulation guards. Releasing any of these features requires reviewed engineering changes and tests of the actual isolation, feedback and operating procedure. Prove full travel including rapid approaches and leads, registration, material process settings, scrap clearance and deliberate restart controls before physical acceptance.

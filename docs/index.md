@@ -3,6 +3,10 @@
 **Simulation only.** Production enable is blocked. The physical table, PHC, drives, plasma source and independent safety circuits require verification.
 
 ## Operating the screen
+
+- [Single Cut and Conversational](making-parts.md) covers shape selection, leads and kerf.
+- [Jobs and History](job-monitor.md) explains estimates, recorded transitions and export.
+- [Contour Recovery](contour-recovery.md) covers interrupted generated jobs.
 - [Bounds and Torch](job-safety.md) explains path checks and dry-run isolation.
 
 - [Quick Start](quick-start.md) guides a first simulated job.

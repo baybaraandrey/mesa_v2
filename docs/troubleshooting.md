@@ -36,3 +36,9 @@ halcmd show pin 'hm2_*'
 ```
 
 In an already commissioned system compare requested software state, logical driver pins and independently measured electrical state. A simulator failure suggests software or configuration. A physical-only discrepancy still needs electrical, firmware and timing evidence.
+
+## Power cycling in simulation
+
+An interruption test can report an external-offset limit on re-enable. In the dry fault suite the motion.eoffset-limited bit was set, motion.eoffset-active was false and axis.x.eoffset and axis.y.eoffset both measured zero. The simulation homes on the lower travel boundary. The [LinuxCNC 2.9.4 teleop check](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.4/src/emc/motion/axis.c#L576-L623) includes equality at that boundary, even with zero external offset. The [motion controller](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.4/src/emc/motion/control.c#L834-L841) reports the stored limit flag on enable.
+
+Record actual position, homing status, limits and offset pins before proceeding. Check both the external offsets and work offsets. Investigate any unexpected result, especially on physical equipment. Never suppress the message or widen a limit as a workaround.

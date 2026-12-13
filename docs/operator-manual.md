@@ -33,3 +33,9 @@ The large DRO shows **work** X/Y in active display units. The preview overlay an
 - **TORCH CLEAR ACKNOWLEDGE** is for verified physical clearance only. It cannot retract the torch. Recovery blocks movement until resolved. A latched fault still requires reset.
 - Feedback shows raw Motion Ready, Error and Retract Complete. Retracting shows pending confirmation. Nominal and Actual show the anti-dive reference and trajectory speed. Ratio compares them.
 - DIAGNOSTICS shows controller messages and launches HAL Show, HAL Meter and Halscope. [Materials](materials.md) and [Simulation](simulation.md) describe all setup controls. REFERENCE reads local files and never starts a job.
+
+## Preparing and checking a job
+
+The strip under the graphics holds FRAME, SINGLE CUT, RECOVERY and the torch selector. The line below shows the overall machine envelope or the reason verification failed. Follow [Bounds and Torch](job-safety.md) before every job. DISARM cancels an idle arm. Disabling a live torch interrupts the job.
+
+Use [Make Parts](making-parts.md) to prepare a straight cut or a conversational shape. The left preview remains native QtVCP graphics. Use [JOBS](job-monitor.md) for estimates, counters and history. The PHC Recovery lamp concerns clearance. The separate [RECOVERY button](contour-recovery.md) opens the whole-contour workflow.

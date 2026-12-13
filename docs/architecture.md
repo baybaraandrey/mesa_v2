@@ -33,7 +33,7 @@ Same screen → task → XY motion → motor command
 2. `sim_motion.hal` loops commanded positions to feedback and supplies the virtual E-stop loop. `hardware.hal` prepares Ethernet, two PID loops, home/limit inputs and a disabled external enable input.
 3. `hal/phc.hal` instantiates native gates, edges, comparators, gains, timers and latches. No custom realtime component is needed.
 4. `sim_phc.hal` inserts virtual feedback after motion-command-handler. Alternatively `phc_io_mesa.hal` inserts hardware reads and home protection before it, then PID calculations and hardware write after motion-controller. Permission, request qualification, fault logic, latches, anti-dive and inhibits run in that order before motion-controller. Some outputs intentionally use the previous latch sample.
-5. QtVCP creates pins. `postgui.hal` connects the screen. Only simulation loads `sim_postgui.hal` for injection. The 100 ms display timer has no protection role. HALUI reports task status from userspace and is asynchronous.
+5. QtVCP creates pins. `postgui.hal` connects the screen. Only simulation loads `sim_postgui.hal` for injection. The 100 ms display timer toggles a heartbeat. A native HAL watchdog independently removes job permission on loss. The timer cannot authorize physical ignition by itself. HALUI reports task status from userspace and is asynchronous.
 
 ## Change locations
 

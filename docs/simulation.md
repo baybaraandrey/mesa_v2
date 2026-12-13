@@ -10,7 +10,7 @@ Confirm SIMULATION. Home assigns zero without physical travel. Native trivkins m
 
 ## Virtual PHC
 
-CycleStart with Interlock starts a timer. Ready rises at expiry unless suppressed. After CycleStart drops, the simulated torch must have permission and complete another timer before retract returns. Opening Interlock while unretracted prevents completion. Startup and retract defaults are each 1 s. Adjust them on SIMULATION within 0–29 s and 0–9 s respectively.
+For these tests enable the torch deliberately in simulation before arming. The default dry path uses separate timers and leaves simulated physical CycleStart off. CycleStart with Interlock starts a timer. Ready rises at expiry unless suppressed. After CycleStart drops, the simulated torch must have permission and complete another timer before retract returns. Opening Interlock while unretracted prevents completion. Startup and retract defaults are each 1 s. Adjust them on SIMULATION within 0–29 s and 0–9 s respectively.
 
 - **Error** drives raw Error. During a cut expect abort with retained Interlock.
 - **Ready Loss** masks Ready. Apply after established motion to test loss.
@@ -26,6 +26,10 @@ The status panel echoes raw feedback and logical outputs. Change one cause at a 
 Use an unused test X display and the system Python. The following suites copy the simulation into a temporary folder with fresh work parameters. They issue real LinuxCNC commands to that simulated controller. Do not interact with it during tests.
 
 ```
+for suite in boundaries torch dryfaults framing single shapes stats history recovery
+do
+    /usr/bin/python3 tests/run_simulation.py "$suite" || exit 1
+done
 /usr/bin/python3 tests/run_simulation.py controls
 /usr/bin/python3 tests/run_simulation.py faults
 /usr/bin/python3 tests/run_simulation.py limits

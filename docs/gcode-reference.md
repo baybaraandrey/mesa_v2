@@ -25,7 +25,7 @@ Target LinuxCNC 2.9 XY. Use the [G-code manual](https://linuxcnc.org/docs/2.9/ht
 
 M64 sets and M65 clears an immediate digital output. P0 requests CycleStart, P1 requests manual CornerHold. P1 off leaves automatic hold effective. Motion may blend differently around immediate I/O. M66 reads a separate digital input namespace.
 
-- M66 P0 reads Ready qualified by CycleStart.
+- M66 P0 reads job-ready, selected from qualified physical Ready or the isolated dry response. See [Bounds and Torch](job-safety.md).
 - M66 P1 reads raw Error.
 - M66 P2 reads latched, qualified Retract Complete.
 - L0 samples immediately after synchronization. L1 waits rising, L2 falling, L3 high, L4 low. For a wait specify a positive Q timeout in seconds. Use L3 here because the qualified signal can already be high.
@@ -38,6 +38,7 @@ Use one standalone metric XY file with unique O numbers and a declared main cutt
 Repeat this order per contour. Use distinct labels each time.
 
 ```
+(MESA CONTOUR 1)
 G0 X100 Y100
 M64 P0
 M66 P0 L3 Q30
@@ -55,3 +56,9 @@ o101 endif
 ```
 
 The L0 read drains the motion queue before the immediate off. Never rapid before P2 confirmation. Clear any manual P1 used by the program. End only after the last retract. The configured abort hook removes both requests. The PHC handles pierce delay. Preserve subordinate F values for features. A material scales every eligible feed by the same factor. Supply the nominal cutting F to the operator in mm/min. Postprocessors are outside this release.
+
+## Future CAM contour markers
+
+Use a file header (MESA V2 XY 1) and consecutive (MESA CONTOUR 1), (MESA CONTOUR 2) comments immediately before each complete approach. Include explicit G21 G17 G40 G49 G80 G90 G91.1 G94 G61, the verified fixture, M48 and the nominal cutting F. Use an absolute G0 with both X and Y. Place every lead inside the Ready and release window. Use the complete sequence above, including failure handling, and terminate with M2. Confirm the active fixture before loading. Avoid modal dependencies, hidden moves, multiple work systems, incremental endpoint moves and subroutines.
+
+These comments identify intended boundaries for future posts. They confer no authorization. Only the current session's immutable generated contour list, matching file digest and verified process setup can support [contour recovery](contour-recovery.md). A future importer would have to validate the entire motion contract and bind it to the fixture, material and nominal feed. Until then use external programs only as complete jobs.

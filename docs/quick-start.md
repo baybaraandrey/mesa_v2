@@ -13,12 +13,12 @@
 ## Prepare the job
 
 6. Press **LOAD**, choose `runtime_smoke.ngc`, then **FIT**. Check the listing, orientation and machine extents. This square spans work X100–120 and Y100–120 mm. Allow for the origin shift and all rapids.
-7. In MATERIALS enter **3000 mm/min** as NOMINAL PROGRAM FEED for this file. Press **SELECT NONE** for 100% or select a verified profile. Check FEED and RAPID on MAIN.
+7. Check WITHIN LIMITS. Use FRAME while disarmed and torch disabled to trace the overall rectangle, if needed. In MATERIALS enter **3000 mm/min** as NOMINAL PROGRAM FEED for this file. Press **SELECT NONE** for 100% or select a verified profile. Check FEED and RAPID on MAIN.
 8. Simulation requires no hardware. For a future commissioned system, verify consumables, current and gas at the source and height, delay and voltage settings on the PHC against approved process data. Never transfer example settings directly.
 
 ## Run and finish
 
 9. Leave TORCH DISABLED for a dry run. For the simulated PHC handshake tap TORCH DISABLED while disarmed to enable it. Check [Bounds and Torch](job-safety.md). Check clearance, Error off and Motion Ready low. Press **RESET / ARM**. Confirm Cut permitted. Arming by itself must leave CycleStart off.
-10. Press **CYCLE START**. Expect positioning, CycleStart, Motion Ready, a square, CycleStart off and retract confirmation. Wait for idle. The job disarms on completion.
+10. Press **CYCLE START**. Expect positioning, Ready, a square and return confirmation. Physical-equivalent CycleStart stays off in dry mode. Check JOBS for the selected feedback. Wait for idle. The job disarms on completion.
 11. For an interruption follow [Recovery](phc-interface.md). Do not continue a partially cut job blindly.
 12. Once idle and clear, turn POWER off, assert E-STOP and close the screen. Follow the site's isolation procedure on any physical equipment.
