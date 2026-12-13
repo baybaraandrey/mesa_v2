@@ -117,7 +117,7 @@ class ConfigurationTests(unittest.TestCase):
                 self.assertTrue(report["pass"], report.get("moved"))
                 self.assertEqual({}, report["moved"])
                 self.assertEqual(list(map(int, size.split("x"))), report["window"])
-                self.assertEqual(64, report["critical_widget_count"])
+                self.assertEqual(65, report["critical_widget_count"])
                 self.assertTrue(report["tabs_stable"])
                 self.assertTrue(report["displays_registered"])
 

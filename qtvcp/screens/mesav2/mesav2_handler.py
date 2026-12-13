@@ -8,6 +8,7 @@ hal/phc.hal.
 import json
 import os
 import re
+import tempfile
 import time
 import subprocess
 from pathlib import Path
@@ -16,7 +17,9 @@ import hal
 import linuxcnc
 from PyQt5 import QtCore, QtGui, QtWidgets
 from qtvcp.core import Action, Info, Status
-from preflight import Preflight, setup
+from preflight import Preflight, setup, violations, digest
+from cut_jobs import line_job, machine_point
+from cut_forms import single_dialog
 from mesa_reference import Reference
 
 
@@ -153,6 +156,8 @@ class HandlerClass:
             pin = self.h.newpin(name, hal.HAL_FLOAT, hal.HAL_OUT)
             pin.set(2000.0 / 60.0 if name == "reference-velocity" else 1.0)
             self.pins[name] = pin
+        self.job_dir = tempfile.TemporaryDirectory(prefix="mesav2-jobs-")
+        self.generated = {}
         self.loaded_program = ""
         self.active_profile_id = None
         self.profiles = []
@@ -292,6 +297,10 @@ class HandlerClass:
         w.frameButton.clicked.connect(self._frame_dialog)
         self.job_bar.addWidget(w.frameButton)
         w.graphics.user_plot = self._draw_frame
+        w.singleCut = QtWidgets.QPushButton("SINGLE CUT")
+        w.singleCut.setFixedHeight(44)
+        w.singleCut.clicked.connect(self._single_dialog)
+        self.job_bar.addWidget(w.singleCut)
         self.job_bar.addWidget(w.torch, 3)
         self.check = Preflight(w.graphics, STATUS.stat, INFO.INI)
         w.bounds = QtWidgets.QLabel()
@@ -351,6 +360,47 @@ class HandlerClass:
     def _application_state_changed(self, state):
         if state != QtCore.Qt.ApplicationActive:
             self._stop_all_jogs()
+
+    def _can_prepare(self):
+        return self._can_touch() and not self._pin("status-armed") and not self._pin("phc-cycle-start-request")
+
+    def _single_dialog(self):
+        STATUS.stat.poll()
+        if not self._can_prepare():
+            return
+        start = STATUS.get_position()[1][:2]
+        args = single_dialog(self, start)
+        if args:
+            STATUS.stat.poll()
+            try:
+                if start != STATUS.get_position()[1][:2]:
+                    raise ValueError("Position changed — verify start again")
+                self._single(*args)
+            except ValueError as exc:
+                QtWidgets.QMessageBox.warning(self.w, "Single Cut", str(exc))
+
+    def _single(self, direction, length, feed, profile=None):
+        stat = STATUS.stat
+        stat.poll()
+        job, end = line_job(STATUS.get_position()[1][:2], direction, length, feed,
+                            self._coordinate_name(stat.g5x_index))
+        point = machine_point(end, stat)
+        error = violations(point * 2, self.check.limits)
+        if error:
+            raise ValueError(error)
+        self._load_job(job, profile)
+
+    def _load_job(self, job, profile):
+        if not self._can_prepare():
+            raise ValueError("Stop, home, resolve faults and disarm before preparing a job")
+        try:
+            path = Path(self.job_dir.name) / f"{job.name}_{len(self.generated)+1}.ngc"
+            path.write_text(job.program())
+            self.generated[str(path)] = (job, profile, digest(path))
+            ACTION.OPEN_PROGRAM(str(path))
+            return str(path)
+        except (OSError, linuxcnc.error) as exc:
+            raise ValueError(str(exc)) from exc
 
     def _can_frame(self):
         return (self.simulation and self.frame_mode is None and self._can_touch()
@@ -451,6 +501,13 @@ class HandlerClass:
             self._select_none()
             self.w.nominalProgramFeed.setValue(0)
             self.notice_until = 0
+        if filename != self.loaded_program and filename in self.generated:
+            job, profile, signature = self.generated[filename]
+            self.w.nominalProgramFeed.setValue(job.feed)
+            if profile:
+                selected = next((p for p in self.profiles if p["id"] == profile), None)
+                if selected:
+                    self._activate(selected)
         self.loaded_program = filename
         self.program_wcs.clear()
         self._set_header(self.w.fileNameLabel, Path(filename).name if filename else "NO PROGRAM LOADED")
@@ -628,6 +685,7 @@ class HandlerClass:
             self._finish_frame(stat)
         if self.touch:
             self._finish_touch()
+        self.w.singleCut.setEnabled(self._can_prepare())
         self.w.frameButton.setEnabled(self._can_frame())
         self._synchronize_loaded_program(getattr(stat, "file", ""))
         machine_on = int(stat.task_state) == linuxcnc.STATE_ON
@@ -791,7 +849,7 @@ class HandlerClass:
             "viewTop", "viewFit", "zoomIn", "zoomOut", "clearPlot", "reloadProgram",
             "feedOverrideValue", "rapidOverrideValue", "jogRateValue", "mdiLine",
             "coordValue", "homedValue", "previewMaterial", "actualFeedValue",
-            "frameButton", "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
+            "singleCut", "frameButton", "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
         )
         self.refresh_timer.stop()
         self._geometry_baseline = self._geometry_snapshot()

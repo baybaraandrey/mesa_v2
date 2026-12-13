@@ -483,6 +483,31 @@ def framing():
     assert self.frame_mode is None
 
 
+def single():
+    yield from mdi("G0 X50 Y50")
+    for i, (direction, end) in enumerate(zip(("X+", "X-", "Y+", "Y-"),
+                                              ((80,50),(50,50),(50,80),(50,50)))):
+        before = s.actual_position[:2]
+        self._single(direction, 30, 1500)
+        yield 700
+        assert idle() and before == s.actual_position[:2] and self.check.valid(s.file), w.bounds.text()
+        near(pin("reference-velocity"), 25)
+        yield from start(i % 2 == 0)
+        yield from wait(lambda: abs(s.current_vel - 25) < .01)
+        yield from wait(idle)
+        yield 350
+        for v, goal in zip(s.actual_position, end):
+            near(v, goal)
+        print(direction, end, pulses(), pulses(1))
+    assert pulses() == 2 and pulses(1) == 2
+    for length in (0, -1, 6000):
+        try:
+            self._single("X+", length, 1500)
+            raise AssertionError("accepted bad length")
+        except ValueError:
+            pass
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -494,7 +519,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 
