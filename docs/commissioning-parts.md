@@ -16,6 +16,35 @@ width, clamps and additional clearance.
 | 21–30 | Brackets, gussets, yokes and a carriage plate |
 | 31–40 | Curved links, arc slots, a crank, a coupler and a handwheel |
 | 41–50 | Flanges and adapters with circular, slotted, keyed and combined patterns |
+| 51–60 | Multi-contour plates with 12 to 82 pierces apiece |
+| 61–70 | Toothed rims, a spline, skewed slots and rotary patterns |
+| 71–80 | Tangent arc reversals, curved guides and long circular slots |
+| 81–90 | Comb teeth, trusses, dovetails, rack teeth and angled profiles |
+| 91–100 | Combined challenges with dense patterns and long continuous cuts |
+
+## Choosing a commissioning test
+
+Start with a simple drawing to establish a baseline. The numbers group
+different types of geometry. The last file does not test every condition.
+
+| File | What to inspect |
+|---|---|
+| 51 drill jig | Compare the six-column hole spacing across rows and diagonals. |
+| 60 perforated table | Check the count of 81 holes and one perimeter. Watch for sheet movement and distortion across the grid. |
+| 62 timing disc | Compare tooth widths and corner shape around the 24-tooth rim. |
+| 71 wave shuttle | Compare the two wave slots at each reversal between clockwise and counterclockwise arcs. |
+| 80 labyrinth cover | Inspect the long arcs for roundness, smoothness at quadrant crossings and consistent gap width. |
+| 89 rack segment | Inspect repeated short flats, root corners and pitch along the row. |
+| 92 spiral diffuser | Check hole locations after repeated moves in changing directions. |
+| 94 meander coupon | Inspect straightness and parallelism over a single 3.19 m contour. The narrow strips may distort. |
+| 99 encoder grid | Compare diameters and spacing across four concentric hole patterns. |
+| 100 compound index wheel | Inspect the relationship between the hexagonal bore, eight holes, twelve angled slots, outer bolt circle and 24 teeth. |
+
+Record the setup, measured deviation, pierce count and any interruptions
+for each test. Dense patterns and small features depend on the material
+and process. The tooth profiles are test geometry with no specified gear
+standard. These tests change geometry and contour count only. They do
+not increase machine speed or acceleration limits.
 
 ## Before loading
 
@@ -36,7 +65,7 @@ width, clamps and additional clearance.
 
 ## Path conventions
 
-All 50 cutting programs use the existing Mesa V2 XY contract 1. They cut
+All 100 cutting programs use the existing Mesa V2 XY contract 1. They cut
 internal contours counterclockwise, then the outside clockwise. Each contour
 starts with a tangent quarter-circle in scrap, radius 2.5 mm inside and
 3 mm outside. It ends at the entry point on the compensated profile.
@@ -49,8 +78,8 @@ kerf, leads and feed. They contain no process settings.
 
 ## Verification
 
-The native LinuxCNC offline interpreter at zero offset accepted all 51 files.
-The checks cover 239 closed cutting contours, direction, approach, handshake
+The native LinuxCNC offline interpreter at zero offset accepted all 101 files.
+The checks cover 1,220 closed cutting contours, direction, approach, handshake
 structure and XY travel. No controller, PHC hardware or physical cut was
 used for this set. The generator in `tools/commissioning_parts.py` uses the
 FreeCAD geometry kernel and the Mesa V2 FreeCAD post writer. Run the

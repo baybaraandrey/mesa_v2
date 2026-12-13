@@ -1,0 +1,1418 @@
+(MESA V2 XY 1)
+(MACHINE: MESA V2)
+(POST: FREECAD)
+(POST VERSION: 1.0.0)
+(GCODE CONTRACT: 1)
+(NOMINAL FEED: 3000 MM/MIN)
+(PART 60_PERFORATED_TABLE)
+(NOMINAL SIZE 174.00 X 174.00 MM)
+(KERF 1.5 MM INCLUDED - PIERCES 82 - OUTER LAST)
+G21 G17 G40 G49 G80 G90 G91.1 G94 G61 G54
+M65 P0
+M65 P1
+M48
+F3000
+(MESA CONTOUR 1)
+G0 X25.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o102 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o102 endif
+G3 X22.75 Y27 I0 J-2.5 F3000
+G3 X31.25 Y27 I4.25 J0
+G3 X22.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o103 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o103 endif
+(MESA CONTOUR 2)
+G0 X43.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o104 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o104 endif
+G3 X40.75 Y27 I0 J-2.5 F3000
+G3 X49.25 Y27 I4.25 J0
+G3 X40.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o105 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o105 endif
+(MESA CONTOUR 3)
+G0 X61.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o106 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o106 endif
+G3 X58.75 Y27 I0 J-2.5 F3000
+G3 X67.25 Y27 I4.25 J0
+G3 X58.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o107 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o107 endif
+(MESA CONTOUR 4)
+G0 X79.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o108 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o108 endif
+G3 X76.75 Y27 I0 J-2.5 F3000
+G3 X85.25 Y27 I4.25 J0
+G3 X76.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o109 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o109 endif
+(MESA CONTOUR 5)
+G0 X97.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o110 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o110 endif
+G3 X94.75 Y27 I0 J-2.5 F3000
+G3 X103.25 Y27 I4.25 J0
+G3 X94.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o111 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o111 endif
+(MESA CONTOUR 6)
+G0 X115.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o112 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o112 endif
+G3 X112.75 Y27 I0 J-2.5 F3000
+G3 X121.25 Y27 I4.25 J0
+G3 X112.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o113 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o113 endif
+(MESA CONTOUR 7)
+G0 X133.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o114 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o114 endif
+G3 X130.75 Y27 I0 J-2.5 F3000
+G3 X139.25 Y27 I4.25 J0
+G3 X130.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o115 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o115 endif
+(MESA CONTOUR 8)
+G0 X151.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o116 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o116 endif
+G3 X148.75 Y27 I0 J-2.5 F3000
+G3 X157.25 Y27 I4.25 J0
+G3 X148.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o117 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o117 endif
+(MESA CONTOUR 9)
+G0 X169.25 Y29.5
+M64 P0
+M66 P0 L3 Q30
+o118 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o118 endif
+G3 X166.75 Y27 I0 J-2.5 F3000
+G3 X175.25 Y27 I4.25 J0
+G3 X166.75 Y27 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o119 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o119 endif
+(MESA CONTOUR 10)
+G0 X169.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o120 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o120 endif
+G3 X166.75 Y45 I0 J-2.5 F3000
+G3 X175.25 Y45 I4.25 J0
+G3 X166.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o121 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o121 endif
+(MESA CONTOUR 11)
+G0 X151.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o122 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o122 endif
+G3 X148.75 Y45 I0 J-2.5 F3000
+G3 X157.25 Y45 I4.25 J0
+G3 X148.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o123 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o123 endif
+(MESA CONTOUR 12)
+G0 X133.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o124 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o124 endif
+G3 X130.75 Y45 I0 J-2.5 F3000
+G3 X139.25 Y45 I4.25 J0
+G3 X130.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o125 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o125 endif
+(MESA CONTOUR 13)
+G0 X115.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o126 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o126 endif
+G3 X112.75 Y45 I0 J-2.5 F3000
+G3 X121.25 Y45 I4.25 J0
+G3 X112.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o127 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o127 endif
+(MESA CONTOUR 14)
+G0 X97.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o128 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o128 endif
+G3 X94.75 Y45 I0 J-2.5 F3000
+G3 X103.25 Y45 I4.25 J0
+G3 X94.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o129 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o129 endif
+(MESA CONTOUR 15)
+G0 X79.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o130 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o130 endif
+G3 X76.75 Y45 I0 J-2.5 F3000
+G3 X85.25 Y45 I4.25 J0
+G3 X76.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o131 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o131 endif
+(MESA CONTOUR 16)
+G0 X61.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o132 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o132 endif
+G3 X58.75 Y45 I0 J-2.5 F3000
+G3 X67.25 Y45 I4.25 J0
+G3 X58.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o133 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o133 endif
+(MESA CONTOUR 17)
+G0 X43.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o134 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o134 endif
+G3 X40.75 Y45 I0 J-2.5 F3000
+G3 X49.25 Y45 I4.25 J0
+G3 X40.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o135 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o135 endif
+(MESA CONTOUR 18)
+G0 X25.25 Y47.5
+M64 P0
+M66 P0 L3 Q30
+o136 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o136 endif
+G3 X22.75 Y45 I0 J-2.5 F3000
+G3 X31.25 Y45 I4.25 J0
+G3 X22.75 Y45 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o137 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o137 endif
+(MESA CONTOUR 19)
+G0 X25.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o138 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o138 endif
+G3 X22.75 Y63 I0 J-2.5 F3000
+G3 X31.25 Y63 I4.25 J0
+G3 X22.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o139 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o139 endif
+(MESA CONTOUR 20)
+G0 X43.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o140 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o140 endif
+G3 X40.75 Y63 I0 J-2.5 F3000
+G3 X49.25 Y63 I4.25 J0
+G3 X40.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o141 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o141 endif
+(MESA CONTOUR 21)
+G0 X61.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o142 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o142 endif
+G3 X58.75 Y63 I0 J-2.5 F3000
+G3 X67.25 Y63 I4.25 J0
+G3 X58.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o143 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o143 endif
+(MESA CONTOUR 22)
+G0 X79.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o144 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o144 endif
+G3 X76.75 Y63 I0 J-2.5 F3000
+G3 X85.25 Y63 I4.25 J0
+G3 X76.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o145 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o145 endif
+(MESA CONTOUR 23)
+G0 X97.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o146 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o146 endif
+G3 X94.75 Y63 I0 J-2.5 F3000
+G3 X103.25 Y63 I4.25 J0
+G3 X94.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o147 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o147 endif
+(MESA CONTOUR 24)
+G0 X115.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o148 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o148 endif
+G3 X112.75 Y63 I0 J-2.5 F3000
+G3 X121.25 Y63 I4.25 J0
+G3 X112.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o149 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o149 endif
+(MESA CONTOUR 25)
+G0 X133.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o150 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o150 endif
+G3 X130.75 Y63 I0 J-2.5 F3000
+G3 X139.25 Y63 I4.25 J0
+G3 X130.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o151 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o151 endif
+(MESA CONTOUR 26)
+G0 X151.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o152 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o152 endif
+G3 X148.75 Y63 I0 J-2.5 F3000
+G3 X157.25 Y63 I4.25 J0
+G3 X148.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o153 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o153 endif
+(MESA CONTOUR 27)
+G0 X169.25 Y65.5
+M64 P0
+M66 P0 L3 Q30
+o154 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o154 endif
+G3 X166.75 Y63 I0 J-2.5 F3000
+G3 X175.25 Y63 I4.25 J0
+G3 X166.75 Y63 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o155 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o155 endif
+(MESA CONTOUR 28)
+G0 X169.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o156 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o156 endif
+G3 X166.75 Y81 I0 J-2.5 F3000
+G3 X175.25 Y81 I4.25 J0
+G3 X166.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o157 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o157 endif
+(MESA CONTOUR 29)
+G0 X151.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o158 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o158 endif
+G3 X148.75 Y81 I0 J-2.5 F3000
+G3 X157.25 Y81 I4.25 J0
+G3 X148.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o159 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o159 endif
+(MESA CONTOUR 30)
+G0 X133.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o160 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o160 endif
+G3 X130.75 Y81 I0 J-2.5 F3000
+G3 X139.25 Y81 I4.25 J0
+G3 X130.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o161 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o161 endif
+(MESA CONTOUR 31)
+G0 X115.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o162 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o162 endif
+G3 X112.75 Y81 I0 J-2.5 F3000
+G3 X121.25 Y81 I4.25 J0
+G3 X112.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o163 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o163 endif
+(MESA CONTOUR 32)
+G0 X97.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o164 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o164 endif
+G3 X94.75 Y81 I0 J-2.5 F3000
+G3 X103.25 Y81 I4.25 J0
+G3 X94.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o165 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o165 endif
+(MESA CONTOUR 33)
+G0 X79.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o166 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o166 endif
+G3 X76.75 Y81 I0 J-2.5 F3000
+G3 X85.25 Y81 I4.25 J0
+G3 X76.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o167 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o167 endif
+(MESA CONTOUR 34)
+G0 X61.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o168 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o168 endif
+G3 X58.75 Y81 I0 J-2.5 F3000
+G3 X67.25 Y81 I4.25 J0
+G3 X58.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o169 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o169 endif
+(MESA CONTOUR 35)
+G0 X43.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o170 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o170 endif
+G3 X40.75 Y81 I0 J-2.5 F3000
+G3 X49.25 Y81 I4.25 J0
+G3 X40.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o171 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o171 endif
+(MESA CONTOUR 36)
+G0 X25.25 Y83.5
+M64 P0
+M66 P0 L3 Q30
+o172 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o172 endif
+G3 X22.75 Y81 I0 J-2.5 F3000
+G3 X31.25 Y81 I4.25 J0
+G3 X22.75 Y81 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o173 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o173 endif
+(MESA CONTOUR 37)
+G0 X25.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o174 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o174 endif
+G3 X22.75 Y99 I0 J-2.5 F3000
+G3 X31.25 Y99 I4.25 J0
+G3 X22.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o175 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o175 endif
+(MESA CONTOUR 38)
+G0 X43.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o176 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o176 endif
+G3 X40.75 Y99 I0 J-2.5 F3000
+G3 X49.25 Y99 I4.25 J0
+G3 X40.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o177 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o177 endif
+(MESA CONTOUR 39)
+G0 X61.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o178 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o178 endif
+G3 X58.75 Y99 I0 J-2.5 F3000
+G3 X67.25 Y99 I4.25 J0
+G3 X58.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o179 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o179 endif
+(MESA CONTOUR 40)
+G0 X79.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o180 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o180 endif
+G3 X76.75 Y99 I0 J-2.5 F3000
+G3 X85.25 Y99 I4.25 J0
+G3 X76.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o181 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o181 endif
+(MESA CONTOUR 41)
+G0 X97.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o182 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o182 endif
+G3 X94.75 Y99 I0 J-2.5 F3000
+G3 X103.25 Y99 I4.25 J0
+G3 X94.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o183 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o183 endif
+(MESA CONTOUR 42)
+G0 X115.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o184 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o184 endif
+G3 X112.75 Y99 I0 J-2.5 F3000
+G3 X121.25 Y99 I4.25 J0
+G3 X112.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o185 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o185 endif
+(MESA CONTOUR 43)
+G0 X133.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o186 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o186 endif
+G3 X130.75 Y99 I0 J-2.5 F3000
+G3 X139.25 Y99 I4.25 J0
+G3 X130.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o187 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o187 endif
+(MESA CONTOUR 44)
+G0 X151.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o188 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o188 endif
+G3 X148.75 Y99 I0 J-2.5 F3000
+G3 X157.25 Y99 I4.25 J0
+G3 X148.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o189 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o189 endif
+(MESA CONTOUR 45)
+G0 X169.25 Y101.5
+M64 P0
+M66 P0 L3 Q30
+o190 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o190 endif
+G3 X166.75 Y99 I0 J-2.5 F3000
+G3 X175.25 Y99 I4.25 J0
+G3 X166.75 Y99 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o191 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o191 endif
+(MESA CONTOUR 46)
+G0 X169.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o192 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o192 endif
+G3 X166.75 Y117 I0 J-2.5 F3000
+G3 X175.25 Y117 I4.25 J0
+G3 X166.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o193 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o193 endif
+(MESA CONTOUR 47)
+G0 X151.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o194 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o194 endif
+G3 X148.75 Y117 I0 J-2.5 F3000
+G3 X157.25 Y117 I4.25 J0
+G3 X148.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o195 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o195 endif
+(MESA CONTOUR 48)
+G0 X133.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o196 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o196 endif
+G3 X130.75 Y117 I0 J-2.5 F3000
+G3 X139.25 Y117 I4.25 J0
+G3 X130.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o197 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o197 endif
+(MESA CONTOUR 49)
+G0 X115.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o198 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o198 endif
+G3 X112.75 Y117 I0 J-2.5 F3000
+G3 X121.25 Y117 I4.25 J0
+G3 X112.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o199 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o199 endif
+(MESA CONTOUR 50)
+G0 X97.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o200 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o200 endif
+G3 X94.75 Y117 I0 J-2.5 F3000
+G3 X103.25 Y117 I4.25 J0
+G3 X94.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o201 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o201 endif
+(MESA CONTOUR 51)
+G0 X79.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o202 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o202 endif
+G3 X76.75 Y117 I0 J-2.5 F3000
+G3 X85.25 Y117 I4.25 J0
+G3 X76.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o203 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o203 endif
+(MESA CONTOUR 52)
+G0 X61.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o204 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o204 endif
+G3 X58.75 Y117 I0 J-2.5 F3000
+G3 X67.25 Y117 I4.25 J0
+G3 X58.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o205 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o205 endif
+(MESA CONTOUR 53)
+G0 X43.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o206 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o206 endif
+G3 X40.75 Y117 I0 J-2.5 F3000
+G3 X49.25 Y117 I4.25 J0
+G3 X40.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o207 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o207 endif
+(MESA CONTOUR 54)
+G0 X25.25 Y119.5
+M64 P0
+M66 P0 L3 Q30
+o208 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o208 endif
+G3 X22.75 Y117 I0 J-2.5 F3000
+G3 X31.25 Y117 I4.25 J0
+G3 X22.75 Y117 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o209 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o209 endif
+(MESA CONTOUR 55)
+G0 X25.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o210 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o210 endif
+G3 X22.75 Y135 I0 J-2.5 F3000
+G3 X31.25 Y135 I4.25 J0
+G3 X22.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o211 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o211 endif
+(MESA CONTOUR 56)
+G0 X43.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o212 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o212 endif
+G3 X40.75 Y135 I0 J-2.5 F3000
+G3 X49.25 Y135 I4.25 J0
+G3 X40.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o213 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o213 endif
+(MESA CONTOUR 57)
+G0 X61.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o214 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o214 endif
+G3 X58.75 Y135 I0 J-2.5 F3000
+G3 X67.25 Y135 I4.25 J0
+G3 X58.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o215 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o215 endif
+(MESA CONTOUR 58)
+G0 X79.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o216 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o216 endif
+G3 X76.75 Y135 I0 J-2.5 F3000
+G3 X85.25 Y135 I4.25 J0
+G3 X76.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o217 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o217 endif
+(MESA CONTOUR 59)
+G0 X97.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o218 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o218 endif
+G3 X94.75 Y135 I0 J-2.5 F3000
+G3 X103.25 Y135 I4.25 J0
+G3 X94.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o219 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o219 endif
+(MESA CONTOUR 60)
+G0 X115.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o220 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o220 endif
+G3 X112.75 Y135 I0 J-2.5 F3000
+G3 X121.25 Y135 I4.25 J0
+G3 X112.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o221 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o221 endif
+(MESA CONTOUR 61)
+G0 X133.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o222 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o222 endif
+G3 X130.75 Y135 I0 J-2.5 F3000
+G3 X139.25 Y135 I4.25 J0
+G3 X130.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o223 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o223 endif
+(MESA CONTOUR 62)
+G0 X151.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o224 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o224 endif
+G3 X148.75 Y135 I0 J-2.5 F3000
+G3 X157.25 Y135 I4.25 J0
+G3 X148.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o225 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o225 endif
+(MESA CONTOUR 63)
+G0 X169.25 Y137.5
+M64 P0
+M66 P0 L3 Q30
+o226 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o226 endif
+G3 X166.75 Y135 I0 J-2.5 F3000
+G3 X175.25 Y135 I4.25 J0
+G3 X166.75 Y135 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o227 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o227 endif
+(MESA CONTOUR 64)
+G0 X169.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o228 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o228 endif
+G3 X166.75 Y153 I0 J-2.5 F3000
+G3 X175.25 Y153 I4.25 J0
+G3 X166.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o229 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o229 endif
+(MESA CONTOUR 65)
+G0 X151.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o230 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o230 endif
+G3 X148.75 Y153 I0 J-2.5 F3000
+G3 X157.25 Y153 I4.25 J0
+G3 X148.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o231 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o231 endif
+(MESA CONTOUR 66)
+G0 X133.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o232 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o232 endif
+G3 X130.75 Y153 I0 J-2.5 F3000
+G3 X139.25 Y153 I4.25 J0
+G3 X130.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o233 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o233 endif
+(MESA CONTOUR 67)
+G0 X115.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o234 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o234 endif
+G3 X112.75 Y153 I0 J-2.5 F3000
+G3 X121.25 Y153 I4.25 J0
+G3 X112.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o235 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o235 endif
+(MESA CONTOUR 68)
+G0 X97.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o236 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o236 endif
+G3 X94.75 Y153 I0 J-2.5 F3000
+G3 X103.25 Y153 I4.25 J0
+G3 X94.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o237 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o237 endif
+(MESA CONTOUR 69)
+G0 X79.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o238 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o238 endif
+G3 X76.75 Y153 I0 J-2.5 F3000
+G3 X85.25 Y153 I4.25 J0
+G3 X76.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o239 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o239 endif
+(MESA CONTOUR 70)
+G0 X61.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o240 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o240 endif
+G3 X58.75 Y153 I0 J-2.5 F3000
+G3 X67.25 Y153 I4.25 J0
+G3 X58.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o241 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o241 endif
+(MESA CONTOUR 71)
+G0 X43.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o242 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o242 endif
+G3 X40.75 Y153 I0 J-2.5 F3000
+G3 X49.25 Y153 I4.25 J0
+G3 X40.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o243 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o243 endif
+(MESA CONTOUR 72)
+G0 X25.25 Y155.5
+M64 P0
+M66 P0 L3 Q30
+o244 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o244 endif
+G3 X22.75 Y153 I0 J-2.5 F3000
+G3 X31.25 Y153 I4.25 J0
+G3 X22.75 Y153 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o245 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o245 endif
+(MESA CONTOUR 73)
+G0 X25.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o246 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o246 endif
+G3 X22.75 Y171 I0 J-2.5 F3000
+G3 X31.25 Y171 I4.25 J0
+G3 X22.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o247 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o247 endif
+(MESA CONTOUR 74)
+G0 X43.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o248 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o248 endif
+G3 X40.75 Y171 I0 J-2.5 F3000
+G3 X49.25 Y171 I4.25 J0
+G3 X40.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o249 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o249 endif
+(MESA CONTOUR 75)
+G0 X61.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o250 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o250 endif
+G3 X58.75 Y171 I0 J-2.5 F3000
+G3 X67.25 Y171 I4.25 J0
+G3 X58.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o251 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o251 endif
+(MESA CONTOUR 76)
+G0 X79.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o252 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o252 endif
+G3 X76.75 Y171 I0 J-2.5 F3000
+G3 X85.25 Y171 I4.25 J0
+G3 X76.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o253 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o253 endif
+(MESA CONTOUR 77)
+G0 X97.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o254 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o254 endif
+G3 X94.75 Y171 I0 J-2.5 F3000
+G3 X103.25 Y171 I4.25 J0
+G3 X94.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o255 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o255 endif
+(MESA CONTOUR 78)
+G0 X115.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o256 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o256 endif
+G3 X112.75 Y171 I0 J-2.5 F3000
+G3 X121.25 Y171 I4.25 J0
+G3 X112.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o257 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o257 endif
+(MESA CONTOUR 79)
+G0 X133.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o258 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o258 endif
+G3 X130.75 Y171 I0 J-2.5 F3000
+G3 X139.25 Y171 I4.25 J0
+G3 X130.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o259 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o259 endif
+(MESA CONTOUR 80)
+G0 X151.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o260 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o260 endif
+G3 X148.75 Y171 I0 J-2.5 F3000
+G3 X157.25 Y171 I4.25 J0
+G3 X148.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o261 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o261 endif
+(MESA CONTOUR 81)
+G0 X169.25 Y173.5
+M64 P0
+M66 P0 L3 Q30
+o262 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o262 endif
+G3 X166.75 Y171 I0 J-2.5 F3000
+G3 X175.25 Y171 I4.25 J0
+G3 X166.75 Y171 I-4.25 J0
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o263 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o263 endif
+(MESA CONTOUR 82)
+G0 X8.25 Y96
+M64 P0
+M66 P0 L3 Q30
+o264 if [#5399 EQ -1]
+ M65 P0
+ (abort, Ready timeout)
+o264 endif
+G3 X11.25 Y99 I0 J3 F3000
+G1 X11.25 Y174
+G2 X24 Y186.75 I12.75 J0
+G1 X174 Y186.75
+G2 X186.75 Y174 I0 J-12.75
+G1 X186.75 Y24
+G2 X174 Y11.25 I-12.75 J0
+G1 X24 Y11.25
+G2 X11.25 Y24 I0 J12.75
+G1 X11.25 Y99
+M66 P0 L0
+M65 P0
+M66 P2 L3 Q10
+o265 if [#5399 EQ -1]
+ (abort, Retract timeout)
+o265 endif
+M65 P0
+M65 P1
+M2

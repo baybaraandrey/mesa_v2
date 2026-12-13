@@ -47,8 +47,8 @@ def preview(path):
 
 class Commissioning(unittest.TestCase):
     def test_collection(self):
-        files = sorted(FOLDER.glob('*.ngc'))
-        self.assertEqual([f'{i:02}_' for i in range(51)], [p.name[:3] for p in files])
+        files = sorted(FOLDER.glob('*.ngc'), key=lambda p: int(p.stem.split('_')[0]))
+        self.assertEqual([f'{i:02}' for i in range(101)], [p.name.split('_')[0] for p in files])
         with (ROOT/'docs/commissioning-parts.csv').open() as stream:
             index = list(csv.DictReader(stream))
         self.assertEqual([item['program'] for item in index], [p.name for p in files])
@@ -88,6 +88,10 @@ class Commissioning(unittest.TestCase):
                 markers = re.findall(r'^\(MESA CONTOUR (\d+)\)',text,re.M)
                 self.assertEqual(markers, [str(i+1) for i in range(count)])
                 lines = text.splitlines()
+                motion = {}
+                for group in (canon.feed, canon.arcfeed):
+                    for move in group:
+                        motion.setdefault(move[0], []).append(move)
                 for i in range(1,count+1):
                     block = lines.index(f'(MESA CONTOUR {i})')
                     label = 100+2*i
@@ -98,12 +102,16 @@ class Commissioning(unittest.TestCase):
                     self.assertEqual(lines[stop+1:stop+6], ['M65 P0','M66 P2 L3 Q10',
                         f'o{label+1} if [#5399 EQ -1]',' (abort, Retract timeout)',f'o{label+1} endif'])
                     # Omit the entry arc. Native preview sequence numbers are one-based.
-                    cuts = sorted((m for group in (canon.feed,canon.arcfeed) for m in group
-                                   if block+10 <= m[0] <= stop), key=lambda m:m[0])
+                    cuts = [m for line in range(block+10,stop+1) for m in motion[line]]
                     self.assertLess(math.dist(cuts[0][1],cuts[-1][2])*25.4, .0001)
                     area = sum(a[0]*b[1]-a[1]*b[0] for _,a,b,*_ in cuts)
                     self.assertGreater(area if i < count else -area,0)
                     for _,a,b,rate,_ in cuts:
                         self.assertAlmostEqual(rate*25.4*60,3000,places=4)
-        self.assertEqual(len(programs),51)
-        self.assertEqual(sum(counts),239)
+        self.assertEqual(len(programs),101)
+        self.assertEqual(sum(counts[:51]),239)
+        self.assertGreaterEqual(min(counts[51:61]),12)
+        self.assertEqual(counts[60],82)
+        self.assertEqual(counts[94],1)
+        self.assertGreater(float(index[94]['feed_travel_mm']),3100)
+        self.assertEqual(sum(counts[51:]),981)

@@ -4,7 +4,7 @@ Tap a file to inspect it in the read-only pane. Select text to copy. Execution a
 
 ## Commissioning drawings
 
-Open `nc_files/commissioning` from the program loader. File 00 moves the axes without a plasma request. Files 01–50 progress from basic shapes through brackets and curved links to complex flanges. Each file uses the same G54 work area. Check fresh stock, origin and preview for every part. The cutting programs use 3000 mm/min with 1.5 mm kerf already included. See `docs/commissioning-parts.pdf` for the illustrated catalogue and `docs/commissioning-parts.csv` for the path limits and pierce counts.
+Open `nc_files/commissioning` from the program loader. File 00 moves the axes without a plasma request. Files 01–50 progress from basic shapes through brackets and curved links to complex flanges. Files 51–60 test repeated starts. Files 61–100 combine tight radii, long continuous contours and dense patterns. Each file uses the same G54 work area. Check fresh stock, origin and preview for every part. The cutting programs use 3000 mm/min with 1.5 mm kerf already included. See `docs/commissioning-parts.pdf` for the illustrated catalogue and `docs/commissioning-parts.csv` for the path limits and pierce counts.
 
 ## Position and cut
 

@@ -187,6 +187,238 @@ def parts():
     yield 'dual_pattern_flange', disc(0,0,172), [*bolt(0,0,140,8,14),*bolt(0,0,94,6,12,30),disc(0,0,60)]
     yield 'rotary_index_flange', disc(0,0,180), [*bolt(0,0,152,12,12,15),*[sector(0,0,51,16,a-17,a+17) for a in range(0,360,60)],disc(0,0,56)]
 
+    yield from multi_contour_parts()
+    yield from rotary_parts()
+    yield from curved_parts()
+    yield from precision_parts()
+    yield from challenge_parts()
+
+
+def polar_slots(radius, count, length, width, skew=0, phase=0):
+    for i in range(count):
+        angle = phase + i*360/count
+        p = radial(radius, angle)
+        yield slot(p.x, p.y, length, width, angle+skew)
+
+
+def windows(radius, count, width, sweep, phase=0):
+    for i in range(count):
+        angle = phase + i*360/count
+        yield sector(0, 0, radius, width, angle-sweep/2, angle+sweep/2)
+
+
+def grid(nx, ny, dx, dy):
+    for iy in range(ny):
+        for ix in range(nx):
+            col = nx-1-ix if iy % 2 else ix
+            yield (col-(nx-1)/2)*dx, (iy-(ny-1)/2)*dy
+
+
+def repeat_polar(count, stations, fillet, phase=0):
+    """Repeat a set of (fraction of pitch, radius) stations around a rim."""
+    pts = [radial(r, phase+(i+f)*360/count) for i in range(count) for f,r in stations]
+    return polygon([(p.x,p.y) for p in pts], fillet)
+
+
+def crown(count, root, tip, fillet=2):
+    return repeat_polar(count, [(-.30,root),(-.19,tip),(.19,tip),(.30,root)], fillet)
+
+
+def multi_contour_parts():
+    # 51–60. Independent pierces in grids, staggered banks and circular arrays.
+    yield 'drill_jig', box(0,0,150,108,9), drill(12,*grid(6,4,24,24))
+    yield 'vent_louvres', box(0,0,170,108,10), [
+        *four(71,40,10), *[slot(x,0,78,10,82) for x in range(-51,52,17)]]
+    yield 'diameter_matrix', box(0,0,166,116,8), [
+        disc(x,y,10+2*i) for i,y in enumerate((-42,-14,14,42))
+        for x in range(-66,67,33)]
+    yield 'twin_manifold', box(0,0,174,94,16), [
+        *bolt(-42,0,62,6,10,30), *bolt(42,0,62,6,10,30),
+        *drill(36,(-42,0),(42,0))]
+    cells = []
+    for row in range(-2,3):
+        for col in range(-2,3):
+            x,y = 29*(col+row/2), 25*row
+            if abs(x) <= 60 and not (abs(y) == 50 and abs(x) > 42):
+                cells.append(polygon([(x+u,y+v) for u,v in regular(24,6,30)],2))
+    yield 'honeycomb_guard', box(0,0,154,144,18), [*four(62,57,10),*cells]
+    yield 'selector_panel', box(0,0,176,122,8), [
+        *four(75,48,10), *[box(x,24,33,26,4) for x in (-48,0,48)],
+        *[disc(x,-12,14) for x in (-60,-36,-12,12,36,60)],
+        *[slot(x,-40,30,10) for x in (-43,0,43)]]
+    yield 'radial_strainer', disc(0,0,166), [
+        *bolt(0,0,136,20,10,9), *bolt(0,0,94,14,12),
+        *bolt(0,0,50,8,12,22.5), disc(0,0,20)]
+    yield 'staggered_screen', box(0,0,176,122,14), [
+        disc(x,y,12) for j,y in enumerate(range(-45,46,18))
+        for x in (range(-70,71,20) if j%2==0 else range(-60,61,20))]
+    yield 'slotted_backplane', box(0,0,178,144,14), [
+        *four(74,58,12), *[slot(x,y,28,10,(-1 if x*y<0 else 1)*24)
+                             for x,y in grid(4,5,37,23) if abs(x)<54 or abs(y)<45],
+        *drill(10,(0,-60),(0,60))]
+    yield 'perforated_table', box(0,0,174,174,12), drill(10,*grid(9,9,18,18))
+
+
+def rotary_parts():
+    # 61–70. Rim reversals, changing tangent directions and rotary repeats.
+    yield 'twelve_tooth_wheel', crown(12,58,72,2.5), [
+        *bolt(0,0,82,6,12,15),disc(0,0,38)]
+    yield 'timing_disc', crown(24,75,83,1.5), [
+        *windows(52,6,20,26,15), *bolt(0,0,54,6,10),disc(0,0,22)]
+    yield 'drive_dog', crown(6,49,77,5), [
+        *bolt(0,0,124,6,14),polygon(regular(56,6,30),4)]
+    yield 'swirl_vent', disc(0,0,166), [
+        *polar_slots(53,10,52,12,36),disc(0,0,38)]
+    yield 'ratchet_coupon', repeat_polar(16,[(0,65),(.16,80),(.38,80)],2), [
+        *windows(43,4,18,49,45),box(0,0,30,30,4)]
+    yield 'clover_coupling', repeat_polar(4,[(0,78),(.5,45)],14), [
+        *bolt(0,0,106,4,18), *bolt(0,0,64,4,10,45),disc(0,0,28)]
+    yield 'brake_rotor', disc(0,0,180), [
+        *bolt(0,0,150,20,10), *polar_slots(52,10,29,10,-38,9),
+        *bolt(0,0,56,5,10),disc(0,0,24)]
+    yield 'spline_socket', polygon(regular(166,8,22.5),10), [
+        *bolt(0,0,128,8,12),crown(10,34,47,2)]
+    yield 'pinwheel_hub', repeat_polar(8,[(-.42,53),(-.06,85),(.19,85),(.31,53)],4), [
+        *bolt(0,0,124,8,10,0), *polar_slots(36,8,22,10,25),disc(0,0,24)]
+    yield 'differential_ring', crown(20,77,89,2), [
+        *bolt(0,0,122,16,10,9),crown(8,32,44,3)]
+
+
+def wave(x, y, radius, half_waves, width):
+    """Parallel runs of alternating semicircles joined at vertical tangents."""
+    top, bottom = [], []
+    for i in range(half_waves):
+        sign = 1 if i%2 == 0 else -1
+        mid = x + (2*i+1)*radius
+        for run,delta in ((top,width/2),(bottom,-width/2)):
+            r = radius+sign*delta
+            run.append(Part.Arc(V(mid-r,y),V(mid,y+sign*r),V(mid+r,y)).toShape())
+    a,b = x, x+2*radius*half_waves
+    r = width/2
+    right = Part.Arc(V(b+r,y),V(b,y+(-1)**half_waves*r),V(b-r,y)).toShape()
+    left = Part.Arc(V(a+r,y),V(a,y-r),V(a-r,y)).toShape()
+    return Part.Wire(top + [right] + bottom[::-1] + [left])
+
+
+def wavy_slot(x,y,radius,half_waves,width):
+    return lambda offset: wave(x,y,radius,half_waves,width+2*offset)
+
+
+def lobes(count, r, amp, fillet, phase=0):
+    return repeat_polar(count, [(0,r+amp),(.5,r-amp)],fillet,phase)
+
+
+def curved_parts():
+    # 71–80. Tight and broad curves, repeated changes of arc direction.
+    yield 'wave_shuttle', box(0,0,176,98,14), [
+        *four(74,36,10), wavy_slot(-65,17,13,5,10),wavy_slot(-65,-17,13,5,10)]
+    yield 'serpentine_link', wavy_slot(-60,0,20,3,26), [
+        disc(-40,20,12),disc(0,-20,12),disc(40,20,12), *drill(10,(-60,0),(60,0))]
+    yield 'orbit_cam', lobes(3,70,20,25,90), [
+        *bolt(0,0,108,3,16,90), *windows(36,3,13,59,30),disc(0,0,28)]
+    yield 'sector_scale', sector(0,0,64,48,-85,85), [
+        *bolt_ends(64,-85,85,16),sector(0,0,53,11,-64,64),
+        *[disc(p.x,p.y,10) for p in (radial(74,a) for a in range(-60,61,15))]]
+    yield 'twin_scroll', disc(0,0,172), [
+        disc(0,0,22), *windows(27,2,12,116,0),
+        *windows(47,2,12,140,90), *windows(68,2,12,154,0)]
+    yield 'scotch_yoke', chain((-83,-17),(-48,-17),(-32,-23,-26,-43),
+        (0,-69,26,-43),(32,-23,48,-17),(83,-17),(83,17),(48,17),
+        (32,23,26,43),(0,69,-26,43),(-32,23,-48,17),(-83,17)), [
+        slot(0,0,103,18,90), *drill(12,(-67,0),(-43,0),(43,0),(67,0))]
+    yield 'iris_plate', disc(0,0,172), [*bolt(0,0,148,8,10,22.5),
+        *[sector(p.x,p.y,40,11,a-6,a+33) for a in range(0,360,60)
+          for p in [radial(18,a-30)]],disc(0,0,48)]
+    yield 'harmonic_guide', box(0,0,178,136,24), [
+        *four(70,49,12), wavy_slot(-60,0,20,3,12),
+        *drill(14,(-40,-20),(0,20),(40,-20)),
+        slot(0,47,86,12),slot(0,-47,86,12)]
+    yield 'cycloid_test_disc', lobes(10,75,9,6,9), [
+        *polar_slots(52,10,25,11,24,9),*bolt(0,0,56,5,11,9),disc(0,0,22)]
+    yield 'labyrinth_cover', disc(0,0,178), [disc(0,0,16),
+        *[sector(0,0,r,10,angle+gap,angle+360-gap)
+          for r,angle,gap in [(24,0,30),(42,180,20),(60,0,15),(78,180,12)]]]
+
+
+def precision_parts():
+    # 81–90. Short flats, diagonal cuts, corner transitions and precision fits.
+    teeth = [(0,0),(168,0),(168,60)]
+    for x in range(168,0,-21):
+        teeth.extend([(x-5,60),(x-7,34),(x-15,34),(x-17,60)])
+    yield 'comb_gauge', polygon(teeth+[(0,60)],2), [
+        slot(32,15,38,12), *drill(12,(71,15),(97,15)),slot(136,15,38,12)]
+    yield 'truss_bridge', box(0,0,180,80,12), [
+        *four(76,26,10),
+        *[polygon([(x-14,-24),(x+14,-24),(x,24)],4) for x in (-48,-8,32)],
+        *[polygon([(x-14,24),(x+14,24),(x,-24)],4) for x in (-28,12,52)]]
+    yield 'diamond_grille', polygon([(-85,-42),(-62,-65),(62,-65),(85,-42),
+                                      (85,42),(62,65),(-62,65),(-85,42)],6), [
+        *[polygon([(x+a,y+b) for a,b in regular(30,4)],2)
+          for x,y in grid(4,3,38,40)], *drill(10,(0,-52),(0,52))]
+    yield 'dovetail_key', polygon([(-78,-24),(-43,-24),(-56,-52),(-18,-52),(-6,-24),
+        (6,-24),(18,-52),(56,-52),(43,-24),(78,-24),(78,24),(43,24),
+        (56,52),(18,52),(6,24),(-6,24),(-18,52),(-56,52),(-43,24),(-78,24)],3), [
+        *four(35,37,12),*drill(14,(-61,0),(61,0)),box(0,0,70,20,3)]
+    yield 'limit_switch_bridge', polygon([(-86,-48),(86,-48),(86,-16),(60,-16),
+        (60,48),(28,48),(28,12),(-28,12),(-28,48),(-60,48),(-60,-16),(-86,-16)],6), [
+        *[slot(x,15,40,12,90) for x in (-44,44)],*drill(12,(-70,-32),(70,-32)),
+        slot(0,-28,90,12),*drill(10,(-15,-5),(15,-5))]
+    yield 'cross_slide', polygon([(-32,-82),(32,-82),(32,-32),(82,-32),(82,32),
+        (32,32),(32,82),(-32,82),(-32,32),(-82,32),(-82,-32),(-32,-32)],8), [
+        *polar_slots(55,4,34,14,90),*bolt(0,0,54,4,10,45),box(0,0,24,24,4)]
+    yield 'fishbone_plate', box(0,0,174,112,19), [
+        *[slot(x,y,42,10,sign*49) for x in (-57,-19,19,57) for y,sign in ((27,1),(-27,-1))],
+        *drill(10,(-66,0),(-33,0),(0,0),(33,0),(66,0))]
+    yield 'fan_shroud', box(0,0,166,166,21), [
+        *four(66,66,14),*windows(65,8,14,26),*windows(43,6,14,33,30),disc(0,0,48)]
+    yield 'rack_segment', polygon([(0,0),(176,0),(176,40)] +
+        [(x-u,h) for x in range(176,0,-16) for u,h in ((3,40),(6,54),(11,54),(14,40))]
+        + [(0,40)],1.1),[slot(26,18,28,12),slot(150,18,28,12),*drill(12,(62,18),(88,18),(114,18))]
+    yield 'multi_axis_fixture', polygon([(-88,-42),(-60,-70),(60,-70),(88,-42),
+        (88,42),(60,70),(-60,70),(-88,42)],8), [
+        *four(53,54,12), *[slot(x,y,38,12,45 if x*y>0 else -45) for x,y in grid(2,2,115,58)],
+        *drill(12,(-74,0),(74,0),(0,-54),(0,54)),polygon(regular(68,8,22.5),4)]
+
+
+def challenge_parts():
+    # 91–100. Combine contour counts and difficult continuous profiles.
+    yield 'chevron_rotor', disc(0,0,180), [
+        *[polygon([(p.x,p.y) for p in (radial(39,a),radial(60,a+8),radial(79,a),
+            radial(79,a+12),radial(60,a+23),radial(39,a+18))],3) for a in range(0,360,36)],
+        *bolt(0,0,47,6,10),disc(0,0,22)]
+    # A golden-angle sequence avoids a regular pitch and varies rapid heading.
+    yield 'spiral_diffuser', disc(0,0,176), [
+        disc(p.x,p.y,10) for i in range(1,64)
+        for p in [radial(9.7*i**.5,i*137.507764)]]
+    yield 'turbine_coupling', crown(9,74,89,4), [
+        *polar_slots(53,9,31,11,37,4),*bolt(0,0,58,9,10),polygon(regular(26,6),3)]
+    # Two interleaving combs leave one continuous, winding outer contour.
+    path = [(-88,-87),(88,-87)]
+    for k in range(4):
+        y = -75+k*40
+        path += [(88,y),(-70,y),(-70,y+10),(88,y+10)]
+    path += [(88,87),(-88,87)]
+    for k in reversed(range(4)):
+        y = -55+k*40
+        path += [(-88,y+10),(70,y+10),(70,y),(-88,y)]
+    yield 'meander_coupon', polygon(path,3), []
+    yield 'arc_timing_ring', disc(0,0,180), [
+        *windows(78,15,10,12,6),*windows(60,10,10,20,18),
+        *windows(42,6,10,36),*windows(24,3,10,73,60),disc(0,0,16)]
+    yield 'six_arm_spider', repeat_polar(6,[(-.5,43),(-.17,55),(-.21,74),(-.1,90),
+        (.1,90),(.21,74),(.17,55)],3), [
+        *polar_slots(66,6,26,10),*bolt(0,0,58,6,11,30),lobes(6,14,2,2)]
+    yield 'rosette_guard', lobes(12,82,8,5), [
+        *polar_slots(58,12,26,11,-24,4), *windows(34,6,12,31,15),disc(0,0,32)]
+    yield 'split_pitch_ring', crown(30,80,90,1.4), [
+        *bolt(0,0,132,20,10),*windows(47,7,12,26,9),crown(7,21,31,2)]
+    yield 'encoder_grid', polygon(regular(180,12,15),7), [
+        *bolt(0,0,148,27,10),*bolt(0,0,116,21,10,11),
+        *bolt(0,0,84,15,10,4),*bolt(0,0,52,9,10,18),disc(0,0,20)]
+    yield 'compound_index_wheel', crown(24,79,90,1.8), [
+        *bolt(0,0,134,24,10,7.5),*polar_slots(47,12,17,10,31),
+        *bolt(0,0,56,8,10,22.5),polygon(regular(27,6),3)]
+
 
 def scallops():
     angle = acos((48**2 + 45**2 - 19**2)/(2*48*45))*180/pi
@@ -245,9 +477,13 @@ def make_path(source, inside):
 def build(name, outer, holes):
     cuts = [make_path(h,True) for h in holes] + [make_path(outer,False)]
     profile = Part.Face(cuts[-1][0])
+    boxes = [w.BoundBox for w, _, _ in cuts]
     for i, (w, _, _) in enumerate(cuts[:-1]):
         assert profile.isInside(w.Vertexes[0].Point, 1e-6, False)
-        for other, _, _ in cuts[i+1:]:
+        for j, (other, _, _) in enumerate(cuts[i+1:], i+1):
+            a,b = boxes[i],boxes[j]
+            if max(b.XMin-a.XMax, a.XMin-b.XMax, b.YMin-a.YMax, a.YMin-b.YMax) > 4.9:
+                continue
             assert w.distToShape(other)[0] > 4.9, (name, i, w.distToShape(other)[0])
             assert not Part.Face(w).isInside(other.Vertexes[0].Point,1e-6,False)
     bb = profile.BoundBox
@@ -307,7 +543,7 @@ M2
 
 if __name__ == '__main__':
     batch = list(programs())
-    assert len(batch) == 51
+    assert len(batch) == 101
     OUT.mkdir(exist_ok=True)
     for name, text, _, _ in batch:
         (OUT / (name+'.ngc')).write_text(text,encoding='ascii')
