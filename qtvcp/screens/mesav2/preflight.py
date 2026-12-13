@@ -58,6 +58,8 @@ def supported(text):
 
 class Preflight:
     def __init__(self, graphics, stat, ini):
+        self.parameters = Path(ini.find("RS274NGC", "PARAMETER_FILE"))
+        self.estimate = None
         self.stat = stat
         self.limits = tuple(float(ini.find("AXIS_" + a, key + "_LIMIT"))
                             for key in ("MIN", "MAX") for a in "XY")
@@ -68,6 +70,7 @@ class Preflight:
         graphics.load_preview = self.preview
 
     def preview(self, filename, canon, *args):
+        self.estimate = None
         self.path = filename
         self.stat.poll()
         self.origin = setup(self.stat)
@@ -80,6 +83,8 @@ class Preflight:
         # may not yet have written its latest active fixture back to disk.
         index, x, y, gx, gy, rotation, tx, ty = self.origin
         tmp = Path(canon.parameter_file)
+        if tmp.samefile(self.parameters):
+            return self.native(filename, canon, *args)
         params = {int(k): float(v) for k, v in (row.split() for row in tmp.read_text().splitlines() if row.strip())}
         base = 5200 + 20 * index
         params.update({5220: index, base + 1: x, base + 2: y, base + 10: rotation,
@@ -87,7 +92,12 @@ class Preflight:
         tmp.write_text("".join(f"{k} {v:.12f}\n" for k, v in sorted(params.items())))
         rapid, feed, arc = canon.straight_traverse, canon.straight_feed, canon.arc_feed
 
+        initial_rapid = False
+
         def move(method, *pos):
+            nonlocal initial_rapid
+            if not points:
+                initial_rapid = method == rapid
             method(*pos)
             points.append(canon.lo[:2])
 
@@ -112,6 +122,22 @@ class Preflight:
         box = tuple(op(p[i] for p in points) * 25.4 for op in (min, max) for i in (0, 1))
         if all(map(math.isfinite, box)) and self.hash == digest(filename):
             self.box = box
+            # GLCanon records linear segments, including the tessellated arcs.
+            # Its first rapid is implicit and depends on where the operator starts.
+            if initial_rapid:
+                code = re.sub(r"\([^()]*\)|;[^\n]*", "", text.upper())
+                cycles = len(re.findall(r"(?m)^\s*M64\s*P0\s*$", code))
+                rapid_mm = sum(math.dist(a[:2], b[:2]) for _, a, b, *_ in canon.traverse) * 25.4
+                feed_mm = seconds = 0.
+                for group in (canon.feed, canon.arcfeed):
+                    for _, a, b, rate, *_ in group:
+                        length = math.dist(a[:2], b[:2])
+                        feed_mm += length * 25.4
+                        seconds += length / rate if rate > 0 else math.inf
+                if cycles != len(re.findall(r"M0*64\s*P0(?![.0-9])", code)):
+                    cycles = None
+                self.estimate = (tuple(v * 25.4 for v in points[0]), rapid_mm, feed_mm,
+                                 seconds + canon.dwell_time, cycles)
             error = violations(box, self.limits)
             self.problem = "OUT OF BOUNDS — " + error if error else ""
         return result

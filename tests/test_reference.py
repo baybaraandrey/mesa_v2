@@ -72,7 +72,7 @@ class LibraryTests(unittest.TestCase):
 class ContractTests(unittest.TestCase):
     def test_every_hal_endpoint_documented(self):
         directory = (ROOT / "docs/hal-signals.md").read_text()
-        entries = dict(re.findall(r"^\*\*(\S+)\*\* · (?:float|bit).*\n(.+)", directory, re.M))
+        entries = dict(re.findall(r"^\*\*(\S+)\*\* · (?:float|bit|s32).*\n(.+)", directory, re.M))
         nets = set()
         for path in (ROOT / "hal").glob("*.hal"):
             for line in path.read_text().splitlines():

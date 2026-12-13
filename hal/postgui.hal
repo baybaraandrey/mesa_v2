@@ -36,3 +36,6 @@ net phc-startup-timeout => mesav2.phc-startup-timeout
 net phc-retract-timeout => mesav2.phc-retract-timeout
 net phc-ready-loss => mesav2.phc-ready-loss
 net gui-alive => mesav2.gui-alive
+net request-count => mesav2.request-count
+net ready-count => mesav2.ready-count
+net return-count => mesav2.return-count

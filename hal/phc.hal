@@ -8,6 +8,7 @@
 loadrt not names=phc-not-comm-fault,phc-not-operating,phc-not-request,phc-not-ready,phc-not-retract,phc-not-error,phc-not-armed,phc-not-fresh-start,phc-not-fault,phc-not-program-idle,phc-not-valid-retract,phc-not-cut-valid,phc-not-ready-established,sim-not-cycle-start,sim-not-ready-loss,sim-not-unretracted,sim-not-missing-ready,sim-not-missing-retract,phc-not-reference,phc-not-paused
 loadrt and2 names=phc-operating-permission,phc-arm-safe,phc-arm-safe-reference,phc-arm-error-safe,phc-arm-set,phc-start-armed,phc-start-ready-low,phc-fresh-start,phc-invalid-start-event,phc-cycle-command-a,phc-cycle-command-b,phc-cycle-command-c,phc-cycle-start-gate,phc-ready-valid,phc-ready-loss-a,phc-ready-loss-event,phc-retract-low-event,phc-retraction-pending,phc-valid-retract-a,phc-valid-retract,phc-retract-wait,phc-startup-wait,phc-pause-event,phc-abort-event,phc-retained-request-event,phc-operating-loss-event,phc-recovery-set,phc-clearance-ack-a,phc-clearance-ack-safe,phc-cut-permitted-a,phc-cut-permitted-b,phc-cut-permitted,phc-cut-valid-a,phc-cut-valid,phc-auto-hold-set,phc-auto-release-qualified,phc-manual-hold-output,phc-auto-hold-output,phc-abort-output,phc-startup-inhibit,sim-startup-a,sim-startup-enabled,sim-ready-output,sim-retract-a,sim-retract-b,sim-retract-enabled,phc-clear-idle,phc-arm-idle,phc-ack-pending,phc-start-safe,phc-invalid-reference,phc-arm-press,phc-ack-idle,phc-continue
 loadrt or2 names=phc-fault-or-1,phc-fault-or-2,phc-fault-or-3,phc-fault-or-4,phc-fault-or-5,phc-fault-or-6,phc-fault-or-7,phc-fault-or-8,phc-armed-reset,phc-cycle-reset-a,phc-cycle-reset,phc-recovery-reset,phc-manual-hold-any,phc-corner-hold-any,phc-auto-hold-reset,phc-feed-inhibit-a,phc-feed-inhibit-b,phc-feed-inhibit-c,phc-jog-inhibit,sim-ready-stuck,sim-retract-stuck,phc-fault-or-9,phc-disarm,phc-inhibit-immediate,phc-stop-or-invalid,phc-start-or-continue
+loadrt updown names=request-meter,ready-meter,return-meter
 loadrt flipflop names=phc-armed-latch,phc-cycle-latch,phc-retract-low-latch,phc-retract-confirmed-latch,phc-ready-established-latch,phc-fault-latch,phc-recovery-latch,phc-auto-hold-latch,sim-unretracted-latch,torch-latch,job-mode
 loadrt edge names=phc-request-rising,phc-arm-edge,phc-ack-edge,phc-idle-edge,torch-edge
 loadrt timedelay names=phc-startup-timer,phc-retract-timer,phc-program-stop-timer,phc-auto-release-timer,sim-startup-timer,sim-retract-timer,dry-ready-delay,dry-return-delay
@@ -475,4 +476,14 @@ addf phc-feed-inhibit-b servo-thread
 addf phc-feed-inhibit-c servo-thread
 addf phc-inhibit-immediate servo-thread
 addf phc-jog-inhibit servo-thread
+# Observational only. Count even transitions shorter than one display refresh.
+net phc-cycle-start-request => request-meter.countup
+net job-ready => ready-meter.countup
+net phc-retract-confirmed => return-meter.countup
+net request-count <= request-meter.count
+net ready-count <= ready-meter.count
+net return-count <= return-meter.count
+addf request-meter servo-thread
+addf ready-meter servo-thread
+addf return-meter servo-thread
 addf motion-controller servo-thread

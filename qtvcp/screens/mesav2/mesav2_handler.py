@@ -20,6 +20,7 @@ from qtvcp.core import Action, Info, Status
 from preflight import Preflight, setup, violations, digest
 from cut_jobs import line_job, machine_point
 from cut_forms import single_dialog, Conversation
+from job_info import Jobs
 from mesa_reference import Reference
 
 
@@ -146,6 +147,8 @@ class HandlerClass:
         self.pins = {}
         for name in self.INPUT_PINS:
             self.pins[name] = self.h.newpin(name, hal.HAL_BIT, hal.HAL_IN)
+        for name in ("request-count", "ready-count", "return-count"):
+            self.pins[name] = self.h.newpin(name, hal.HAL_S32, hal.HAL_IN)
         for name in self.FLOAT_INPUT_PINS:
             self.pins[name] = self.h.newpin(name, hal.HAL_FLOAT, hal.HAL_IN)
         for name in self.OUTPUT_PINS:
@@ -211,7 +214,7 @@ class HandlerClass:
         w.btn_load.clicked.connect(self._load_program)
         w.btn_run.clicked.connect(self._run_program)
         w.btn_pause.clicked.connect(lambda: ACTION.cmd.auto(linuxcnc.AUTO_PAUSE))
-        w.btn_abort.clicked.connect(ACTION.ABORT)
+        w.btn_abort.clicked.connect(self._abort)
         for widget, joint, direction in (
             (w.jogXMinus, 0, -1), (w.jogXPlus, 0, 1),
             (w.jogYMinus, 1, -1), (w.jogYPlus, 1, 1),
@@ -285,6 +288,7 @@ class HandlerClass:
         self.conversation_index = w.mainTabs.addTab("CONVERSATIONAL")
         w.leftPages.addWidget(QtWidgets.QWidget())
         w.rightPages.addWidget(self.conversation)
+        self.jobs = Jobs(self, STATUS.stat, INFO.INI)
         self.reference = Reference(w, PROJECT_ROOT)
         w.mainTabs.currentChanged.connect(
             lambda i: w.leftPages.setCurrentIndex(0 if i == self.conversation_index else i))
@@ -528,6 +532,10 @@ class HandlerClass:
         text = re.sub(r"[(][^)]*[)]|;[^\n]*", "", self.w.gcodeEditor.text().upper())
         self.program_wcs = set(re.findall(r"G5[4-9](?:[.][123])?(?![0-9.])", text))
 
+    def _abort(self):
+        ACTION.ABORT()
+        self.jobs.interrupt()
+
     def _run_program(self):
         STATUS.stat.poll()
         if (not self.loaded_program or not self._stationary() or not self._pin("status-cut-permitted")
@@ -541,6 +549,7 @@ class HandlerClass:
             self._message("Check program limits and reload before Run")
             return
         ACTION.SET_AUTO_MODE()
+        self.jobs.start()
         ACTION.RUN(0)
 
     def _reload_program(self):
@@ -691,6 +700,7 @@ class HandlerClass:
             self._finish_frame(stat)
         if self.touch:
             self._finish_touch()
+        self.jobs.tick()
         self.w.singleCut.setEnabled(self._can_prepare())
         self.w.frameButton.setEnabled(self._can_frame())
         self._synchronize_loaded_program(getattr(stat, "file", ""))

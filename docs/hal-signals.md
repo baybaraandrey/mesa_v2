@@ -61,7 +61,7 @@ gui-watch.out-not → torch-reset.in-03\
 Heartbeat absent or expired. Clears torch permission.
 
 **job-ready** · bit\
-ready-select.or → motion.digital-in-00, phc-ready-established-latch.set, mesav2.job-ready\
+ready-select.or → motion.digital-in-00, phc-ready-established-latch.set, ready-meter.countup, mesav2.job-ready\
 phc-motion-ready-valid OR dry-ready
 
 **job-retracted** · bit\
@@ -333,7 +333,7 @@ live-command.and → phc-ready-valid.in1, phc-startup-wait.in0, phc-cut-valid-a.
 Qualified start only. Drops on request removal, loss or trip.
 
 **phc-cycle-start-request** · bit\
-motion.digital-out-00 → phc-not-request.in, phc-request-rising.in, phc-cycle-command-a.in1, phc-retained-request-event.in0, mesav2.phc-cycle-start-request\
+motion.digital-out-00 → phc-not-request.in, phc-request-rising.in, phc-cycle-command-a.in1, phc-retained-request-event.in0, request-meter.countup, mesav2.phc-cycle-start-request\
 M64 P0 sets, M65 P0 clears. A retained request cannot re-arm.
 
 **phc-disarm-state** · bit\
@@ -593,7 +593,7 @@ phc-valid-retract.out → phc-not-valid-retract.in, phc-retract-confirmed-latch.
 phc-valid-retract-a-state AND phc-retraction-pending-state
 
 **phc-retract-confirmed** · bit\
-phc-retract-confirmed-latch.out → motion.digital-in-02, mesav2.phc-retract-confirmed\
+phc-retract-confirmed-latch.out → motion.digital-in-02, return-meter.countup, mesav2.phc-retract-confirmed\
 Holds a valid completion for P2. Resets at fresh start.
 
 **phc-retract-low** · bit\
@@ -655,6 +655,18 @@ phc-cut-valid-a-state AND phc-reference-valid
 **phc-valid-retract-a-state** · bit\
 phc-valid-retract-a.out → phc-valid-retract.in0\
 job-retracted AND phc-retract-low-seen
+
+**ready-count** · s32\
+ready-meter.count → mesav2.ready-count\
+Session edge count of job-ready. Statistics only.
+
+**request-count** · s32\
+request-meter.count → mesav2.request-count\
+Session edge count of phc-cycle-start-request. Statistics only.
+
+**return-count** · s32\
+return-meter.count → mesav2.return-count\
+Session edge count of phc-retract-confirmed. Statistics only.
 
 **return-reset-state** · bit\
 return-reset.or → phc-retract-confirmed-latch.reset\

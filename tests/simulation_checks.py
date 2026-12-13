@@ -544,6 +544,33 @@ def shapes():
             near(v, float(goal[1:]))
 
 
+def stats():
+    yield from load("runtime_smoke", 3000)
+    j = self.jobs
+    w.mainTabs.setCurrentIndex(j.index)
+    yield 400
+    plan = j.estimate()
+    print("estimate", plan)
+    near(plan[1], 80)
+    near(plan[2], 2**.5*100)
+    assert plan[3] == 1 and 3 < plan[4] < 4
+    yield from start(False)
+    now = time.monotonic()
+    yield from wait(idle)
+    elapsed = time.monotonic()-now
+    yield 400
+    print("dry", elapsed, vars(j).get("elapsed"), j.rapid, j.feed, j.completed)
+    assert not j.active and not j.live and not j.interrupted and j.completed == 1
+    assert abs(j.elapsed-elapsed) < .4 and j.rapid > 1 and j.feed > 1
+    yield from start()
+    yield from wait(lambda: j.feed > .2)
+    click(w.btn_abort)
+    yield from wait(idle)
+    yield 600
+    assert j.live and j.interrupted and j.requested == j.ready == 1 and not j.completed
+    assert j.values[-1].text() == "—"
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -555,7 +582,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"stats": stats, "shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 
