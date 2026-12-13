@@ -40,20 +40,31 @@ def arc_extrema(start, end, center, turns):
             yield cx + radius * math.cos(a), cy + radius * math.sin(a)
 
 
-def supported(text):
-    # A static eligibility screen, never use these words to calculate coordinates.
+def supported(text, fixture):
+    # Narrow eligibility checks only. The native interpreter does all motion work.
     if re.search(r"\(\s*(AXIS|PREVIEW)\s*,", text, re.I):
         return False
     code = re.sub(r"\([^()]*\)|;[^\n]*", "", text.upper())
-    code = re.sub(r"(?m)^\s*O\d+\s*(?:IF\s*\[\s*#5399\s*EQ\s*-1\s*\]|ENDIF)\s*$", "", code)
-    if re.search(r"[#\[\]\/O]|\bM0*(?:98|99)\b", code):
+    code = re.sub(r"[ \t\r]", "", code)
+    # The only accepted conditional body may release a request and abort.
+    code = re.sub(r"(?m)^O(\d+)IF\[#5399EQ-1\]\n+(?:M65P0\n+)?O\1ENDIF$", "", code)
+    if re.search(r"[#\[\]/OZABCUVW]|M0*(?:98|99)(?!\d)", code):
         return False
-    allowed = {0, 1, 2, 3, 4, 17, 20, 21, 40, 49, 53, 54, 55, 56, 57, 58, 59,
-               59.1, 59.2, 59.3, 61, 61.1, 64, 80, 90, 90.1, 91.1, 94}
-    words = [float(w) for w in re.findall(r"G\s*(\d+(?:\.\d*)?)", code)]
-    first = next((line for line in code.splitlines() if re.search("[XY]", line)), "")
-    return (90 in words and (20 in words or 21 in words) and "X" in first and "Y" in first
-            and all(w in allowed for w in words))
+    allowed = {0, 1, 2, 3, 4, 17, 20, 21, 40, 49, 53, 61, 61.1, 64, 80, 90, 90.1, 91.1, 94}
+    allowed.add(53 + fixture if fixture <= 6 else 59 + (fixture - 6) / 10)
+    blocks = code.splitlines()
+    first = next((i for i, line in enumerate(blocks) if re.search("[XY]", line)), None)
+    if first is None or not all(axis in blocks[first] for axis in "XY"):
+        return False
+
+    def modes(lines):
+        return {float(w) for w in re.findall(r"G(\d+(?:\.\d*)?)", "\n".join(lines))}
+    words = modes(blocks)
+    initial = modes(blocks[:first+1])
+    if words & {2, 3} and (17 not in initial or not initial & {90.1, 91.1}):
+        return False
+    return (words <= allowed and 90 in initial and bool(initial & {20, 21})
+            and bool(modes([blocks[first]]) & {0, 1}))
 
 
 class Preflight:
@@ -116,8 +127,8 @@ class Preflight:
             result = self.native(filename, canon, *args)
         finally:
             canon.straight_traverse, canon.straight_feed, canon.arc_feed = rapid, feed, arc
-        if result[0] > gcode.MIN_ERROR or not points or tx or ty or not supported(text):
-            self.problem = "UNVERIFIED — requires static absolute XY program"
+        if result[0] > gcode.MIN_ERROR or not points or tx or ty or not supported(text, index):
+            self.problem = "UNVERIFIED — check active fixture and static XY setup"
             return result
         box = tuple(op(p[i] for p in points) * 25.4 for op in (min, max) for i in (0, 1))
         if all(map(math.isfinite, box)) and self.hash == digest(filename):

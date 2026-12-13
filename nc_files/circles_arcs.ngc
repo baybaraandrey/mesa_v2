@@ -1,5 +1,5 @@
 (Circles and arcs for trajectory and CornerHold observation)
-G21 G17 G40 G49 G80 G90 G94
+G21 G17 G40 G49 G80 G90 G91.1 G94
 F2200
 G0 X300 Y300
 M64 P0

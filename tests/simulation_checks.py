@@ -1,6 +1,7 @@
 """Loaded as a QtVCP rc file only by tests/run_simulation.py."""
 import hal
 import json
+import math
 import os
 import subprocess
 import time
@@ -98,9 +99,12 @@ def touch(button, x, y):
 
 def controls():
     Path("nc_files/two_feeds.ngc").write_text(
-        "G21 G90 G94 G61 G55\nG1 X50 F2000\nG1 X75 F1000\nM2\n")
+        "G21 G90 G94 G61 G55\nG1 X50 Y0 F2000\nG1 X75 F1000\nM2\n")
     yield from load("two_feeds", 2000)
     assert "G55" in self.program_wcs and "CHECK WCS" in w.faultMessage.text(), (self.program_wcs, w.faultMessage.text())
+    assert not self.check.valid(s.file)
+    yield from mdi("G55")
+    yield from wait(lambda: self.check.valid(s.file))
     w.mainTabs.setCurrentIndex(1)
     row = len(self.profiles)
 
@@ -261,6 +265,24 @@ def controls():
     ref.example("runtime_smoke.ngc")
     yield 500
     capture("_reference")
+    w.mainTabs.setCurrentIndex(self.conversation_index)
+    form = self.conversation
+    form.shape.setCurrentText("Flange")
+    for key, value in dict(x=400, y=400, outer=300, inner=150, pitch=240, holes=8, hole=22,
+                           kerf=2, lead_in=3, lead_out=2, feed=1500).items():
+        form.inputs[key].setValue(value)
+    yield 300
+    before = s.actual_position[:2], pulses()
+    click(form.buttons[0])
+    yield 750
+    assert form.valid() and idle() and before == (s.actual_position[:2], pulses())
+    assert len(self.generated[form.draft][0].contours) == 10
+    assert self.check.estimate[-1] == 10
+    self._fit_graphics()
+    yield 300
+    click(w.zoomIn)
+    yield 300
+    capture("_conversation")
 
 
 def examples():
@@ -320,6 +342,20 @@ def boundaries():
         yield from load(f"test{i}", 1000)
         print(i, w.bounds.text(), self.check.box)
         assert error in w.bounds.text()
+    for i, (program, expected) in enumerate((
+            ("G20 G90 G17 G91.1 G94 F40\nG0 X1 Y2\nG1 X3 Y4", (25.4,50.8,76.2,101.6)),
+            ("G21 G17 G90 G90.1 G94 F800\nG0 X25 Y20\nG3 X25 Y20 I20 J20", (15,15,25,25)),
+            ("G21 G17 G90 G94 F800\nG0 X25 Y20\nG3 X25 Y20 I-5 J0", None),
+            ("G21 G90 G94 F800\nG0 X5 Y5\nG1 X20 Y20\nG1 X6100 Y10", "X max"),
+            ("G21 G90 G94 F800\nG0 X-1 Y5\nG1 X20 Y20", "X min"))):
+        Path(f"nc_files/extra{i}.ngc").write_text(program+"\nM2\n")
+        yield from load(f"extra{i}", 1000)
+        print("extra", i, w.bounds.text())
+        if isinstance(expected, tuple):
+            for v, goal in zip(self.check.box, expected):
+                near(v, goal)
+        else:
+            assert (expected or "UNVERIFIED") in w.bounds.text()
     yield from load("circles_arcs", 2200)
     assert self.check.valid(s.file), w.bounds.text()
     print("arcs", self.check.box)
@@ -444,6 +480,21 @@ def torch():
     yield 500
     assert idle() and not pin("torch-enabled") and not pin("status-cycle-start") and pin("status-fault")
     print("heartbeat loss", pulses(), pulses(1))
+    yield from wait(lambda: not pin("status-cycle-active"))
+    # Leave a raw request asserted while disarmed. A mode or arm press must
+    # never convert that old high into an accepted edge.
+    subprocess.run(["halcmd", "unlinkp", "motion.digital-out-00"], check=True)
+    subprocess.run(["halcmd", "sets", "phc-cycle-start-request", "1"], check=True)
+    yield from wait(lambda: pin("phc-cycle-start-request"))
+    self._pulse("torch-request")
+    self._pulse("phc-arm")
+    yield 400
+    assert not pin("torch-enabled") and not pin("status-armed") and pulses() == 2
+    subprocess.run(["halcmd", "sets", "phc-cycle-start-request", "0"], check=True)
+    yield 350
+    assert not pin("torch-enabled") and not pin("status-armed") and pulses() == 2
+    print("stale request blocked", pulses())
+
 
 
 def framing():
@@ -529,14 +580,32 @@ def shapes():
         job = self.generated[c.draft][0]
         print("shape", job.name, len(job.contours), self.check.box)
         if i == 4:
-            capture("_conversation")
+            capture("_small_flange")
         click(c.buttons[2])
         yield 350
         live = i % 2 == 0
         channel = 0 if live else 1
         count = pulses(channel)
+        canon = w.graphics.canon
+        segments = [(a[0]*25.4, a[1]*25.4, (b[0]-a[0])*25.4, (b[1]-a[1])*25.4)
+                    for _, a, b, *_ in canon.feed + canon.arcfeed]
+
+        def distance(x, y, dx, dy):
+            px, py = s.actual_position[0]-x, s.actual_position[1]-y
+            t = max(0., min(1., (px*dx+py*dy) / max(1e-12, dx*dx+dy*dy)))
+            return math.hypot(px-t*dx, py-t*dy)
+
+        samples = []
         yield from start(live)
-        yield from wait(idle, 28)
+        deadline = time.monotonic()+28
+        while not idle():
+            if pin("job-ready") and s.current_vel > 1:
+                samples.append(min(distance(*seg) for seg in segments))
+            assert time.monotonic() < deadline
+            yield 50
+            s.poll()
+        print("trajectory samples, max deviation mm", len(samples), max(samples))
+        assert max(samples) < .15
         yield 400
         assert not pin("status-fault") and pulses(channel)-count == len(job.contours)
         end = job.contours[-1][-1].split()[1:3]
@@ -635,6 +704,9 @@ def recovery():
         j.recover()
         assert not j.pending
         original.write_text(job.program())
+        self._activate(self.profiles[0])
+        assert j.blocked()
+        self._select_none()
         w.nominalProgramFeed.setValue(1700)
         assert j.blocked()
         w.nominalProgramFeed.setValue(1800)
@@ -649,6 +721,8 @@ def recovery():
         yield 350
         assert not j.blocked(), (j.blocked(), w.bounds.text())
         before, count = s.actual_position[:2], pulses()
+        self.notice_until = 0
+        yield 200
         capture("_recovery")
         click(j.prepare)
         yield 750
@@ -658,6 +732,11 @@ def recovery():
         assert not pin("status-armed") and not pin("torch-enabled")
         assert original.read_text() == job.program()
         assert self.generated[s.file][0].contours == job.contours[1:]
+        self._activate(self.profiles[0])
+        yield 300
+        assert not j.allowed()
+        self._select_none()
+        yield 350
         original.write_text("M2")
         assert not j.allowed(verify=True)
         original.write_text(job.program())
@@ -676,6 +755,55 @@ def recovery():
         print("recovered", live, j.completed, pulses())
 
 
+def dryfaults():
+    yield from load("runtime_smoke", 3000)
+    yield from mdi("G0 X100 Y100")
+    for case in ("pause", "error", "off", "estop", "communication", "isolation", "watchdog"):
+        yield from start(False)
+        yield from wait(lambda: pin("dry-ready") and s.current_vel > 1)
+        if case == "watchdog":
+            self.refresh_timer.stop()
+            yield 1850
+            self.refresh_timer.start()
+        elif case in ("communication", "isolation"):
+            sig = "phc-communication-fault" if case == "communication" else "dry-isolated"
+            subprocess.run(["halcmd", "sets", sig, str(int(case == "communication"))], check=True)
+        else:
+            click({"pause":w.btn_pause,"error":w.simError,"off":w.btn_machine,"estop":w.btn_estop}[case])
+        yield from wait(lambda: idle() and pin("status-fault"))
+        yield 350
+        assert not pin("status-armed") and not pin("torch-enabled")
+        assert not pulses() and not pulses(3)
+        print("status at stop", s.actual_position[:2], hal.get_value("motion.eoffset-active"),
+              hal.get_value("motion.eoffset-limited"))
+        print("dry stop", case, pulses(), pulses(3), pin("status-interlock"))
+        if case in ("communication", "isolation"):
+            subprocess.run(["halcmd", "sets", sig, str(int(case == "isolation"))], check=True)
+        elif case in ("off","estop"):
+            assert not pin("status-interlock")
+            if case == "estop":
+                click(w.btn_estop_reset)
+                yield 400
+            click(w.btn_machine)
+        elif case == "error":
+            assert pin("status-interlock")
+            click(w.simError)
+        yield 250
+        s.poll()
+        print("before reset", s.actual_position[:2], hal.get_value("motion.eoffset-active"),
+              hal.get_value("motion.eoffset-limited"))
+        assert not hal.get_value("motion.eoffset-active") and not any(
+            hal.get_value("axis."+axis+".eoffset") for axis in "xy")
+        yield 700
+        if pin("status-recovery-required"):
+            click(w.clearanceAck)
+            yield 400
+        if not all(s.homed[:2]):
+            click(w.btn_home)
+            yield 1100
+        assert idle() and not pin("status-armed") and not pin("status-cycle-start")
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -687,7 +815,9 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"recovery": recovery, "history": history, "stats": stats, "shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    suites = {fn.__name__: fn for fn in (dryfaults, recovery, history, stats, shapes, single,
+                                         framing, torch, boundaries, controls, limits, examples, faults)}
+    yield from suites[suite]()
     print("PASS", suite)
     Path("pass").touch()
 

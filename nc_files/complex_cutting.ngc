@@ -1,5 +1,5 @@
 (Representative bracket with outer contour, hole, arcs, and sharp transitions)
-G21 G17 G40 G49 G80 G90 G94
+G21 G17 G40 G49 G80 G90 G91.1 G94
 F2100
 G0 X500 Y500
 M64 P0

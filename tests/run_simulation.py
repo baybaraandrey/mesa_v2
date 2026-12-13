@@ -33,15 +33,17 @@ def main():
     if Path("/tmp/linuxcnc.lock").exists() or not os.getenv("DISPLAY"):
         raise SystemExit("Requires an unused LinuxCNC session and a test DISPLAY")
     suite = sys.argv[1] if len(sys.argv) == 2 else "controls"
-    if suite not in ("recovery", "history", "stats", "shapes", "single", "framing", "torch", "boundaries", "controls", "faults", "examples", "limits"):
-        raise SystemExit("Choose controls, faults, limits or examples")
+    choices = ("boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
+               "stats", "history", "recovery", "controls", "faults", "examples")
+    if suite not in choices:
+        raise SystemExit("Choose one of " + ", ".join(choices))
     with tempfile.TemporaryDirectory(prefix="mesav2-test-") as tmp:
         work = Path(tmp)
         copy_simulation(work)
         rc = work / ".qtvcp/screens/mesav2/mesav2rc"
         rc.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "tests/simulation_checks.py", rc)
-        env = dict(os.environ, HOME=tmp, MESAV2_SUITE=suite, PYTHONUNBUFFERED="1",
+        env = dict(os.environ, HOME=tmp, TMPDIR=tmp, MESAV2_SUITE=suite, PYTHONUNBUFFERED="1",
                    MESAV2_TEST_SIZE=os.getenv("MESAV2_TEST_SIZE", "1366x768"),
                    MESAV2_TEST_WINDOW="1")
         process = subprocess.Popen(["linuxcnc", "-r", "simulation.ini"], cwd=work,
@@ -53,6 +55,11 @@ def main():
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGINT)
                 process.wait(timeout=15)
+        if list(work.glob("mesav2-jobs-*")):
+            raise SystemExit("Temporary job directory survived normal shutdown")
+        journal = (work / "logs/simulation.log").read_text()
+        if "LinuxCNC screen startup" not in journal or "LinuxCNC screen shutdown" not in journal:
+            raise SystemExit("Missing startup or shutdown journal entry")
         for path in work.glob("mesav2*.png"):
             shutil.copyfile(path, ROOT / "screenshots" / path.name)
 

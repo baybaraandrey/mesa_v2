@@ -209,6 +209,13 @@ class HandlerClass:
 
         self.history.close()
 
+        # QtVCP may exit before Python runs TemporaryDirectory finalizers.
+        if STATUS.stat.interp_state == linuxcnc.INTERP_IDLE:
+            try:
+                self.job_dir.cleanup()
+            except OSError as exc:
+                print("Temporary job cleanup failed", exc)
+
     def _connect_controls(self):
         w = self.w
         w.btn_estop.clicked.connect(lambda: ACTION.SET_ESTOP_STATE(True))
@@ -320,6 +327,8 @@ class HandlerClass:
         w.recovery.setFixedHeight(44)
         w.recovery.clicked.connect(self.jobs.open_recovery)
         self.job_bar.addWidget(w.recovery)
+        for button in (w.frameButton, w.singleCut, w.recovery):
+            button.setMinimumWidth(98)
         self.job_bar.addWidget(w.torch, 3)
         self.check = Preflight(w.graphics, STATUS.stat, INFO.INI)
         w.bounds = QtWidgets.QLabel()
@@ -729,7 +738,10 @@ class HandlerClass:
         live = bool(self._pin("torch-enabled"))
         self.w.torch.setEnabled(live or (machine_on and self._stationary() and not self.touch
                                          and not armed and not self._pin("status-error")))
-        self.w.torch.setText("TORCH ENABLED • CUT" if live else "TORCH DISABLED • DRY RUN")
+        mode = "DRY RUN" if self._pin("dry-permission") else "DRY LOCKED"
+        if fault or recovery:
+            mode = "CHECK PHC"
+        self.w.torch.setText("TORCH ENABLED • CUT" if live else "TORCH DISABLED • " + mode)
         self._set_property(self.w.torch, "live", live)
         self.w.phcArm.setText("DISARM" if armed else "RESET / ARM")
         self._set_property(self.w.btn_machine, "machineOn", machine_on)
@@ -889,6 +901,11 @@ class HandlerClass:
             "recovery", "singleCut", "frameButton", "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
         )
         self.refresh_timer.stop()
+        self._job_widgets = {
+            "jobFilename": self.jobs.values[0], "progress": self.jobs.values[-1],
+            "contour": self.jobs.choice, "prepare": self.jobs.prepare,
+            "severity": self.history.filter, "history": self.history.view,
+        }
         self._geometry_baseline = self._geometry_snapshot()
         self._geometry_tabs = [self.w.mainTabs.tabRect(i) for i in range(self.w.mainTabs.count())]
         print("Mesa V2 geometry baseline captured")
@@ -947,13 +964,20 @@ class HandlerClass:
             if current is None:
                 raise RuntimeError(f"{name} is not parented below the top-level window")
             result[name] = [x_pos, y_pos, widget.width(), widget.height()]
+        self.w.mainTabs.setCurrentIndex(self.jobs.index)
+        for widget in (self.jobs.page, self.jobs.events):
+            widget.layout().activate()
+        for name, widget in self._job_widgets.items():
+            p = widget.mapTo(self.w, QtCore.QPoint())
+            result[name] = [p.x(), p.y(), widget.width(), widget.height()]
+        self.w.mainTabs.setCurrentIndex(0)
         return result
 
     def _finish_geometry_regression(self):
         final = self._geometry_snapshot()
         baseline = self._geometry_baseline
         moved = {name: {"before": baseline[name], "after": final[name]}
-                 for name in self._geometry_critical if baseline[name] != final[name]}
+                 for name in baseline if baseline[name] != final[name]}
         tabs = self.w.mainTabs
         tabs_stable = self._geometry_tabs == [tabs.tabRect(i) for i in range(tabs.count())]
         registered = self.w.getRegisteredHalWidgetList()
@@ -963,7 +987,7 @@ class HandlerClass:
         ))
         report = {
             "window": [self.w.width(), self.w.height()],
-            "critical_widget_count": len(self._geometry_critical),
+            "critical_widget_count": len(baseline),
             "moved": moved,
             "tabs_stable": tabs_stable,
             "displays_registered": displays,
@@ -985,7 +1009,9 @@ class HandlerClass:
             kind, text = error
             entry = f"{kind}: {text}"
             if entry != self._last_error:
-                self.history.record(entry, True)
+                timeout = "timeout" in entry.lower()
+                if not timeout or not (self._pin("phc-startup-timeout") or self._pin("phc-retract-timeout")):
+                    self.history.record(entry, True, cycle=timeout)
                 self._message(entry)
 
     def _message(self, text):

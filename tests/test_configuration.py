@@ -27,6 +27,17 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("HALFILE = hal/hardware.hal", machine)
         self.assertIn("HALFILE = hal/phc_io_mesa.hal", machine)
 
+    def test_dry_isolation_is_simulation_only(self):
+        self.assertIn("sets dry-isolated false", self.read("hal/phc_io_mesa.hal"))
+        self.assertIn("sets dry-isolated true", self.read("hal/sim_phc.hal"))
+        hal = self.read("hal/phc.hal")
+        self.assertIn("net phc-cycle-start <= live-command.and", hal)
+        for signal, gate in (("dry-isolated", "dry-safe"), ("live-job", "live-permit"),
+                             ("torch-enabled", "live-permit"), ("gui-alive", "live-permit"),
+                             ("live-qualified", "live-command"), ("dry-job", "dry-permit"),
+                             ("torch-off", "dry-permit")):
+            self.assertIn(f"net {signal} => {gate}.in-", hal)
+
     def test_physical_phc_mapping_is_preserved(self):
         adapter = self.read("hal/phc_io_mesa.hal")
         expected = {
@@ -117,7 +128,7 @@ class ConfigurationTests(unittest.TestCase):
                 self.assertTrue(report["pass"], report.get("moved"))
                 self.assertEqual({}, report["moved"])
                 self.assertEqual(list(map(int, size.split("x"))), report["window"])
-                self.assertEqual(66, report["critical_widget_count"])
+                self.assertEqual(72, report["critical_widget_count"])
                 self.assertTrue(report["tabs_stable"])
                 self.assertTrue(report["displays_registered"])
 

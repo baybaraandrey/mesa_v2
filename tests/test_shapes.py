@@ -38,3 +38,44 @@ class Shapes(unittest.TestCase):
                              ("Polygon", dict(sides=2)), ("Ring", dict(inner=300))):
             with self.assertRaises(ValueError):
                 shape_job(name, dict(VALUES, side="Internal", **change), "G54")
+
+    def test_compensated_dimensions_and_arc_radii(self):
+        for side, offset in (("Internal", -1), ("External", 1)):
+            for shape in SHAPES:
+                v = dict(VALUES, side=side, lead_in=0, lead_out=0)
+                job = shape_job(shape, v, "G54")
+                for i, moves in enumerate(job.contours):
+                    def point(words):
+                        return tuple(float(w[1:]) for w in words)
+                    pos = point(moves[0].split()[1:])
+                    points = [pos]
+                    for move in moves[1:]:
+                        code, x, y, *ij = move.split()
+                        end = point([x, y])
+                        if ij:
+                            center = [a+b for a, b in zip(pos, point(ij))]
+                            radius = math.dist(center, pos)
+                            self.assertAlmostEqual(radius, math.dist(center, end), places=5)
+                            if shape in ("Rounded rectangle", "Slot"):
+                                self.assertAlmostEqual(radius, (10 if shape == "Rounded rectangle" else 25) + offset)
+                            else:
+                                self.assertEqual(pos, end)
+                                expected = {"Circle": 40+offset, "Ring": (74,151)[min(i,1)],
+                                            "Flange": 74 if i == 0 else 151 if i == 9 else 10,
+                                            "Bolt pattern": 10}[shape]
+                                self.assertAlmostEqual(radius, expected)
+                            self.assertEqual(code, "G2" if (
+                                shape in ("Circle","Rounded rectangle","Slot") and offset > 0 or
+                                shape in ("Ring","Flange") and i == len(job.contours)-1) else "G3")
+                        points.append(end)
+                        pos = end
+                    xs, ys = zip(*points)
+                    if shape in ("Rectangle", "Rounded rectangle", "Slot"):
+                        self.assertAlmostEqual(max(xs)-min(xs), 100+2*offset)
+                        self.assertAlmostEqual(max(ys)-min(ys), 50+2*offset)
+                    if shape == "Triangle":
+                        scale = 1 + offset / (2500/(50+math.hypot(50,50)))
+                        self.assertAlmostEqual(max(xs)-min(xs), 100*scale, places=5)
+                        self.assertAlmostEqual(max(ys)-min(ys), 50*scale, places=5)
+                    if shape == "Polygon":
+                        self.assertAlmostEqual(max(ys)-min(ys), 80*math.cos(math.pi/6)+2*offset, places=5)
