@@ -1,5 +1,7 @@
 # CAM POSTPROCESSORS
 
+Open the [step-by-step installation guide for both applications](../postprocessors/INSTALL.md).
+
 **Mesa V2 1.0.0 • XY contract 1**. Select any local source link to read the file on the left. This never loads a job for execution. Copy the original post file from the project folder to the CAM computer. Look in the project’s postprocessors folder for the [package guide](../postprocessors/README.md), [contract](../postprocessors/GCODE_CONTRACT.md) and [change log](../postprocessors/CHANGELOG.md).
 
 ## SheetCam installation

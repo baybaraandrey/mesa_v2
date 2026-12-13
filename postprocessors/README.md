@@ -1,6 +1,8 @@
 # Mesa V2 CAM posts 1.0.0
 
-Install **one** post on the CAM computer. Both produce .ngc files for the
+**[Install the posts in SheetCam and Fusion 360](INSTALL.md)**
+
+Each post works independently on the CAM computer. Both produce .ngc files for the
 Mesa V2 LinuxCNC 2.9.4 XY setup with the standalone Sensor PHC. No machine
 connection or shared library is needed. These are Mesa V2 project posts.
 There is no vendor certification or physical commissioning.
