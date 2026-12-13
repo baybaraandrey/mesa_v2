@@ -316,6 +316,10 @@ class HandlerClass:
         w.singleCut.setFixedHeight(44)
         w.singleCut.clicked.connect(self._single_dialog)
         self.job_bar.addWidget(w.singleCut)
+        w.recovery = QtWidgets.QPushButton("RECOVERY")
+        w.recovery.setFixedHeight(44)
+        w.recovery.clicked.connect(self.jobs.open_recovery)
+        self.job_bar.addWidget(w.recovery)
         self.job_bar.addWidget(w.torch, 3)
         self.check = Preflight(w.graphics, STATUS.stat, INFO.INI)
         w.bounds = QtWidgets.QLabel()
@@ -555,6 +559,9 @@ class HandlerClass:
         if self.preview_only == self.loaded_program or not self.check.valid(self.loaded_program, verify=True):
             self._message("Check program limits and reload before Run")
             return
+        if not self.jobs.allowed(verify=True):
+            self._message("Recovery invalid — verify original, setup, profile and clearance")
+            return
         ACTION.SET_AUTO_MODE()
         self.jobs.start()
         ACTION.RUN(0)
@@ -742,12 +749,15 @@ class HandlerClass:
         if valid:
             x, y, xx, yy = self.check.box
             bounds = f"WITHIN LIMITS   X {x:.2f} … {xx:.2f}    Y {y:.2f} … {yy:.2f} mm"
+        if not self.jobs.allowed():
+            bounds = "RECOVERY BLOCKED • verify file, setup, material and clearance"
+            valid = False
         self.w.bounds.setText(bounds)
         self._set_property(self.w.bounds, "invalidPath", not valid)
         self.conversation.buttons[0].setEnabled(self._can_prepare())
         for button in self.conversation.buttons[1:]:
             button.setEnabled(bool(self.conversation.valid()))
-        self.w.btn_run.setEnabled(self.preview_only != self.loaded_program and valid and machine_on and homed and stopped and bool(self.loaded_program)
+        self.w.btn_run.setEnabled(self.preview_only != self.loaded_program and valid and self.jobs.allowed() and machine_on and homed and stopped and bool(self.loaded_program)
                                   and bool(self._pin("status-cut-permitted")) and not fault and not recovery)
         self.w.btn_pause.setEnabled(not idle and stat.task_mode == linuxcnc.MODE_AUTO and not stat.paused)
         self.w.btn_abort.setEnabled(self.frame_mode is not None or not idle or bool(self.touch) or not stat.inpos)
@@ -876,12 +886,17 @@ class HandlerClass:
             "viewTop", "viewFit", "zoomIn", "zoomOut", "clearPlot", "reloadProgram",
             "feedOverrideValue", "rapidOverrideValue", "jogRateValue", "mdiLine",
             "coordValue", "homedValue", "previewMaterial", "actualFeedValue",
-            "singleCut", "frameButton", "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
+            "recovery", "singleCut", "frameButton", "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
         )
         self.refresh_timer.stop()
         self._geometry_baseline = self._geometry_snapshot()
         self._geometry_tabs = [self.w.mainTabs.tabRect(i) for i in range(self.w.mainTabs.count())]
         print("Mesa V2 geometry baseline captured")
+        self.w.bounds.setText("OUT OF BOUNDS " * 40)
+        self.w.torch.setText("TORCH ENABLED • CUT")
+        for label in self.jobs.values:
+            label.setText("99999999 " * 30)
+        self.history.view.appendPlainText("Very long fault message " * 30)
         self.w.fileNameLabel.setText("VERY-LONG-INDUSTRIAL-PROGRAM-NAME-" * 8)
         self.w.faultMessage.setText("TORCH CLEARANCE UNRESOLVED — " * 12)
         self.w.activeMaterial.setText("ACTIVE MATERIAL — " * 20)

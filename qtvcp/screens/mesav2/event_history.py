@@ -64,7 +64,7 @@ class History:
         row.addWidget(self.title, 1)
         self.filter = Q.QComboBox()
         self.filter.addItems(["All events", "INFO", "ERROR"])
-        self.filter.setMinimumHeight(40)
+        self.filter.setMinimumSize(120, 40)
         row.addWidget(self.filter)
         export = Q.QPushButton("EXPORT VIEW")
         export.setMinimumHeight(40)

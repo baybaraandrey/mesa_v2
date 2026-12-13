@@ -598,6 +598,84 @@ def history():
     capture("_jobs")
 
 
+def recovery():
+    from cut_jobs import shape_job
+    from preflight import setup
+    j = self.jobs
+    w.simStartupDelay.setValue(.4)
+    w.simRetractDelay.setValue(.3)
+    yield from load("runtime_smoke", 3000)
+    assert j.blocked() and not w.recovery.isEnabled()
+    yield from mdi("G0 X100 Y100")
+    job = shape_job("Bolt pattern", dict(x=100,y=100,hole=14,holes=3,pitch=60,kerf=1,
+                                          lead_in=1,lead_out=1,angle=0,feed=1800), "G54")
+    for live in (True, False):
+        original = Path(self._load_job(job, None))
+        yield 650
+        yield from start(live)
+        yield from wait(lambda: j.requested == 2 and pin("job-ready") and s.current_vel > 1, 15)
+        click(w.btn_abort)
+        yield from wait(lambda: idle() and not pin("status-cycle-active"))
+        yield 600
+        print("interrupted", live, j.completed, j.requested, j.blocked(), setup(s), s.gcodes)
+        assert j.completed == 1 and j.interrupted and w.recovery.isEnabled()
+        click(w.recovery)
+        yield 300
+        if pin("status-fault"):
+            assert not j.prepare.isEnabled()
+            click(w.phcArm)
+            yield from wait(lambda: pin("status-armed"))
+            yield 300
+            click(w.phcArm)
+            yield 500
+        assert not j.blocked(), j.blocked()
+        assert j.choice.currentData() == 1 and "Interrupted" in j.choice.currentText()
+        assert "Completed" in j.choice.itemText(0) and "Pending" in j.choice.itemText(2)
+        original.write_text(job.program()+"(changed)")
+        j.recover()
+        assert not j.pending
+        original.write_text(job.program())
+        w.nominalProgramFeed.setValue(1700)
+        assert j.blocked()
+        w.nominalProgramFeed.setValue(1800)
+        yield from mdi("G55")
+        assert j.blocked()
+        yield from mdi("G54")
+        yield 500
+        old = self.check.limits
+        self.check.limits = (0, 0, 5, 5)
+        assert j.blocked()
+        self.check.limits = old
+        yield 350
+        assert not j.blocked(), (j.blocked(), w.bounds.text())
+        before, count = s.actual_position[:2], pulses()
+        capture("_recovery")
+        click(j.prepare)
+        yield 750
+        print("prepared", j.pending, w.bounds.text())
+        assert s.file == j.pending and s.file != str(original) and self.check.valid(s.file)
+        assert idle() and before == s.actual_position[:2] and pulses() == count
+        assert not pin("status-armed") and not pin("torch-enabled")
+        assert original.read_text() == job.program()
+        assert self.generated[s.file][0].contours == job.contours[1:]
+        original.write_text("M2")
+        assert not j.allowed(verify=True)
+        original.write_text(job.program())
+        yield from start(live)
+        for n, contour in enumerate(job.contours[1:], 1):
+            yield from wait(lambda: j.requested == n and (pin("status-cycle-start") or pin("dry-cycle-start")))
+            assert not pin("job-ready") and s.current_vel < .01
+            for v, goal in zip(s.actual_position, contour[0].split()[1:]):
+                near(v, float(goal[1:]))
+            assert {170,210,400,490,540,610,900,911,940}.issubset(s.gcodes), s.gcodes
+            near(pin("reference-velocity"), 30)
+            yield from wait(lambda: pin("job-ready"))
+        yield from wait(idle)
+        yield 500
+        assert j.completed == 2 and not j.interrupted and pulses() - count == (2 if live else 0)
+        print("recovered", live, j.completed, pulses())
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -609,7 +687,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"history": history, "stats": stats, "shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"recovery": recovery, "history": history, "stats": stats, "shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 
