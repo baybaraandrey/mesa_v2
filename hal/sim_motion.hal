@@ -1,0 +1,4 @@
+# Native commanded-position feedback; no Mesa driver or compiled simulator.
+net joint-0-position joint.0.motor-pos-cmd => joint.0.motor-pos-fb
+net joint-1-position joint.1.motor-pos-cmd => joint.1.motor-pos-fb
+

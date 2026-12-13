@@ -1,0 +1,22 @@
+# Simulation-only controls. These pins do not appear in the production adapter.
+net sim-startup-delay <= mesav2.sim-startup-delay
+net sim-retract-delay <= mesav2.sim-retract-delay
+net phc-error-raw <= mesav2.sim-error
+net sim-ready-loss <= mesav2.sim-ready-loss
+net sim-stuck-ready <= mesav2.sim-stuck-ready
+net sim-stuck-retract <= mesav2.sim-stuck-retract
+
+# Native gates need positive "allowed" inputs; Qt checkboxes express missing.
+addf sim-not-missing-ready servo-thread 4
+addf sim-not-missing-retract servo-thread 12
+net sim-missing-ready-request <= mesav2.sim-missing-ready => sim-not-missing-ready.in
+net sim-ready-allowed <= sim-not-missing-ready.out
+net sim-missing-retract-request <= mesav2.sim-missing-retract => sim-not-missing-retract.in
+net sim-retract-allowed <= sim-not-missing-retract.out
+
+# Echo raw virtual hardware and qualified outputs to the simulation tab.
+net phc-motion-ready-raw => mesav2.sim-status-ready
+net phc-error-raw => mesav2.sim-status-error
+net phc-retract-complete-raw => mesav2.sim-status-retract
+net phc-cycle-start => mesav2.sim-status-cycle-start
+net phc-interlock => mesav2.sim-status-interlock

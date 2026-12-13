@@ -1,0 +1,57 @@
+# Minimal virtual Sensor PHC built only from stock HAL gates, latches, and timers.
+# It tests the CNC handshake; it is not a plasma-physics or lifter simulation.
+setp sim-startup-timer.off-delay 0.0
+setp sim-retract-timer.off-delay 0.0
+
+# GUI controls are connected by sim_postgui.hal.
+net sim-startup-delay => sim-startup-timer.on-delay
+net sim-retract-delay => sim-retract-timer.on-delay
+net sim-ready-allowed => sim-startup-enabled.in1
+net sim-ready-loss => sim-not-ready-loss.in
+net sim-stuck-ready => sim-ready-stuck.in1
+net sim-retract-allowed => sim-retract-enabled.in1
+net sim-stuck-retract => sim-retract-stuck.in1
+
+# Startup: CycleStart + Interlock, subject to missing/loss/stuck injections.
+net phc-cycle-start => sim-startup-a.in0 sim-not-cycle-start.in sim-unretracted-latch.set
+net phc-interlock => sim-startup-a.in1 sim-retract-b.in1
+net sim-startup-a-state <= sim-startup-a.out => sim-startup-enabled.in0
+# Missing-ready is connected to an inverted GUI pin in sim_postgui.hal.
+net sim-startup-enabled-state <= sim-startup-enabled.out => sim-startup-timer.in
+net sim-startup-finished <= sim-startup-timer.out => sim-ready-stuck.in0
+net sim-ready-before-loss <= sim-ready-stuck.out => sim-ready-output.in0
+net sim-ready-not-lost <= sim-not-ready-loss.out => sim-ready-output.in1
+net phc-motion-ready-raw <= sim-ready-output.out
+
+# Retraction: once a cycle starts, completion is impossible until CycleStart is
+# off, Interlock is on, and the configured delay finishes. Opening Interlock
+# freezes the unretracted latch and never fabricates completion.
+net sim-cycle-start-off <= sim-not-cycle-start.out => sim-retract-a.in1
+net sim-unretracted <= sim-unretracted-latch.out => sim-retract-a.in0 sim-not-unretracted.in
+net sim-retract-a-state <= sim-retract-a.out => sim-retract-b.in0
+net sim-retract-b-state <= sim-retract-b.out => sim-retract-enabled.in0
+# Missing-retract is connected inverted in sim_postgui.hal.
+net sim-retract-enabled-state <= sim-retract-enabled.out => sim-retract-timer.in
+net sim-retract-finished <= sim-retract-timer.out => sim-unretracted-latch.reset
+net sim-retracted-state <= sim-not-unretracted.out => sim-retract-stuck.in0
+net phc-retract-complete-raw <= sim-retract-stuck.out
+
+# Error injection drives the raw virtual input in sim_postgui.hal. The common
+# fault logic consumes that same phc-error-raw signal without any bypass.
+
+# Run virtual hardware immediately after motion-command-handler. Each explicit
+# insertion position preserves dataflow order; common logic then consumes it.
+addf sim-not-cycle-start servo-thread 2
+addf sim-startup-a servo-thread 3
+addf sim-startup-enabled servo-thread 4
+addf sim-startup-timer servo-thread 5
+addf sim-ready-stuck servo-thread 6
+addf sim-not-ready-loss servo-thread 7
+addf sim-ready-output servo-thread 8
+addf sim-retract-a servo-thread 9
+addf sim-retract-b servo-thread 10
+addf sim-retract-enabled servo-thread 11
+addf sim-retract-timer servo-thread 12
+addf sim-unretracted-latch servo-thread 13
+addf sim-not-unretracted servo-thread 14
+addf sim-retract-stuck servo-thread 15

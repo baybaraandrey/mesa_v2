@@ -1,0 +1,78 @@
+# Mesa 7i97T hardware retained from V1 commit ddf6448.
+# This file is never loaded by simulation.ini.
+loadrt hostmot2
+loadrt [HM2](DRIVER) board_ip=[HM2](ADDRESS) config="sserial_port_0=00000000"
+loadrt pid names=pid.x,pid.y
+
+setp hm2_[MESA](BOARD).0.watchdog.timeout_ns 5000000
+setp hm2_[MESA](BOARD).0.pwmgen.pwm_frequency 75000
+
+# X: analog/PWM 0, encoder 0.
+setp pid.x.Pgain [JOINT_0](P)
+setp pid.x.Igain [JOINT_0](I)
+setp pid.x.Dgain [JOINT_0](D)
+setp pid.x.bias [JOINT_0](BIAS)
+setp pid.x.FF0 [JOINT_0](FF0)
+setp pid.x.FF1 [JOINT_0](FF1)
+setp pid.x.FF2 [JOINT_0](FF2)
+setp pid.x.deadband [JOINT_0](DEADBAND)
+setp pid.x.maxoutput [JOINT_0](MAX_OUTPUT)
+setp pid.x.error-previous-target true
+setp hm2_[MESA](BOARD).0.pwmgen.00.dither true
+setp hm2_[MESA](BOARD).0.pwmgen.00.output-type 1
+setp hm2_[MESA](BOARD).0.pwmgen.00.offset-mode 1
+setp hm2_[MESA](BOARD).0.pwmgen.00.scale [JOINT_0](ANALOG_SCALE_MAX)
+setp hm2_[MESA](BOARD).0.encoder.00.scale [JOINT_0](ENCODER_SCALE)
+setp hm2_[MESA](BOARD).0.encoder.00.counter-mode 0
+setp hm2_[MESA](BOARD).0.encoder.00.filter 1
+setp hm2_[MESA](BOARD).0.encoder.00.index-invert 0
+setp hm2_[MESA](BOARD).0.encoder.00.index-mask 0
+setp hm2_[MESA](BOARD).0.encoder.00.index-mask-invert 0
+net joint-0-index-enable joint.0.index-enable <=> pid.x.index-enable hm2_[MESA](BOARD).0.encoder.00.index-enable
+net joint-0-enable joint.0.amp-enable-out => pid.x.enable hm2_[MESA](BOARD).0.pwmgen.00.enable
+net joint-0-pos-cmd joint.0.motor-pos-cmd => pid.x.command
+net joint-0-pos-fb hm2_[MESA](BOARD).0.encoder.00.position => joint.0.motor-pos-fb pid.x.feedback
+net joint-0-output pid.x.output => hm2_[MESA](BOARD).0.pwmgen.00.value
+
+# Y: analog/PWM 1, encoder 1.
+setp pid.y.Pgain [JOINT_1](P)
+setp pid.y.Igain [JOINT_1](I)
+setp pid.y.Dgain [JOINT_1](D)
+setp pid.y.bias [JOINT_1](BIAS)
+setp pid.y.FF0 [JOINT_1](FF0)
+setp pid.y.FF1 [JOINT_1](FF1)
+setp pid.y.FF2 [JOINT_1](FF2)
+setp pid.y.deadband [JOINT_1](DEADBAND)
+setp pid.y.maxoutput [JOINT_1](MAX_OUTPUT)
+setp pid.y.error-previous-target true
+setp hm2_[MESA](BOARD).0.pwmgen.01.dither true
+setp hm2_[MESA](BOARD).0.pwmgen.01.output-type 1
+setp hm2_[MESA](BOARD).0.pwmgen.01.offset-mode 1
+setp hm2_[MESA](BOARD).0.pwmgen.01.scale [JOINT_1](ANALOG_SCALE_MAX)
+setp hm2_[MESA](BOARD).0.encoder.01.scale [JOINT_1](ENCODER_SCALE)
+setp hm2_[MESA](BOARD).0.encoder.01.counter-mode 0
+setp hm2_[MESA](BOARD).0.encoder.01.filter 1
+setp hm2_[MESA](BOARD).0.encoder.01.index-invert 0
+setp hm2_[MESA](BOARD).0.encoder.01.index-mask 0
+setp hm2_[MESA](BOARD).0.encoder.01.index-mask-invert 0
+net joint-1-index-enable joint.1.index-enable <=> pid.y.index-enable hm2_[MESA](BOARD).0.encoder.01.index-enable
+net joint-1-enable joint.1.amp-enable-out => pid.y.enable hm2_[MESA](BOARD).0.pwmgen.01.enable
+net joint-1-pos-cmd joint.1.motor-pos-cmd => pid.y.command
+net joint-1-pos-fb hm2_[MESA](BOARD).0.encoder.01.position => joint.1.motor-pos-fb pid.y.feedback
+net joint-1-output pid.y.output => hm2_[MESA](BOARD).0.pwmgen.01.value
+
+# NC physical home/limit contacts, unchanged from V1.
+net x-home-neg-limit hm2_[MESA](BOARD).0.inmux.00.input-00-not => joint.0.neg-lim-sw-in joint.0.home-sw-in
+net x-pos-limit hm2_[MESA](BOARD).0.inmux.00.input-01-not => joint.0.pos-lim-sw-in
+net y-home-neg-limit hm2_[MESA](BOARD).0.inmux.00.input-02-not => joint.1.neg-lim-sw-in joint.1.home-sw-in
+net y-pos-limit hm2_[MESA](BOARD).0.inmux.00.input-03-not => joint.1.pos-lim-sw-in
+
+# Preserve the positive-limit protection while HOME_IGNORE_LIMITS masks limits.
+loadrt logic names=x-home-pos-limit-gate,y-home-pos-limit-gate personality=0x102,0x102
+net x-pos-limit => x-home-pos-limit-gate.in-00
+net x-homing joint.0.homing => x-home-pos-limit-gate.in-01
+net x-home-pos-limit-fault x-home-pos-limit-gate.and => joint.0.amp-fault-in
+net y-pos-limit => y-home-pos-limit-gate.in-00
+net y-homing joint.1.homing => y-home-pos-limit-gate.in-01
+net y-home-pos-limit-fault y-home-pos-limit-gate.and => joint.1.amp-fault-in
+

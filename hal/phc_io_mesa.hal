@@ -1,0 +1,30 @@
+# Physical Mesa adapter. Signal assignments and active-high PHC polarity are
+# retained from V1. Verify electrically before commissioning.
+setp hm2_[MESA](BOARD).0.ssr.00.invert-00 false
+setp hm2_[MESA](BOARD).0.ssr.00.invert-01 false
+setp hm2_[MESA](BOARD).0.ssr.00.invert-02 false
+setp hm2_[MESA](BOARD).0.ssr.00.out-00 false
+setp hm2_[MESA](BOARD).0.ssr.00.out-01 false
+setp hm2_[MESA](BOARD).0.ssr.00.out-02 false
+
+# TB5: OUT0 CycleStart, OUT1 CornerHold, OUT2 Interlock.
+net phc-cycle-start => hm2_[MESA](BOARD).0.ssr.00.out-00
+net phc-corner-hold => hm2_[MESA](BOARD).0.ssr.00.out-01
+net phc-interlock => hm2_[MESA](BOARD).0.ssr.00.out-02
+
+# TB5: IN8 Motion Ready, IN9 Error, IN10 Retract Complete.
+net phc-motion-ready-raw <= hm2_[MESA](BOARD).0.inmux.00.input-08
+net phc-error-raw <= hm2_[MESA](BOARD).0.inmux.00.input-09
+net phc-retract-complete-raw <= hm2_[MESA](BOARD).0.inmux.00.input-10
+net phc-communication-fault <= hm2_[MESA](BOARD).0.packet-error-exceeded
+
+# Insert hardware reads and home-limit gates ahead of the common coordinator.
+addf hm2_[MESA](BOARD).0.read servo-thread 1
+addf x-home-pos-limit-gate servo-thread 2
+addf y-home-pos-limit-gate servo-thread 3
+
+# Servo calculations and hardware writes follow native motion control.
+addf pid.x.do-pid-calcs servo-thread
+addf pid.y.do-pid-calcs servo-thread
+addf hm2_[MESA](BOARD).0.write servo-thread
+

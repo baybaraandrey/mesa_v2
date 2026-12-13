@@ -1,0 +1,22 @@
+# QtVCP operator commands into shared PHC logic.
+net phc-arm-request <= mesav2.phc-arm
+net phc-clearance-ack-request <= mesav2.clearance-ack
+net phc-gui-manual-corner-request <= mesav2.manual-corner-hold
+net phc-reference-velocity <= mesav2.reference-velocity
+
+# Shared observable status into QtVCP. The GUI is display/control only.
+net phc-cycle-start => mesav2.status-cycle-start
+net phc-corner-hold => mesav2.status-corner-hold
+net phc-interlock => mesav2.status-interlock
+net phc-motion-ready-raw => mesav2.status-motion-ready
+net phc-error-raw => mesav2.status-error
+net phc-retract-complete-raw => mesav2.status-retract-complete
+net phc-cut-permitted-state => mesav2.status-cut-permitted
+net phc-fault-latched => mesav2.status-fault
+net phc-retraction-pending-state => mesav2.status-retraction-pending
+net phc-recovery-required => mesav2.status-recovery-required
+net phc-auto-corner-hold => mesav2.status-auto-corner-hold
+net phc-current-velocity => mesav2.status-current-velocity
+net phc-cycle-active => mesav2.status-cycle-active
+net phc-armed => mesav2.status-armed
+

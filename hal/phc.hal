@@ -1,0 +1,280 @@
+# Mesa V2 shared PHC coordinator - standard LinuxCNC components only.
+#
+# This logic coordinates XY motion with the standalone Hypertherm Sensor PHC.
+# It does not reproduce the PHC's height, ignition, pierce, voltage-control,
+# or retraction state machine. Production and simulation both load this file.
+
+# Descriptive native component instances.
+loadrt not names=phc-not-comm-fault,phc-not-operating,phc-not-request,phc-not-ready,phc-not-retract,phc-not-error,phc-not-armed,phc-not-fresh-start,phc-not-fault,phc-not-program-idle,phc-not-valid-retract,phc-not-cut-valid,phc-not-ready-established,sim-not-cycle-start,sim-not-ready-loss,sim-not-unretracted,sim-not-missing-ready,sim-not-missing-retract
+loadrt and2 names=phc-operating-permission,phc-arm-safe,phc-arm-safe-reference,phc-arm-error-safe,phc-arm-set,phc-start-armed,phc-start-ready-low,phc-fresh-start,phc-invalid-start-event,phc-cycle-command-a,phc-cycle-command-b,phc-cycle-command-c,phc-cycle-start-gate,phc-ready-valid,phc-ready-loss-a,phc-ready-loss-event,phc-retract-low-event,phc-retraction-pending,phc-valid-retract-a,phc-valid-retract,phc-retract-wait,phc-startup-wait,phc-pause-event,phc-abort-event,phc-retained-request-event,phc-operating-loss-event,phc-recovery-set,phc-clearance-ack-a,phc-clearance-ack-safe,phc-cut-permitted-a,phc-cut-permitted-b,phc-cut-permitted,phc-cut-valid-a,phc-cut-valid,phc-auto-hold-set,phc-auto-release-qualified,phc-manual-hold-output,phc-auto-hold-output,phc-abort-output,phc-startup-inhibit,sim-startup-a,sim-startup-enabled,sim-ready-output,sim-retract-a,sim-retract-b,sim-retract-enabled
+loadrt or2 names=phc-fault-or-1,phc-fault-or-2,phc-fault-or-3,phc-fault-or-4,phc-fault-or-5,phc-fault-or-6,phc-fault-or-7,phc-fault-or-8,phc-armed-reset,phc-cycle-reset-a,phc-cycle-reset,phc-recovery-reset,phc-manual-hold-any,phc-corner-hold-any,phc-auto-hold-reset,phc-feed-inhibit-a,phc-feed-inhibit-b,phc-feed-inhibit-c,phc-jog-inhibit,sim-ready-stuck,sim-retract-stuck
+loadrt flipflop names=phc-armed-latch,phc-cycle-latch,phc-retract-low-latch,phc-retract-confirmed-latch,phc-ready-established-latch,phc-fault-latch,phc-recovery-latch,phc-auto-hold-latch,sim-unretracted-latch
+loadrt edge names=phc-request-rising
+loadrt timedelay names=phc-startup-timer,phc-retract-timer,phc-program-stop-timer,phc-auto-release-timer,sim-startup-timer,sim-retract-timer
+loadrt scale names=phc-hold-activation-level,phc-hold-release-level
+loadrt comp names=phc-reference-valid-comparator,phc-below-hold-level,phc-above-release-level
+
+# Parameters: seconds, mm/s, and ratios.
+setp phc-startup-timer.on-delay 30.0
+setp phc-startup-timer.off-delay 0.0
+setp phc-retract-timer.on-delay 10.0
+setp phc-retract-timer.off-delay 0.0
+# HALUI is userspace. Qualify the interpreter-idle indication long enough to
+# reject its polling transient while still detecting abort/early program end.
+setp phc-program-stop-timer.on-delay 0.250
+setp phc-program-stop-timer.off-delay 0.0
+setp phc-auto-release-timer.on-delay 0.100
+setp phc-auto-release-timer.off-delay 0.0
+setp phc-hold-activation-level.gain 0.90
+setp phc-hold-activation-level.offset 0.0
+setp phc-hold-release-level.gain 0.95
+setp phc-hold-release-level.offset 0.0
+setp phc-reference-valid-comparator.in0 0.001
+setp phc-reference-valid-comparator.hyst 0.0001
+setp phc-below-hold-level.hyst 0.001
+setp phc-above-release-level.hyst 0.001
+setp phc-request-rising.in-edge false
+setp phc-request-rising.both false
+setp phc-request-rising.out-width-ns 1000000
+
+# GUI command signals are connected in postgui.hal. Unconnected signals are
+# false/zero during early startup, so Reset/Arm never creates an output pulse.
+net phc-arm-request => phc-arm-set.in1
+net phc-clearance-ack-request => phc-clearance-ack-a.in0
+net phc-gui-manual-corner-request => phc-manual-hold-any.in1
+net phc-reference-velocity => phc-reference-valid-comparator.in1 phc-hold-activation-level.in phc-hold-release-level.in
+
+# 1. Machine operating permission / Interlock.
+# Interlock depends only on Machine ON and communication health. Ordinary PHC
+# faults, arming, ready, retract, pause, and cutting state are deliberately absent.
+net phc-communication-fault => phc-not-comm-fault.in
+net phc-communication-ok <= phc-not-comm-fault.out => phc-operating-permission.in1
+net machine-enabled => phc-operating-permission.in0
+net phc-interlock <= phc-operating-permission.out
+net phc-interlock => phc-not-operating.in
+net phc-not-operating-state <= phc-not-operating.out
+
+# 2. Reset/Arm and fresh CycleStart qualification.
+net phc-cycle-start-request => phc-not-request.in phc-request-rising.in phc-cycle-command-a.in1 phc-retained-request-event.in0
+net phc-request-low <= phc-not-request.out => phc-arm-safe.in1 phc-clearance-ack-a.in1
+net phc-request-low => phc-retraction-pending.in1
+net phc-interlock => phc-arm-safe.in0 phc-fresh-start.in1 phc-clearance-ack-safe.in1 phc-cut-permitted-b.in1 phc-cycle-start-gate.in1
+net phc-arm-safe-state <= phc-arm-safe.out => phc-arm-safe-reference.in0
+net phc-reference-valid <= phc-reference-valid-comparator.out => phc-arm-safe-reference.in1 phc-cut-permitted.in1 phc-cut-valid.in1
+net phc-arm-safe-reference-state <= phc-arm-safe-reference.out => phc-arm-error-safe.in0
+net phc-error-clear <= phc-not-error.out => phc-arm-error-safe.in1
+net phc-arm-error-safe-state <= phc-arm-error-safe.out => phc-arm-set.in0
+net phc-arm-set-pulse <= phc-arm-set.out => phc-armed-latch.set phc-fault-latch.reset
+
+net phc-request-rise <= phc-request-rising.out => phc-start-armed.in1 phc-invalid-start-event.in0
+net phc-armed <= phc-armed-latch.out => phc-start-armed.in0 phc-cycle-command-b.in1 phc-not-armed.in phc-cut-permitted-a.in0
+net phc-not-armed-state <= phc-not-armed.out => phc-retained-request-event.in1
+net phc-start-armed-state <= phc-start-armed.out => phc-start-ready-low.in0
+
+# A start is invalid if Motion Ready was already high. This rejects stale
+# feedback rather than accepting it as a fresh handshake.
+net phc-motion-ready-raw => phc-not-ready.in phc-ready-valid.in0
+net phc-motion-ready-low <= phc-not-ready.out => phc-start-ready-low.in1 phc-ready-loss-event.in1 phc-startup-wait.in1
+net phc-start-ready-low-state <= phc-start-ready-low.out => phc-fresh-start.in0
+net phc-fresh-start-pulse <= phc-fresh-start.out => phc-cycle-latch.set phc-retract-confirmed-latch.reset phc-not-fresh-start.in
+net phc-not-fresh-start-state <= phc-not-fresh-start.out => phc-invalid-start-event.in1
+
+# 3. Cycle output and fresh feedback qualification.
+net phc-cycle-active <= phc-cycle-latch.out => phc-cycle-command-a.in0 phc-retract-low-event.in0 phc-retraction-pending.in0 phc-pause-event.in0 phc-abort-event.in0 phc-operating-loss-event.in0 phc-recovery-set.in0 phc-startup-inhibit.in0
+net phc-cycle-command-a-state <= phc-cycle-command-a.out => phc-cycle-command-b.in0
+net phc-cycle-command-b-state <= phc-cycle-command-b.out => phc-cycle-command-c.in0
+net phc-fault-latched <= phc-fault-latch.out => phc-not-fault.in phc-abort-output.in0 phc-feed-inhibit-b.in1
+net phc-no-fault <= phc-not-fault.out => phc-cycle-command-c.in1 phc-cut-permitted-a.in1
+net phc-cycle-command-c-state <= phc-cycle-command-c.out => phc-cycle-start-gate.in0
+net phc-cycle-start <= phc-cycle-start-gate.out => phc-ready-valid.in1 phc-startup-wait.in0 phc-cut-valid-a.in1
+
+net phc-motion-ready-valid <= phc-ready-valid.out => motion.digital-in-00 phc-ready-established-latch.set
+net phc-ready-established <= phc-ready-established-latch.out => phc-ready-loss-a.in0 phc-cut-valid-a.in0 phc-not-ready-established.in
+net phc-not-ready-established-state <= phc-not-ready-established.out => phc-startup-inhibit.in1
+net phc-ready-loss-a-state <= phc-ready-loss-a.out => phc-ready-loss-event.in0
+net phc-cycle-start-request => phc-ready-loss-a.in1
+
+# Retract Complete is valid only after the raw input was observed low during
+# this cycle and CycleStart has subsequently gone low.
+net phc-retract-complete-raw => phc-not-retract.in phc-valid-retract-a.in0
+net phc-retract-low <= phc-not-retract.out => phc-retract-low-event.in1
+net phc-retract-low-event-state <= phc-retract-low-event.out => phc-retract-low-latch.set
+net phc-retract-low-seen <= phc-retract-low-latch.out => phc-valid-retract-a.in1
+net phc-retraction-pending-state <= phc-retraction-pending.out => phc-valid-retract.in1 phc-retract-wait.in0 phc-feed-inhibit-a.in1
+net phc-valid-retract-a-state <= phc-valid-retract-a.out => phc-valid-retract.in0
+net phc-retract-complete-valid <= phc-valid-retract.out => phc-not-valid-retract.in phc-retract-low-latch.reset phc-retract-confirmed-latch.set phc-cycle-reset-a.in0 phc-recovery-reset.in0
+net phc-retract-confirmed <= phc-retract-confirmed-latch.out => motion.digital-in-02
+net phc-not-valid-retract-state <= phc-not-valid-retract.out => phc-retract-wait.in1
+
+# Error is intentionally the direct M66 P1 status. It also enters the fault latch.
+net phc-error-raw => motion.digital-in-01 phc-fault-or-1.in0 phc-not-error.in
+
+# 4. Fault detection and independent abort.
+net phc-startup-wait-state <= phc-startup-wait.out => phc-startup-timer.in
+net phc-startup-timeout <= phc-startup-timer.out => phc-fault-or-1.in1
+net phc-retract-wait-state <= phc-retract-wait.out => phc-retract-timer.in
+net phc-retract-timeout <= phc-retract-timer.out => phc-fault-or-2.in1
+net phc-ready-loss <= phc-ready-loss-event.out => phc-fault-or-2.in0
+net phc-program-paused => phc-pause-event.in1
+net phc-pause-fault <= phc-pause-event.out => phc-fault-or-3.in1
+net phc-program-idle => phc-abort-event.in1 phc-not-program-idle.in
+net phc-program-active <= phc-not-program-idle.out => phc-abort-output.in1
+net phc-program-stop-pending <= phc-abort-event.out => phc-program-stop-timer.in
+net phc-program-abort-fault <= phc-program-stop-timer.out => phc-fault-or-4.in1
+net phc-invalid-start-fault <= phc-invalid-start-event.out => phc-fault-or-5.in1
+net phc-retained-request-fault <= phc-retained-request-event.out => phc-fault-or-6.in1
+net phc-not-operating-state => phc-operating-loss-event.in1
+net phc-operating-loss-fault <= phc-operating-loss-event.out => phc-fault-or-7.in1
+
+# Descriptive two-input OR tree for all fault causes.
+net phc-fault-or-1-state <= phc-fault-or-1.out => phc-fault-or-3.in0
+net phc-fault-or-2-state <= phc-fault-or-2.out => phc-fault-or-4.in0
+net phc-fault-or-3-state <= phc-fault-or-3.out => phc-fault-or-5.in0
+net phc-fault-or-4-state <= phc-fault-or-4.out => phc-fault-or-6.in0
+net phc-fault-or-5-state <= phc-fault-or-5.out => phc-fault-or-7.in0
+net phc-fault-or-6-state <= phc-fault-or-6.out => phc-fault-or-8.in0
+net phc-fault-or-7-state <= phc-fault-or-7.out => phc-fault-or-8.in1
+net phc-fault-event <= phc-fault-or-8.out => phc-fault-latch.set phc-armed-reset.in1 phc-recovery-set.in1
+net phc-abort-request <= phc-abort-output.out => halui.abort
+
+# Machine OFF/estop/communication loss disarms even while idle. A process fault
+# also disarms; Reset/Arm is the sole deliberate recovery command.
+net phc-not-operating-state => phc-armed-reset.in0
+net phc-armed-reset-state <= phc-armed-reset.out => phc-armed-latch.reset
+
+# 5. Retraction and torch-clearance recovery.
+net phc-clearance-ack-a-state <= phc-clearance-ack-a.out => phc-clearance-ack-safe.in0
+net phc-clearance-ack-safe-state <= phc-clearance-ack-safe.out => phc-cycle-reset-a.in1 phc-recovery-reset.in1
+net phc-cycle-reset-a-state <= phc-cycle-reset-a.out => phc-cycle-reset.in0
+net phc-not-operating-state => phc-cycle-reset.in1
+net phc-cycle-reset-state <= phc-cycle-reset.out => phc-cycle-latch.reset phc-ready-established-latch.reset
+net phc-recovery-set-state <= phc-recovery-set.out => phc-recovery-latch.set
+net phc-recovery-reset-state <= phc-recovery-reset.out => phc-recovery-latch.reset
+net phc-recovery-required <= phc-recovery-latch.out => phc-feed-inhibit-c.in1 phc-jog-inhibit.in1
+
+# 6. Automatic CornerHold hysteresis: assert below 90%; release only after
+# continuously exceeding 95% for 100 ms. Feed override never changes reference.
+net phc-hold-activation-velocity <= phc-hold-activation-level.out => phc-below-hold-level.in1
+net phc-current-velocity => phc-below-hold-level.in0 phc-above-release-level.in1
+net phc-hold-release-velocity <= phc-hold-release-level.out => phc-above-release-level.in0
+net phc-cut-valid-a-state <= phc-cut-valid-a.out => phc-cut-valid.in0
+net phc-valid-cut-condition <= phc-cut-valid.out => phc-auto-hold-set.in1 phc-auto-release-qualified.in1 phc-manual-hold-output.in1 phc-auto-hold-output.in1 phc-not-cut-valid.in
+net phc-below-hold-threshold <= phc-below-hold-level.out => phc-auto-hold-set.in0
+net phc-auto-hold-set-state <= phc-auto-hold-set.out => phc-auto-hold-latch.set
+net phc-above-release-threshold <= phc-above-release-level.out => phc-auto-release-qualified.in0
+net phc-auto-release-qualified-state <= phc-auto-release-qualified.out => phc-auto-release-timer.in
+net phc-auto-release-delayed <= phc-auto-release-timer.out => phc-auto-hold-reset.in0
+net phc-not-cut-valid-state <= phc-not-cut-valid.out => phc-auto-hold-reset.in1
+net phc-auto-hold-reset-state <= phc-auto-hold-reset.out => phc-auto-hold-latch.reset
+net phc-auto-corner-hold <= phc-auto-hold-latch.out => phc-auto-hold-output.in0
+net phc-manual-corner-request => phc-manual-hold-any.in0
+net phc-manual-corner-hold <= phc-manual-hold-any.out => phc-manual-hold-output.in0
+net phc-manual-hold-qualified <= phc-manual-hold-output.out => phc-corner-hold-any.in0
+net phc-auto-hold-qualified <= phc-auto-hold-output.out => phc-corner-hold-any.in1
+net phc-corner-hold <= phc-corner-hold-any.out
+
+# 7. Separate cutting and manual-positioning permissions.
+net phc-cut-permitted-a-state <= phc-cut-permitted-a.out => phc-cut-permitted-b.in0
+net phc-cut-permitted-b-state <= phc-cut-permitted-b.out => phc-cut-permitted.in0
+net phc-cut-permitted-state <= phc-cut-permitted.out
+net phc-startup-inhibit-state <= phc-startup-inhibit.out => phc-feed-inhibit-a.in0
+net phc-feed-inhibit-a-state <= phc-feed-inhibit-a.out => phc-feed-inhibit-b.in0
+net phc-feed-inhibit-b-state <= phc-feed-inhibit-b.out => phc-feed-inhibit-c.in0
+net phc-feed-inhibit <= phc-feed-inhibit-c.out => motion.feed-inhibit
+net phc-cycle-active => phc-jog-inhibit.in0
+net phc-jog-inhibit-state <= phc-jog-inhibit.out => motion.jog-inhibit motion.jog-stop
+
+# Deterministic servo-thread order. Hardware/simulation adapters insert their
+# input functions ahead of these and append output functions afterward.
+addf motion-command-handler servo-thread
+addf phc-not-comm-fault servo-thread
+addf phc-operating-permission servo-thread
+addf phc-not-operating servo-thread
+addf phc-not-request servo-thread
+addf phc-reference-valid-comparator servo-thread
+addf phc-arm-safe servo-thread
+addf phc-arm-safe-reference servo-thread
+addf phc-not-error servo-thread
+addf phc-arm-error-safe servo-thread
+addf phc-arm-set servo-thread
+addf phc-request-rising servo-thread
+addf phc-not-ready servo-thread
+addf phc-start-armed servo-thread
+addf phc-start-ready-low servo-thread
+addf phc-fresh-start servo-thread
+addf phc-not-fresh-start servo-thread
+addf phc-invalid-start-event servo-thread
+addf phc-not-armed servo-thread
+addf phc-retained-request-event servo-thread
+addf phc-cycle-command-a servo-thread
+addf phc-cycle-command-b servo-thread
+addf phc-not-fault servo-thread
+addf phc-cycle-command-c servo-thread
+addf phc-cycle-start-gate servo-thread
+addf phc-ready-valid servo-thread
+addf phc-ready-loss-a servo-thread
+addf phc-ready-loss-event servo-thread
+addf phc-not-retract servo-thread
+addf phc-retract-low-event servo-thread
+addf phc-retraction-pending servo-thread
+addf phc-valid-retract-a servo-thread
+addf phc-valid-retract servo-thread
+addf phc-not-valid-retract servo-thread
+addf phc-startup-wait servo-thread
+addf phc-startup-timer servo-thread
+addf phc-retract-wait servo-thread
+addf phc-retract-timer servo-thread
+addf phc-pause-event servo-thread
+addf phc-not-program-idle servo-thread
+addf phc-abort-event servo-thread
+addf phc-program-stop-timer servo-thread
+addf phc-operating-loss-event servo-thread
+addf phc-fault-or-1 servo-thread
+addf phc-fault-or-2 servo-thread
+addf phc-fault-or-3 servo-thread
+addf phc-fault-or-4 servo-thread
+addf phc-fault-or-5 servo-thread
+addf phc-fault-or-6 servo-thread
+addf phc-fault-or-7 servo-thread
+addf phc-fault-or-8 servo-thread
+addf phc-recovery-set servo-thread
+addf phc-clearance-ack-a servo-thread
+addf phc-clearance-ack-safe servo-thread
+addf phc-cycle-reset-a servo-thread
+addf phc-cycle-reset servo-thread
+addf phc-recovery-reset servo-thread
+addf phc-armed-reset servo-thread
+addf phc-armed-latch servo-thread
+addf phc-cycle-latch servo-thread
+addf phc-retract-low-latch servo-thread
+addf phc-retract-confirmed-latch servo-thread
+addf phc-ready-established-latch servo-thread
+addf phc-fault-latch servo-thread
+addf phc-recovery-latch servo-thread
+addf phc-hold-activation-level servo-thread
+addf phc-hold-release-level servo-thread
+addf phc-below-hold-level servo-thread
+addf phc-above-release-level servo-thread
+addf phc-cut-valid-a servo-thread
+addf phc-cut-valid servo-thread
+addf phc-not-cut-valid servo-thread
+addf phc-auto-hold-set servo-thread
+addf phc-auto-release-qualified servo-thread
+addf phc-auto-release-timer servo-thread
+addf phc-auto-hold-reset servo-thread
+addf phc-auto-hold-latch servo-thread
+addf phc-manual-hold-any servo-thread
+addf phc-manual-hold-output servo-thread
+addf phc-auto-hold-output servo-thread
+addf phc-corner-hold-any servo-thread
+addf phc-cut-permitted-a servo-thread
+addf phc-cut-permitted-b servo-thread
+addf phc-cut-permitted servo-thread
+addf phc-abort-output servo-thread
+addf phc-not-ready-established servo-thread
+addf phc-startup-inhibit servo-thread
+addf phc-feed-inhibit-a servo-thread
+addf phc-feed-inhibit-b servo-thread
+addf phc-feed-inhibit-c servo-thread
+addf phc-jog-inhibit servo-thread
+addf motion-controller servo-thread
