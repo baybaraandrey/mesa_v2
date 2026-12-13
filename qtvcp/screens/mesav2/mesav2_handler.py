@@ -159,7 +159,8 @@ class HandlerClass:
             self.pins[name] = pin
         for name in self.FLOAT_OUTPUT_PINS:
             pin = self.h.newpin(name, hal.HAL_FLOAT, hal.HAL_OUT)
-            pin.set(2000.0 / 60.0 if name == "reference-velocity" else 1.0)
+            # Publish the restored reference only after the controls are initialized.
+            pin.set(0.0 if name == "reference-velocity" else 1.0)
             self.pins[name] = pin
         self.job_dir = tempfile.TemporaryDirectory(prefix="mesav2-jobs-")
         self.generated = {}
@@ -252,9 +253,7 @@ class HandlerClass:
         )
         w.feedOverride.setMaximum(round(INFO.MAX_FEED_OVERRIDE))
         w.feedOverrideCaption.clicked.connect(lambda: ACTION.SET_FEED_RATE(100.0))
-        w.nominalProgramFeed.setKeyboardTracking(False)
-        w.nominalProgramFeed.setSpecialValueText("SET FEED")
-        w.nominalProgramFeed.valueChanged.connect(self._nominal_changed)
+        self._configure_nominal_feed()
         w.materialAdd.clicked.connect(self._add_profile)
         w.materialEdit.clicked.connect(self._edit_profile)
         w.materialDelete.clicked.connect(self._delete_profile)
@@ -526,13 +525,14 @@ class HandlerClass:
         if filename == self.loaded_program and not native_event:
             return
         if filename and filename != self.loaded_program and self._materials_idle():
+            generated = self.generated.get(filename)
+            # A generated job supplies its own F without changing the operator's preference.
+            with QtCore.QSignalBlocker(self.w.nominalProgramFeed):
+                self.w.nominalProgramFeed.setValue(generated[0].feed if generated else self.last_nominal)
             self._select_none()
-            self.w.nominalProgramFeed.setValue(0)
             self.notice_until = 0
-        if filename != self.loaded_program and filename in self.generated:
-            job, profile, signature = self.generated[filename]
-            self.w.nominalProgramFeed.setValue(job.feed)
-            if profile:
+            if generated and generated[1]:
+                profile = generated[1]
                 selected = next((p for p in self.profiles if p["id"] == profile), None)
                 if selected:
                     self._activate(selected)
@@ -1138,7 +1138,29 @@ class HandlerClass:
         return (STATUS.stat.interp_state == linuxcnc.INTERP_IDLE and not self.touch
                 and not self._pin("status-cycle-active"))
 
+    def _configure_nominal_feed(self):
+        field = self.w.nominalProgramFeed
+        field.setKeyboardTracking(False)
+        field.setSpecialValueText("SET FEED")
+        filename = "simulation.prefs" if self.simulation else "machine.prefs"
+        self.feed_settings = QtCore.QSettings(str(PROJECT_ROOT / filename), QtCore.QSettings.IniFormat)
+        try:
+            saved = float(self.feed_settings.value("nominal_feed_mm_min", field.value()))
+            if 0.1 <= saved <= field.maximum():
+                field.setValue(saved)
+        except (TypeError, ValueError, OverflowError):
+            pass  # Keep the UI default for an unreadable value.
+        self.last_nominal = field.value()
+        field.valueChanged.connect(self._nominal_changed)
+
     def _nominal_changed(self):
+        value = self.w.nominalProgramFeed.value()
+        if value > 0:
+            self.last_nominal = value
+            self.feed_settings.setValue("nominal_feed_mm_min", value)
+            self.feed_settings.sync()
+            if self.feed_settings.status() != QtCore.QSettings.NoError:
+                self._message("Could not save nominal feed for the next session")
         if self.active_profile_id:
             self._activate(self._active_profile())
         else:

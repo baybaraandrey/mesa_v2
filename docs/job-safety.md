@@ -16,7 +16,7 @@ Torch permission starts OFF and is never saved. Check mode on MAIN before RESET 
 
 1. For dry run leave **TORCH DISABLED • DRY RUN**. Verify clear travel, physical ignition isolation and the raw Retract indication. In V2 this is available in simulation only.
 2. For a simulated PHC cycle, tap the torch button while idle and disarmed. Confirm **TORCH ENABLED • CUT**. Check Error clear, Ready low and clearance before starting.
-3. Enter nominal feed and select material if needed. Press **RESET / ARM** to freeze the selected feedback path, then **CYCLE START**. Use DISARM at rest to cancel arming. Neither selects a new mode.
+3. Check the remembered nominal feed against the job and select material if needed. Press **RESET / ARM** to freeze the selected feedback path, then **CYCLE START**. Use DISARM at rest to cancel arming. Neither selects a new mode.
 4. Disabling a live torch is an interruption. Expect stop, disarm and fault. Do not expect a switch to dry motion. Clear the cause and follow [recovery checks](phc-interface.md).
 
 ## Shared HAL

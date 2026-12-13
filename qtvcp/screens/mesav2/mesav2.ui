@@ -224,7 +224,7 @@
               <property name="maximum"><double>100000.000000000000000</double></property>
               <property name="decimals"><number>1</number></property>
               <property name="suffix"><string> mm/min</string></property>
-              <property name="value"><double>2000.000000000000000</double></property>
+              <property name="value"><double>3000.000000000000000</double></property>
               <property name="minimumSize"><size><width>175</width><height>44</height></size></property>
               <property name="maximumSize"><size><width>175</width><height>44</height></size></property>
              </widget>

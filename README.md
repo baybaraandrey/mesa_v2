@@ -33,7 +33,8 @@ been completed on the physical machine.
 
 After homing, use ZERO X, ZERO Y or ZERO XY to set the active work origin.
 The large DRO shows work position. The preview uses machine coordinates.
-On each new external filename, set NOMINAL PROGRAM FEED in MATERIALS before arming.
+NOMINAL PROGRAM FEED defaults to 3000 mm/min and remembers the last positive
+entry across external files and restarts. Check it against the job in MATERIALS before arming.
 Use SELECT NONE for programmed feed. See [Quick Start](docs/quick-start.md).
 
 Torch permission starts OFF. Review [bounds, FRAME and dry run](docs/job-safety.md)

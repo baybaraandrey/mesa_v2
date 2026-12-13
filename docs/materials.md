@@ -10,7 +10,9 @@ Simulation saves to `materials/profiles.json`. The independent `materials/machin
 
 ## Select and adjust
 
-Set NOMINAL PROGRAM FEED to the main cutting F in mm/min, converting inch feeds first. The initial field is 2000 before loading a job. A new external filename clears the preset and nominal value. Screen-generated jobs then supply nominal F and apply any chosen preset. Enter the feed again if SET FEED appears. A zero entry blocks arming and material application.
+**NOMINAL PROGRAM FEED** starts at 3000 mm/min. The last positive value you enter is reused for new external files and after a restart. Simulation and machine settings are stored separately in simulation.prefs and machine.prefs. Check the value against the main cutting F in each file, converting inch feeds first. The remembered value does not rewrite the G-code.
+
+A different filename clears the material preset and returns FEED to 100%. A generated job supplies its own nominal F and applies any chosen preset without replacing the remembered value. A zero entry shows SET FEED and blocks arming and material application until a positive value is set. Zero is never saved.
 
 **SELECT** applies the highlighted profile once. **SELECT NONE** restores 100% while idle. Changing the active profile or nominal value calculates a new preset. Deleting the active profile clears it. A manual change persists until another explicit setting or program change.
 

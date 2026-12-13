@@ -6,3 +6,5 @@ __pycache__/
 autosave.halscope
 *.mdi_history
 /logs/
+/simulation.prefs
+/machine.prefs
