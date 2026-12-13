@@ -1,0 +1,11 @@
+o<mesa_frame> sub
+  (Internal MDI framing only. Machine-space rectangle and feed in mm.)
+  M73
+  G21 G17 G40 G49 G90 G94 G61.1
+  G53 G1 X#1 Y#2 F#5
+  G53 G1 X#3 Y#2
+  G53 G1 X#3 Y#4
+  G53 G1 X#1 Y#4
+  G53 G1 X#1 Y#2
+o<mesa_frame> endsub
+M2

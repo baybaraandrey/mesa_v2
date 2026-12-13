@@ -39,3 +39,11 @@ Dry timer outputs drop immediately with their conditions. P2 confirmation resets
 ## Physical release
 
 The physical adapter fixes dry-isolated false. Its CycleStart output cannot establish ignition isolation. The PHC can also initiate activity locally. A competent commissioning team must verify independent prevention of ignition including front-panel actions, monitored feedback and actual torch clearance, loss of communications and hard emergency shutdown. Production enable remains locked out. See [Commissioning](commissioning.md).
+
+## FRAME
+
+With the job validated, stop motion, home, disarm and disable the torch. Verify the plate, clamps, safe clearance, initial diagonal approach and independent ignition isolation. FRAME is available only in simulation. It does not lower or raise the torch.
+
+Select FRAME to see the overall rectangle and review feed in mm/min (initially 1500, session only). OK moves immediately. Native MDI calls mesa_frame with G53 machine coordinates, G61.1 exact stops and a return to the minimum X/Y corner. The approach and sides use G1 so FEED applies. The job remains loaded. CYCLE STOP aborts. Check modal state after an abort because automatic subroutine restoration requires a normal return.
+
+Test with the smoke square after ZERO XY. Check the endpoints and verify CycleStart stays off. A disabled control requires checking the bounds message, idle and homed status, clearance, feed and torch/arm state. The physical release gates above also apply to framing.

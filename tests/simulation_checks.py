@@ -446,6 +446,43 @@ def torch():
     print("heartbeat loss", pulses(), pulses(1))
 
 
+def framing():
+    yield from load("runtime_smoke", 3000)
+    yield from mdi("G55")
+    yield from mdi("G0 X10 Y10")
+    yield from touch(w.zeroXY, 0, 0)
+    original = s.file
+    before = s.g5x_index, s.g5x_offset
+    assert w.frameButton.isEnabled(), w.bounds.text()
+    self._frame(2400)
+    yield from wait(lambda: s.current_vel > 0)
+    samples = []
+    for _ in range(600):
+        samples.append(s.actual_position[:2])
+        if self.frame_mode is None:
+            break
+        yield 20
+        s.poll()
+    print("frame", s.actual_position[:2], s.file, w.errorLog.toPlainText(), pulses())
+    assert original == s.file and before == (s.g5x_index, s.g5x_offset)
+    for x, y in [(110,110), (130,110), (130,130), (110,130)]:
+        assert min(abs(u-x) + abs(v-y) for u,v in samples) < 2
+    near(s.actual_position[0], 110)
+    near(s.actual_position[1], 110)
+    assert pulses() == 0
+    yield from load("circles_arcs", 2200)
+    self._frame(1500)
+    yield from wait(lambda: s.current_vel > 1)
+    click(w.btn_abort)
+    yield from wait(lambda: idle() and self.frame_mode is None)
+    assert pulses() == 0 and s.file.endswith("circles_arcs.ngc")
+    yield from mdi("G52 X5900")
+    yield 450
+    assert not w.frameButton.isEnabled()
+    self._frame(1500)
+    assert self.frame_mode is None
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -457,7 +494,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 

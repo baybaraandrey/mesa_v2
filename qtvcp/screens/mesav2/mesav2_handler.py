@@ -284,6 +284,14 @@ class HandlerClass:
         w.torch.setFixedHeight(44)
         w.torch.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
         w.torch.clicked.connect(self._toggle_torch)
+        self.frame_feed = 1500
+        self.frame_mode = None
+        self.frame_visible = False
+        w.frameButton = QtWidgets.QPushButton("FRAME")
+        w.frameButton.setFixedHeight(44)
+        w.frameButton.clicked.connect(self._frame_dialog)
+        self.job_bar.addWidget(w.frameButton)
+        w.graphics.user_plot = self._draw_frame
         self.job_bar.addWidget(w.torch, 3)
         self.check = Preflight(w.graphics, STATUS.stat, INFO.INI)
         w.bounds = QtWidgets.QLabel()
@@ -343,6 +351,73 @@ class HandlerClass:
     def _application_state_changed(self, state):
         if state != QtCore.Qt.ApplicationActive:
             self._stop_all_jogs()
+
+    def _can_frame(self):
+        return (self.simulation and self.frame_mode is None and self._can_touch()
+                and not self._pin("torch-enabled") and not self._pin("status-armed")
+                and self._pin("dry-permission") and self._pin("gui-alive")
+                and not self._pin("phc-cycle-start-request") and STATUS.stat.feedrate > 0
+                and self.check.valid(self.loaded_program))
+
+    def _draw_frame(self):
+        if not self.frame_visible or not self.check.box:
+            return
+        from OpenGL import GL
+        x, y, xx, yy = (v / 25.4 for v in self.check.box)
+        GL.glPushAttrib(GL.GL_CURRENT_BIT | GL.GL_LINE_BIT | GL.GL_ENABLE_BIT)
+        GL.glDisable(GL.GL_DEPTH_TEST)
+        GL.glColor3f(1, .75, .05)
+        GL.glBegin(GL.GL_LINE_LOOP)
+        for point in ((x, y), (xx, y), (xx, yy), (x, yy)):
+            GL.glVertex3f(*point, 0)
+        GL.glEnd()
+        GL.glPopAttrib()
+
+    def _frame_dialog(self):
+        if not self._can_frame():
+            return
+        box = self.check.box
+        self.frame_visible = True
+        self.w.graphics.update()
+        speed, ok = QtWidgets.QInputDialog.getInt(
+            self.w, "FRAME • simulation only",
+            f"Check clearance and approach to X{box[0]:.2f} Y{box[1]:.2f}.\n"
+            f"Opposite corner X{box[2]:.2f} Y{box[3]:.2f}.\nOK moves XY. Feed (mm/min)",
+            self.frame_feed, 1, 6000)
+        self.frame_visible = False
+        self.w.graphics.update()
+        if ok and box == self.check.box:
+            self._frame(speed)
+
+    def _frame(self, speed):
+        STATUS.stat.poll()
+        if not (self._can_frame() and 0 < speed <= 6000
+                and self.check.valid(self.loaded_program, verify=True)):
+            self._message("Frame blocked — check bounds, clearance, isolation and disarm")
+            return
+        self.frame_feed = speed
+        self.frame_mode = STATUS.stat.task_mode
+        self.frame_visible = True
+        args = " ".join(f"[{v:.9f}]" for v in (*self.check.box, speed))
+        if ACTION.CALL_MDI("O<mesa_frame> call " + args) == -1:
+            self.frame_mode = None
+            self.frame_visible = False
+            self._message("Framing refused")
+        self.frame_serial = ACTION.cmd.serial
+        self.w.btn_abort.setEnabled(True)
+
+    def _finish_frame(self, stat):
+        if stat.task_state == linuxcnc.STATE_ON:
+            if stat.interp_state != linuxcnc.INTERP_IDLE or not stat.inpos:
+                return
+            if stat.echo_serial_number == self.frame_serial and stat.state == linuxcnc.RCS_EXEC:
+                return
+            if stat.state != linuxcnc.RCS_DONE or stat.echo_serial_number != self.frame_serial:
+                self._message("Frame interrupted — check position and modal state")
+            ACTION.ensure_mode(self.frame_mode)
+        self.frame_mode = None
+        self.frame_visible = False
+        self.w.graphics.update()
 
     def _toggle_torch(self):
         if self._pin("torch-enabled"):
@@ -418,7 +493,7 @@ class HandlerClass:
 
     def _stationary(self):
         stat = STATUS.stat
-        return (stat.interp_state == linuxcnc.INTERP_IDLE and not stat.paused and stat.inpos
+        return (self.frame_mode is None and stat.interp_state == linuxcnc.INTERP_IDLE and not stat.paused and stat.inpos
                 and not stat.queue and not self.jogging and abs(stat.current_vel) < 1e-6
                 and all(abs(j["velocity"]) < 1e-6 and not j["homing"] for j in stat.joint[:2])
                 and not self._pin("status-cycle-active") and not self._pin("status-recovery-required"))
@@ -549,8 +624,11 @@ class HandlerClass:
         except linuxcnc.error:
             return
         stat = STATUS.stat
+        if self.frame_mode is not None:
+            self._finish_frame(stat)
         if self.touch:
             self._finish_touch()
+        self.w.frameButton.setEnabled(self._can_frame())
         self._synchronize_loaded_program(getattr(stat, "file", ""))
         machine_on = int(stat.task_state) == linuxcnc.STATE_ON
         idle = stat.interp_state == linuxcnc.INTERP_IDLE
@@ -587,7 +665,7 @@ class HandlerClass:
         self.w.btn_run.setEnabled(valid and machine_on and homed and stopped and bool(self.loaded_program)
                                   and bool(self._pin("status-cut-permitted")) and not fault and not recovery)
         self.w.btn_pause.setEnabled(not idle and stat.task_mode == linuxcnc.MODE_AUTO and not stat.paused)
-        self.w.btn_abort.setEnabled(not idle or bool(self.touch) or not stat.inpos)
+        self.w.btn_abort.setEnabled(self.frame_mode is not None or not idle or bool(self.touch) or not stat.inpos)
         self.w.phcArm.setEnabled(machine_on and stopped and (live or self._pin("dry-permission")) and not self._pin("status-error")
                                  and self.w.nominalProgramFeed.value() > 0)
         for widget in (self.w.jogXMinus, self.w.jogXPlus, self.w.jogYMinus, self.w.jogYPlus):
@@ -713,7 +791,7 @@ class HandlerClass:
             "viewTop", "viewFit", "zoomIn", "zoomOut", "clearPlot", "reloadProgram",
             "feedOverrideValue", "rapidOverrideValue", "jogRateValue", "mdiLine",
             "coordValue", "homedValue", "previewMaterial", "actualFeedValue",
-            "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
+            "frameButton", "torch", "bounds", "statusFrame", "gCodes", "mCodes", "modeBanner",
         )
         self.refresh_timer.stop()
         self._geometry_baseline = self._geometry_snapshot()
