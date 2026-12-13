@@ -20,6 +20,7 @@ from qtvcp.core import Action, Info, Status
 from preflight import Preflight, setup, violations, digest
 from cut_jobs import line_job, machine_point
 from cut_forms import single_dialog, Conversation
+from event_history import History
 from job_info import Jobs
 from mesa_reference import Reference
 
@@ -112,6 +113,7 @@ class HandlerClass:
     INPUT_PINS = (
         "torch-enabled", "dry-permission", "dry-cycle-start", "dry-ready", "dry-retracted",
         "job-ready", "phc-retract-confirmed", "phc-cycle-start-request", "phc-startup-timeout",
+        "live-job", "error-seen", "comm-seen", "pause-seen", "start-rejected", "mode-trip-seen", "invalid-feed-seen",
         "phc-retract-timeout", "phc-ready-loss", "gui-alive",
         "status-cycle-start", "status-corner-hold", "status-interlock",
         "status-motion-ready", "status-error", "status-retract-complete",
@@ -205,6 +207,8 @@ class HandlerClass:
 
         self.pins["torch-disable"].set(True)
 
+        self.history.close()
+
     def _connect_controls(self):
         w = self.w
         w.btn_estop.clicked.connect(lambda: ACTION.SET_ESTOP_STATE(True))
@@ -289,6 +293,7 @@ class HandlerClass:
         w.leftPages.addWidget(QtWidgets.QWidget())
         w.rightPages.addWidget(self.conversation)
         self.jobs = Jobs(self, STATUS.stat, INFO.INI)
+        self.history = History(self, PROJECT_ROOT, STATUS.stat)
         self.reference = Reference(w, PROJECT_ROOT)
         w.mainTabs.currentChanged.connect(
             lambda i: w.leftPages.setCurrentIndex(0 if i == self.conversation_index else i))
@@ -519,6 +524,8 @@ class HandlerClass:
                 if selected:
                     self._activate(selected)
         self.loaded_program = filename
+        if filename and native_event:
+            self.history.record("Program loaded " + Path(filename).name)
         self.program_wcs.clear()
         self._set_header(self.w.fileNameLabel, Path(filename).name if filename else "NO PROGRAM LOADED")
         if not filename:
@@ -700,6 +707,7 @@ class HandlerClass:
             self._finish_frame(stat)
         if self.touch:
             self._finish_touch()
+        self.history.observe()
         self.jobs.tick()
         self.w.singleCut.setEnabled(self._can_prepare())
         self.w.frameButton.setEnabled(self._can_frame())
@@ -962,6 +970,7 @@ class HandlerClass:
             kind, text = error
             entry = f"{kind}: {text}"
             if entry != self._last_error:
+                self.history.record(entry, True)
                 self._message(entry)
 
     def _message(self, text):
@@ -1110,6 +1119,7 @@ class HandlerClass:
             return
         requested = 100 * float(profile["cutting_velocity_mm_min"]) / nominal
         applied = min(INFO.MAX_FEED_OVERRIDE, requested)
+        self.history.record("Material selected " + profile["id"])
         self.active_profile_id = profile["id"]
         ACTION.SET_FEED_RATE(applied)
         self.w.activeMaterial.setText(
@@ -1118,6 +1128,8 @@ class HandlerClass:
 
     def _select_none(self):
         if self._materials_idle():
+            if self.active_profile_id:
+                self.history.record("Material cleared")
             self.active_profile_id = None
             ACTION.SET_FEED_RATE(100.0)
             self.w.activeMaterial.setText("ACTIVE: NONE — initial override 100%")

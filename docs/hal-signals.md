@@ -117,7 +117,7 @@ joint.1.motor-pos-cmd → joint.1.motor-pos-fb\
 Simulated command feedback. No drive errors modeled.
 
 **live-job** · bit\
-job-mode.out → live-permit.in-00, live-return.in-00\
+job-mode.out → live-permit.in-00, live-return.in-00, mesav2.live-job\
 Torch state captured on arm and retained through retraction.
 
 **live-qualified** · bit\
@@ -145,7 +145,7 @@ mode-permit.or → mode-arm.in-00\
 torch-enabled OR dry-permission
 
 **mode-fault** · bit\
-mode-stop.and → mode-trip.in-00\
+mode-stop.and → mode-trip.in-00, log-mode-trip-seen.set\
 mode-missing AND phc-armed
 
 **mode-missing** · bit\
@@ -197,7 +197,7 @@ phc-arm-safe.out → phc-arm-safe-reference.in0\
 phc-interlock AND phc-request-low
 
 **phc-arm-set-pulse** · bit\
-phc-arm-set.out → phc-armed-latch.set, phc-fault-latch.reset, job-mode.clk, return-reset.in-01\
+phc-arm-set.out → phc-armed-latch.set, phc-fault-latch.reset, job-mode.clk, return-reset.in-01, log-phc-startup-timeout.reset, log-phc-retract-timeout.reset, log-phc-ready-loss.reset, log-error-seen.reset, log-comm-seen.reset, log-pause-seen.reset, log-start-rejected.reset, log-mode-trip-seen.reset, log-invalid-feed-seen.reset\
 mode-arm-ok AND phc-idle-clear
 
 **phc-armed** · bit\
@@ -233,7 +233,7 @@ phc-auto-release-qualified.out → phc-auto-release-timer.in\
 phc-above-release-threshold AND phc-valid-cut-condition
 
 **phc-bad-cut-reference** · bit\
-phc-invalid-reference.out → phc-fault-or-9.in1\
+phc-invalid-reference.out → phc-fault-or-9.in1, log-invalid-feed-seen.set\
 phc-cycle-active AND phc-reference-invalid
 
 **phc-below-hold-threshold** · bit\
@@ -261,7 +261,7 @@ phc-start-or-continue.out → phc-cycle-command-a.in0\
 phc-continuing OR phc-fresh-start-pulse
 
 **phc-communication-fault** · bit\
-hm2_7i97.0.packet-error-exceeded / sim default false → phc-not-comm-fault.in\
+hm2_7i97.0.packet-error-exceeded / sim default false → phc-not-comm-fault.in, log-comm-seen.set\
 Normally false in simulation. Mesa packet threshold removes permission.
 
 **phc-communication-ok** · bit\
@@ -345,7 +345,7 @@ phc-not-error.out → phc-arm-error-safe.in1, phc-fresh-start.in1, phc-cycle-com
 Inverse of phc-error-raw
 
 **phc-error-raw** · bit\
-mesav2.sim-error / hm2_7i97.0.inmux.00.input-09 → motion.digital-in-01, phc-fault-or-1.in0, phc-not-error.in, mesav2.status-error, mesav2.sim-status-error\
+mesav2.sim-error / hm2_7i97.0.inmux.00.input-09 → motion.digital-in-01, phc-fault-or-1.in0, phc-not-error.in, log-error-seen.set, mesav2.status-error, mesav2.sim-status-error\
 Normal low. High forces a latched fault.
 
 **phc-fault-event** · bit\
@@ -433,7 +433,7 @@ phc-operating-permission.out → phc-not-operating.in, phc-arm-safe.in0, phc-cle
 Machine enabled and communication healthy. Process trips do not open it.
 
 **phc-invalid-start-fault** · bit\
-phc-invalid-start-event.out → phc-fault-or-5.in1\
+phc-invalid-start-event.out → phc-fault-or-5.in1, log-start-rejected.set\
 phc-request-rise AND phc-not-fresh-start-state
 
 **phc-job-end-or-invalid** · bit\
@@ -509,7 +509,7 @@ phc-operating-loss-event.out → phc-fault-or-7.in1\
 phc-cycle-active AND phc-not-operating-state
 
 **phc-pause-fault** · bit\
-phc-pause-event.out → phc-fault-or-3.in1\
+phc-pause-event.out → phc-fault-or-3.in1, log-pause-seen.set\
 phc-armed AND phc-program-paused
 
 **phc-program-abort-fault** · bit\
@@ -537,7 +537,7 @@ phc-ready-established-latch.out → phc-ready-loss-a.in0, phc-cut-valid-a.in0, p
 Ready accepted this cycle. Subsequent loss while requested trips.
 
 **phc-ready-loss** · bit\
-phc-ready-loss-event.out → phc-fault-or-2.in0, mesav2.phc-ready-loss\
+phc-ready-loss-event.out → phc-fault-or-2.in0, log-phc-ready-loss.set\
 phc-ready-loss-a-state AND phc-motion-ready-low
 
 **phc-ready-loss-a-state** · bit\
@@ -609,7 +609,7 @@ phc-retract-low-latch.out → phc-valid-retract-a.in1\
 Sampled low in pending retract. Discarded at cycle reset.
 
 **phc-retract-timeout** · bit\
-phc-retract-timer.out → phc-fault-or-2.in1, mesav2.phc-retract-timeout\
+phc-retract-timer.out → phc-fault-or-2.in1, log-phc-retract-timeout.set\
 10 s continuous retract wait trips.
 
 **phc-retract-wait-state** · bit\
@@ -637,7 +637,7 @@ phc-startup-inhibit.out → phc-feed-inhibit-a.in0\
 phc-cycle-active AND phc-not-ready-established-state
 
 **phc-startup-timeout** · bit\
-phc-startup-timer.out → phc-fault-or-1.in1, mesav2.phc-startup-timeout\
+phc-startup-timer.out → phc-fault-or-1.in1, log-phc-startup-timeout.set\
 30 s continuous startup wait trips.
 
 **phc-startup-wait-state** · bit\
@@ -671,6 +671,42 @@ Session edge count of phc-retract-confirmed. Statistics only.
 **return-reset-state** · bit\
 return-reset.or → phc-retract-confirmed-latch.reset\
 phc-fresh-start-pulse OR phc-arm-set-pulse OR torch-accepted
+
+**seen-mode-fault** · bit\
+log-mode-trip-seen.out → mesav2.mode-trip-seen\
+mode-fault observed since last accepted arm. History only.
+
+**seen-phc-bad-cut-reference** · bit\
+log-invalid-feed-seen.out → mesav2.invalid-feed-seen\
+phc-bad-cut-reference observed since last accepted arm. History only.
+
+**seen-phc-communication-fault** · bit\
+log-comm-seen.out → mesav2.comm-seen\
+phc-communication-fault observed since last accepted arm. History only.
+
+**seen-phc-error-raw** · bit\
+log-error-seen.out → mesav2.error-seen\
+phc-error-raw observed since last accepted arm. History only.
+
+**seen-phc-invalid-start-fault** · bit\
+log-start-rejected.out → mesav2.start-rejected\
+phc-invalid-start-fault observed since last accepted arm. History only.
+
+**seen-phc-pause-fault** · bit\
+log-pause-seen.out → mesav2.pause-seen\
+phc-pause-fault observed since last accepted arm. History only.
+
+**seen-phc-ready-loss** · bit\
+log-phc-ready-loss.out → mesav2.phc-ready-loss\
+phc-ready-loss observed since last accepted arm. History only.
+
+**seen-phc-retract-timeout** · bit\
+log-phc-retract-timeout.out → mesav2.phc-retract-timeout\
+phc-retract-timeout observed since last accepted arm. History only.
+
+**seen-phc-startup-timeout** · bit\
+log-phc-startup-timeout.out → mesav2.phc-startup-timeout\
+phc-startup-timeout observed since last accepted arm. History only.
 
 **sim-cycle-start-off** · bit\
 sim-not-cycle-start.out → sim-retract-a.in1\

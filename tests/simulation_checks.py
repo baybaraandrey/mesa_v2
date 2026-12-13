@@ -571,6 +571,33 @@ def stats():
     assert j.values[-1].text() == "—"
 
 
+def history():
+    yield from load("runtime_smoke", 3000)
+    yield from start(False)
+    yield from wait(idle)
+    yield 500
+    yield from start()
+    yield from wait(lambda: s.current_vel > 1 and pin("job-ready"))
+    click(w.simReadyLoss)
+    yield from wait(lambda: idle() and pin("status-fault"))
+    yield 1250
+    click(w.simReadyLoss)
+    w.mainTabs.setCurrentIndex(self.jobs.index)
+    yield 400
+    history = self.history
+    lines = history.view.toPlainText()
+    print(lines)
+    for text in ("Program loaded", "[SIM LIVE] Retraction confirmed", "Motion Ready lost", "Dry run completed", "Dry run started", "Torch enabled",
+                 "PHC fault latched", "Machine enabled", "Program aborted", "Homing completed"):
+        assert lines.count(text) == 1, text
+    assert "SIM LIVE" in lines and "SIM DRY" in lines and "Retraction confirmed" in lines
+    assert lines.count("CycleStart released") == lines.count("PHC cycle requested") == 2
+    history.filter.setCurrentIndex(2)
+    assert "Motion Ready lost" in history.view.toPlainText() and "INFO" not in history.view.toPlainText()
+    history.filter.setCurrentIndex(0)
+    capture("_jobs")
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -582,7 +609,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    yield from {"stats": stats, "shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    yield from {"history": history, "stats": stats, "shapes": shapes, "single": single, "framing": framing, "torch": torch, "boundaries": boundaries, "controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
     print("PASS", suite)
     Path("pass").touch()
 

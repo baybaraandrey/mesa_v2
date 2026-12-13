@@ -65,6 +65,7 @@ class Jobs:
         self.requested = self.ready = self.returned = self.completed = 0
         self.active = True
         self.interrupted = self.moving = False
+        self.h.history.record(("Program started " if self.live else "Dry run started ") + Path(self.path).name)
         self.started = self.last = time.monotonic()
 
     def interrupt(self):
@@ -109,6 +110,10 @@ class Jobs:
                 if (not self.moving or not self.plan or self.plan[3] != self.completed
                         or self.requested != self.completed or s.state != linuxcnc.RCS_DONE):
                     self.interrupt()
+                if self.interrupted:
+                    self.h.history.record("Program aborted or completion unconfirmed", True)
+                else:
+                    self.h.history.record("Program completed" if self.live else "Dry run completed")
                 self.active = False
         if self.h.w.mainTabs.currentIndex() == self.index:
             self.show_stats()

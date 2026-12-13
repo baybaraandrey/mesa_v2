@@ -9,7 +9,7 @@ loadrt not names=phc-not-comm-fault,phc-not-operating,phc-not-request,phc-not-re
 loadrt and2 names=phc-operating-permission,phc-arm-safe,phc-arm-safe-reference,phc-arm-error-safe,phc-arm-set,phc-start-armed,phc-start-ready-low,phc-fresh-start,phc-invalid-start-event,phc-cycle-command-a,phc-cycle-command-b,phc-cycle-command-c,phc-cycle-start-gate,phc-ready-valid,phc-ready-loss-a,phc-ready-loss-event,phc-retract-low-event,phc-retraction-pending,phc-valid-retract-a,phc-valid-retract,phc-retract-wait,phc-startup-wait,phc-pause-event,phc-abort-event,phc-retained-request-event,phc-operating-loss-event,phc-recovery-set,phc-clearance-ack-a,phc-clearance-ack-safe,phc-cut-permitted-a,phc-cut-permitted-b,phc-cut-permitted,phc-cut-valid-a,phc-cut-valid,phc-auto-hold-set,phc-auto-release-qualified,phc-manual-hold-output,phc-auto-hold-output,phc-abort-output,phc-startup-inhibit,sim-startup-a,sim-startup-enabled,sim-ready-output,sim-retract-a,sim-retract-b,sim-retract-enabled,phc-clear-idle,phc-arm-idle,phc-ack-pending,phc-start-safe,phc-invalid-reference,phc-arm-press,phc-ack-idle,phc-continue
 loadrt or2 names=phc-fault-or-1,phc-fault-or-2,phc-fault-or-3,phc-fault-or-4,phc-fault-or-5,phc-fault-or-6,phc-fault-or-7,phc-fault-or-8,phc-armed-reset,phc-cycle-reset-a,phc-cycle-reset,phc-recovery-reset,phc-manual-hold-any,phc-corner-hold-any,phc-auto-hold-reset,phc-feed-inhibit-a,phc-feed-inhibit-b,phc-feed-inhibit-c,phc-jog-inhibit,sim-ready-stuck,sim-retract-stuck,phc-fault-or-9,phc-disarm,phc-inhibit-immediate,phc-stop-or-invalid,phc-start-or-continue
 loadrt updown names=request-meter,ready-meter,return-meter
-loadrt flipflop names=phc-armed-latch,phc-cycle-latch,phc-retract-low-latch,phc-retract-confirmed-latch,phc-ready-established-latch,phc-fault-latch,phc-recovery-latch,phc-auto-hold-latch,sim-unretracted-latch,torch-latch,job-mode
+loadrt flipflop names=phc-armed-latch,phc-cycle-latch,phc-retract-low-latch,phc-retract-confirmed-latch,phc-ready-established-latch,phc-fault-latch,phc-recovery-latch,phc-auto-hold-latch,sim-unretracted-latch,torch-latch,job-mode,log-phc-startup-timeout,log-phc-retract-timeout,log-phc-ready-loss,log-error-seen,log-comm-seen,log-pause-seen,log-start-rejected,log-mode-trip-seen,log-invalid-feed-seen
 loadrt edge names=phc-request-rising,phc-arm-edge,phc-ack-edge,phc-idle-edge,torch-edge
 loadrt timedelay names=phc-startup-timer,phc-retract-timer,phc-program-stop-timer,phc-auto-release-timer,sim-startup-timer,sim-retract-timer,dry-ready-delay,dry-return-delay
 loadrt scale names=phc-hold-activation-level,phc-hold-release-level
@@ -476,6 +476,43 @@ addf phc-feed-inhibit-b servo-thread
 addf phc-feed-inhibit-c servo-thread
 addf phc-inhibit-immediate servo-thread
 addf phc-jog-inhibit servo-thread
+# Preserve short-lived causes until an accepted arm. Read-only diagnostics.
+net phc-startup-timeout => log-phc-startup-timeout.set
+net phc-arm-set-pulse => log-phc-startup-timeout.reset
+net seen-phc-startup-timeout <= log-phc-startup-timeout.out
+addf log-phc-startup-timeout servo-thread
+net phc-retract-timeout => log-phc-retract-timeout.set
+net phc-arm-set-pulse => log-phc-retract-timeout.reset
+net seen-phc-retract-timeout <= log-phc-retract-timeout.out
+addf log-phc-retract-timeout servo-thread
+net phc-ready-loss => log-phc-ready-loss.set
+net phc-arm-set-pulse => log-phc-ready-loss.reset
+net seen-phc-ready-loss <= log-phc-ready-loss.out
+addf log-phc-ready-loss servo-thread
+net phc-error-raw => log-error-seen.set
+net phc-arm-set-pulse => log-error-seen.reset
+net seen-phc-error-raw <= log-error-seen.out
+addf log-error-seen servo-thread
+net phc-communication-fault => log-comm-seen.set
+net phc-arm-set-pulse => log-comm-seen.reset
+net seen-phc-communication-fault <= log-comm-seen.out
+addf log-comm-seen servo-thread
+net phc-pause-fault => log-pause-seen.set
+net phc-arm-set-pulse => log-pause-seen.reset
+net seen-phc-pause-fault <= log-pause-seen.out
+addf log-pause-seen servo-thread
+net phc-invalid-start-fault => log-start-rejected.set
+net phc-arm-set-pulse => log-start-rejected.reset
+net seen-phc-invalid-start-fault <= log-start-rejected.out
+addf log-start-rejected servo-thread
+net mode-fault => log-mode-trip-seen.set
+net phc-arm-set-pulse => log-mode-trip-seen.reset
+net seen-mode-fault <= log-mode-trip-seen.out
+addf log-mode-trip-seen servo-thread
+net phc-bad-cut-reference => log-invalid-feed-seen.set
+net phc-arm-set-pulse => log-invalid-feed-seen.reset
+net seen-phc-bad-cut-reference <= log-invalid-feed-seen.out
+addf log-invalid-feed-seen servo-thread
 # Observational only. Count even transitions shorter than one display refresh.
 net phc-cycle-start-request => request-meter.countup
 net job-ready => ready-meter.countup
