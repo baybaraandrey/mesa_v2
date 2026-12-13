@@ -1,6 +1,15 @@
 # Materials and speed
 
-**Simulation profiles are examples.** No approved Kjellberg process table is included. The local Aluminium entry lists 1600 V. Treat that value as unverified and unusable. The [Sensor PHC catalog](https://partners.hypertherm.com/resources/resources-by-product/?ProductCode=SENSOR+PHC) lists a 50–210 V set-point range. Resolve the record against the actual equipment and process data.
+**Simulation only.** The imported library has 67 profiles. ID 0 is the original local QtPlasmaC metric simulation default. The other 66 entries come from a [community QtPlasmaC material file](https://github.com/cdedwards/qtplasma/blob/a6da08b4b41e4cad10734e271081f7615d869359/qtplasma_material.cfg). These are machine-specific examples. There is no verified Kjellberg process data in this library.
+
+## Imported profiles
+
+The [QtPlasmaC manual](https://linuxcnc.org/docs/2.9/html/plasma/qtplasmac.html) describes per-machine material files. This one-time import covers every numbered record in the selected file, IDs 1–65 and 249. It includes 27 mild steel, 25 stainless steel, 12 aluminium and two center-spot records. Original settings and unhandled fields are preserved in Notes. Source SHA-256 is `3a26e2e4537c9f8cf0d89a839146893c95acd86dec1edadf1fa744bc2778408b`.
+
+- The [source INI](https://github.com/cdedwards/qtplasma/blob/a6da08b4b41e4cad10734e271081f7615d869359/qtplasma.ini#L149-L152) uses inches. Lengths and feeds were multiplied by 25.4 and rounded to the editor's three decimals. Thickness comes from size labels. GA entries use nominal thicknesses from the [Cascadia Metals steel and stainless tables](https://www.cmetals.com/resources/gauge-chart/). A thickness of 0 means unknown.
+- Zero in a current, voltage or height recommendation means unspecified or withheld. In IDs 6 and 7 the current conflicts with the name. ID 249 has an unusual height of 3.125 inches. The corresponding recommendation fields were left at zero and the original values retained in Notes.
+- The source includes 26 feeds above the configured 6000 mm/min maximum. The records preserve those values for comparison. Machine limits and the 120% override cap still apply. Edge-start and spotting labels do not alter the G-code or create special cycles.
+- Changes to this file take effect when Mesa V2 starts. Restart before editing profiles if the database was replaced while the screen was open. The physical profile store remains separate.
 
 ## Profiles
 
