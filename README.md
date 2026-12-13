@@ -17,6 +17,9 @@ Use the bottom **REFERENCE** tab for the [offline operator and technical
 manual](docs/index.md), including the [signal directory](docs/hal-signals.md)
 and [current audit](docs/audit.md).
 
+Use the [standalone CAM posts](postprocessors/README.md) for SheetCam and Fusion.
+Check the [operator setup](docs/cam-postprocessors.md) before simulation.
+
 ## Start the simulation
 
 ```bash

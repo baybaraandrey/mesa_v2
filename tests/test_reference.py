@@ -56,7 +56,7 @@ class LibraryTests(unittest.TestCase):
                     else:
                         reader.open_link(url)
                         self.assertEqual(path.read_text().strip(), reader.reader.toPlainText().strip())
-                elif link.startswith("../nc_files/"):
+                elif link.startswith(("../nc_files/", "../postprocessors/")):
                     reader.open_link(url)
                     self.assertEqual((ROOT / "docs" / link).read_text(), reader.source.toPlainText())
                 else:

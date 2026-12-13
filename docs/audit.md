@@ -103,3 +103,49 @@ The virtual host logged occasional task latency excursions and realtime delay wa
 - The screen folder contains mesav2.ui, mesav2.qss, mesav2_handler.py and the separate read-only mesa_reference.py. Screenshots and geometry reports are under screenshots.
 - See tests/test_configuration.py, tests/test_reference.py, tests/run_geometry_regression.py, tests/run_simulation.py and tests/simulation_checks.py. The isolated suites never copy machine.ini.
 - README, AGENTS.md, the history-file ignore rule and the local docs tree now accompany the implementation. The preceding verification record is historical. No changes were made to the example programs, installed LinuxCNC or Mesa V1.
+
+## CAM full-circle preview regression
+
+On 2.9.4 with G54 shifted by 10 mm in each axis, the native preview for
+a 40 × 20 rectangle and one G3 from (35,20) back to itself with I-5 J0
+estimated 182.826 mm of feed travel instead of 151.416 mm. The same circle
+starting at SheetCam's diagonal point measured 151.413 mm including the
+rectangle. Bounds were correct in both previews. This is a preview finding,
+not evidence of a second physical revolution. Use two same-direction native
+semicircles for a complete circle in both posts. Retain one handshake, one
+feed and the CAM center. Check both previews after ZERO XY in the cam suite.
+
+## CAM validation • 13 December 2026
+
+The official SheetCam TNG development demo 7.1.20 for Linux was unpacked
+temporarily and run on a private display with a separate home. Imported
+mesa_v2.scpost through Import post. Imported multi.dxf in mm at drawing
+origin and posted from the plasma operation on CUT at 2000 mm/min. The
+initial run exposed SheetCam's unset XY sentinel on the first height-only
+rapid. Rejecting this failed the post with an empty file. The final post
+ignores this virtual movement. Re-exported both the centerline job and the
+1.5 mm kerf, Outside Offset job with arc leads after the semicircle fix.
+
+Fusion, the Autodesk post engine and suitable Autodesk intermediate data
+were absent. No compatibility layer was installed. Fusion results below
+use the actual CPS with mock callbacks. The [CAM guides](cam-postprocessors.md)
+describe the remaining native host checks. These posts are project code.
+No third-party post source was incorporated.
+
+| Check | Result |
+|---|---|
+| Offline | 22 existing tests plus 6 callback test groups passed. All 10 mock pairs matched except for post name. Lua 5.4 and Duktape 2.7 ran the post code. |
+| campreview | Native preview accepted all 22 programs. The real SheetCam kerf job reached X51.39 Y30.64. Maximum sampled deviation from displayed segments was 0.00126 mm across 104 Ready motion samples. Fusion mixed mock reached X70 Y40 with 0.00297 mm maximum across 44 samples. The Reference links displayed both post sources without changing the loaded job. |
+| cam | After ZERO XY at machine (10,10), the SheetCam centerline and Fusion mock previews both measured X20–60, Y20–40 and 151.413 mm feed. Frame returned to (20,20) without ignition. Both jobs completed two requests, Ready signals and returns per mode. Each dry run produced zero physical-equivalent starts and each enabled run two. A 5900 mm shift blocked the long job. |
+| Feed and hold | A temporary simulation preset of 1500 over 2000 produced 75%. The 400 mm line ran at 25 then 12.5 mm/s. Manual 60% produced 20 mm/s and hold, restoring 75% released hold at 25 mm/s. At the slower feature hold asserted again. Reference remained 25 mm/s. |
+| camabort | Shortening Q to 0.2 s in temporary copies reached the active Ready and Retract timeout errors on the 2.9.4 interpreter. Both stopped at (35,20) without a second request. |
+| camfaults | Normal Q30/Q10 and unchanged HAL passed pause, abort, Error, Ready loss, stale and missing Ready, stale, early and missing return, invalid reference, Machine OFF, E-stop and communication loss. Each stopped after one request. No external job was eligible for recovery. |
+| recovery | Internal three-hole interruption and deliberate restart from the second hole passed in enabled and dry simulation. External files remain excluded even with valid contour IDs. |
+| Layout | 72 fixed controls at both 1366×768 and 1920×1080, zero displacement. |
+
+Some runs logged task-loop latency excursions and the recovery run logged
+an unexpected realtime delay. These checks demonstrate functional behavior
+in simulation only. Sample-to-preview distances measure agreement with
+graphics segments. They do not measure machine accuracy. Verify real-time
+latency under load and complete [commissioning](commissioning.md) before
+physical use. No production launch, real I/O test or machine change occurred.

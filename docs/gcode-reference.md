@@ -55,10 +55,10 @@ o101 if [#5399 EQ -1]
 o101 endif
 ```
 
-The L0 read drains the motion queue before the immediate off. Never rapid before P2 confirmation. Clear any manual P1 used by the program. End only after the last retract. The configured abort hook removes both requests. The PHC handles pierce delay. Preserve subordinate F values for features. A material scales every eligible feed by the same factor. Supply the nominal cutting F to the operator in mm/min. Postprocessors are outside this release.
+The L0 read drains the motion queue before the immediate off. Never rapid before P2 confirmation. Clear any manual P1 used by the program. End only after the last retract. The configured abort hook removes both requests. The PHC handles pierce delay. Preserve subordinate F values for features. A material scales every eligible feed by the same factor. Supply the nominal cutting F to the operator in mm/min. See [CAM Postprocessors](cam-postprocessors.md) for installation and supported jobs.
 
-## Future CAM contour markers
+## CAM contour markers
 
 Use a file header (MESA V2 XY 1) and consecutive (MESA CONTOUR 1), (MESA CONTOUR 2) comments immediately before each complete approach. Include explicit G21 G17 G40 G49 G80 G90 G91.1 G94 G61, the verified fixture, M48 and the nominal cutting F. Use an absolute G0 with both X and Y. Place every lead inside the Ready and release window. Use the complete sequence above, including failure handling, and terminate with M2. Confirm the active fixture before loading. Avoid modal dependencies, hidden moves, multiple work systems, incremental endpoint moves and subroutines.
 
-These comments identify intended boundaries for future posts. They confer no authorization. Only the current session's immutable generated contour list, matching file digest and verified process setup can support [contour recovery](contour-recovery.md). A future importer would have to validate the entire motion contract and bind it to the fixture, material and nominal feed. Until then use external programs only as complete jobs.
+The two Mesa V2 posts emit these boundaries. They confer no authorization. Only the current session's immutable generated contour list, matching file digest and verified process setup can support [contour recovery](contour-recovery.md). A future importer would have to validate the entire motion contract and bind it to the fixture, material and nominal feed. Until then use external programs only as complete jobs.

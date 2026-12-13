@@ -366,8 +366,12 @@ def boundaries():
     near(self.check.box[0], 400)
 
 
-def faults():
-    yield from load("runtime_smoke", 3000)
+def camfaults():
+    yield from faults("../postprocessors/examples/fusion360/mock_multi", 2000)
+
+
+def faults(name="runtime_smoke", feed=3000):
+    yield from load(name, feed)
     yield from mdi("G0 X100 Y100")
     # A blocked arm press must not take effect later as a fault disappears.
     w.simError.setChecked(True)
@@ -390,6 +394,7 @@ def faults():
                  "simMissingReady", "simMissingRetract", "simStuckRetract", "early", "invalid",
                  "off", "estop", "communication"):
         print("Inject", case)
+        base = self.jobs.counts()[0]
         before = case in ("simStuckReady", "simMissingReady", "simMissingRetract", "simStuckRetract")
         if before:
             getattr(w, case).setChecked(True)
@@ -409,6 +414,12 @@ def faults():
         yield from wait(lambda: idle() and pin("status-fault"), 38)
         yield 350
         assert not pin("status-cycle-start") and not pin("status-armed")
+        if name.endswith("mock_multi"):
+            assert self.jobs.counts()[0] - base == 1
+            if case in ("simMissingReady", "simMissingRetract"):
+                near(s.actual_position[0], 35)
+                near(s.actual_position[1], 20)
+            assert self.jobs.blocked() and not w.recovery.isEnabled()
         if case in ("off", "estop", "communication"):
             assert not pin("status-interlock")
             if case == "communication":
@@ -559,6 +570,29 @@ def single():
             pass
 
 
+def trace_preview(live):
+    canon = w.graphics.canon
+    segments = [(a[0]*25.4, a[1]*25.4, (b[0]-a[0])*25.4, (b[1]-a[1])*25.4)
+                for _, a, b, *_ in canon.feed + canon.arcfeed]
+
+    def distance(x, y, dx, dy):
+        px, py = s.actual_position[0]-x, s.actual_position[1]-y
+        t = max(0., min(1., (px*dx+py*dy) / max(1e-12, dx*dx+dy*dy)))
+        return math.hypot(px-t*dx, py-t*dy)
+
+    samples = []
+    yield from start(live)
+    deadline = time.monotonic()+28
+    while not idle():
+        if pin("job-ready") and s.current_vel > 1:
+            samples.append(min(distance(*seg) for seg in segments))
+        assert time.monotonic() < deadline
+        yield 50
+        s.poll()
+    print("trajectory samples, max deviation mm", len(samples), max(samples))
+    assert max(samples) < .15
+
+
 def shapes():
     yield from mdi("G0 X40 Y40")
     w.simStartupDelay.setValue(.1)
@@ -586,26 +620,7 @@ def shapes():
         live = i % 2 == 0
         channel = 0 if live else 1
         count = pulses(channel)
-        canon = w.graphics.canon
-        segments = [(a[0]*25.4, a[1]*25.4, (b[0]-a[0])*25.4, (b[1]-a[1])*25.4)
-                    for _, a, b, *_ in canon.feed + canon.arcfeed]
-
-        def distance(x, y, dx, dy):
-            px, py = s.actual_position[0]-x, s.actual_position[1]-y
-            t = max(0., min(1., (px*dx+py*dy) / max(1e-12, dx*dx+dy*dy)))
-            return math.hypot(px-t*dx, py-t*dy)
-
-        samples = []
-        yield from start(live)
-        deadline = time.monotonic()+28
-        while not idle():
-            if pin("job-ready") and s.current_vel > 1:
-                samples.append(min(distance(*seg) for seg in segments))
-            assert time.monotonic() < deadline
-            yield 50
-            s.poll()
-        print("trajectory samples, max deviation mm", len(samples), max(samples))
-        assert max(samples) < .15
+        yield from trace_preview(live)
         yield 400
         assert not pin("status-fault") and pulses(channel)-count == len(job.contours)
         end = job.contours[-1][-1].split()[1:3]
@@ -804,6 +819,118 @@ def dryfaults():
         assert idle() and not pin("status-armed") and not pin("status-cycle-start")
 
 
+def camabort():
+    # Force the interpreter branch ahead of the independent HAL timer.
+    # Only the disposable test copy uses shortened waits.
+    src = Path("postprocessors/examples/fusion360/mock_multi.ngc").read_text()
+    for event, old in (("Ready", "Q30"), ("Retract", "Q10")):
+        Path("nc_files/short" + event + ".ngc").write_text(src.replace(old, "Q0.2"))
+        yield from load("short" + event, 2000)
+        w.simStartupDelay.setValue(1)
+        w.simRetractDelay.setValue(1)
+        base = self.jobs.counts()
+        yield from start()
+        yield from wait(idle)
+        yield 1400
+        print("M66", event, s.actual_position[:2], w.errorLog.toPlainText()[-450:])
+        assert (event + " timeout") in w.errorLog.toPlainText()
+        assert self.jobs.counts()[0] == base[0]+1 and not pin("status-cycle-start")
+        near(s.actual_position[0],35)
+        near(s.actual_position[1],20)
+        assert not pin("status-armed") and not w.recovery.isEnabled()
+        if pin("status-recovery-required"):
+            click(w.clearanceAck)
+            yield 500
+
+
+def campreview():
+    for file in sorted(Path("postprocessors/examples").glob("*/*.ngc")):
+        yield from load("../"+str(file.with_suffix("")), 2000)
+        assert self.check.valid(s.file,verify=True), (file,self.check.problem)
+        plan = self.jobs.estimate()
+        assert plan and plan[3] == file.read_text().count("M64 P0")
+        print("CAM preview",file,plan[:4])
+    for source, count, endpoint in (("sheetcam/sheetcam_7_kerf", 2, (51.39, 30.64)),
+                                    ("fusion360/mock_mixed", 1, (70, 40))):
+        yield from load("../postprocessors/examples/"+source, 2000)
+        before = pulses()
+        if count == 2:
+            capture("_cam_preview")
+        yield from trace_preview(True)
+        yield 500
+        assert self.jobs.completed == count and not self.jobs.interrupted
+        assert pulses() - before == count
+        for value, target in zip(s.actual_position, endpoint):
+            near(value, target)
+    ref = self.reference
+    w.mainTabs.setCurrentIndex(w.mainTabs.count()-1)
+    original = s.file
+    ref.open_link(QUrl("cam-postprocessors.md"))
+    for post in ("sheetcam/mesa_v2.scpost", "fusion360/mesa_v2.cps"):
+        ref.open_link(QUrl("../postprocessors/" + post))
+        assert ref.source.toPlainText() == Path("postprocessors",post).read_text()
+        assert idle() and s.file == original
+
+
+def cam():
+    root = "../postprocessors/examples/"
+    w.simStartupDelay.setValue(.35)
+    w.simRetractDelay.setValue(.3)
+    yield from load(root+"sheetcam/sheetcam_7_multi", 2000)
+    yield from mdi("G0 X10 Y10")
+    yield from touch(w.zeroXY, 0, 0)
+    yield from wait(lambda: self.check.valid(s.file))
+    assert w.frameButton.isEnabled()
+    self._frame(2400)
+    yield from wait(lambda: s.current_vel > 0)
+    yield from wait(lambda: idle() and self.frame_mode is None, 14)
+    near(s.actual_position[0],20)
+    near(s.actual_position[1],20)
+    assert pulses()==0
+    for source,end in (("sheetcam/sheetcam_7_multi",(40,40)), ("fusion360/mock_multi",(20,20))):
+        yield from load(root+source, 2000)
+        j = self.jobs
+        box, length, _, cycles, _ = j.estimate()
+        print("Preview", source, box, length, cycles)
+        for observed, expected in zip(box,(20,20,60,40)):
+            near(observed,expected)
+        assert abs(length-120-10*math.pi)<.2 and cycles==2
+        for live in (False,True):
+            before = pulses()
+            yield from start(live)
+            yield from wait(lambda: pin("job-ready") and s.current_vel>1)
+            yield from wait(idle,15)
+            yield 450
+            print("Completed",source,live,j.requested,j.ready,j.returned,j.completed,s.actual_position[:2])
+            assert j.requested == j.ready == j.returned == j.completed == 2
+            assert not j.interrupted and not pin("status-cycle-start") and pin("status-interlock")
+            assert pulses()-before == (2 if live else 0)
+            assert j.blocked() and not w.recovery.isEnabled()
+            near(s.actual_position[0],end[0])
+            near(s.actual_position[1],end[1])
+    yield from load(root+"sheetcam/mock_straight",2000)
+    profile = dict(self.profiles[0], id="TEST",cutting_velocity_mm_min=1500)
+    self.profiles.append(profile)
+    self._activate(profile)
+    yield 400
+    near(s.feedrate,.75)
+    near(pin("reference-velocity"),25)
+    yield from start()
+    yield from wait(lambda: abs(s.current_vel-25)<.01 and not pin("status-auto-corner-hold"))
+    w.feedOverride.setValue(60)
+    yield from wait(lambda: abs(s.current_vel-20)<.01 and pin("status-auto-corner-hold"))
+    near(pin("reference-velocity"),25)
+    w.feedOverride.setValue(75)
+    yield from wait(lambda: abs(s.current_vel-25)<.01 and not pin("status-auto-corner-hold"))
+    yield from wait(lambda: abs(s.current_vel-12.5)<.01 and pin("status-auto-corner-hold"),14)
+    print("CAM preset, manual override and hold",s.feedrate,s.current_vel,pin("reference-velocity"))
+    yield from wait(idle,22)
+    yield from mdi("G52 X5900")
+    yield 500
+    assert not w.frameButton.isEnabled() and not w.btn_run.isEnabled()
+    assert self.check.problem.startswith("OUT OF BOUNDS"), self.check.problem
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -815,7 +942,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    suites = {fn.__name__: fn for fn in (dryfaults, recovery, history, stats, shapes, single,
+    suites = {fn.__name__: fn for fn in (campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
                                          framing, torch, boundaries, controls, limits, examples, faults)}
     yield from suites[suite]()
     print("PASS", suite)

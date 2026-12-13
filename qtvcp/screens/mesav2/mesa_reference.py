@@ -18,6 +18,7 @@ SECTIONS = (
     ("Mesa Wiring", "mesa-wiring.md"),
     ("HAL Reference", "hal-reference.md"),
     ("Signal Directory", "hal-signals.md"),
+    ("CAM Postprocessors", "cam-postprocessors.md"),
     ("G-code Reference", "gcode-reference.md"),
     ("Examples", "examples.md"),
     ("Materials", "materials.md"),
@@ -67,14 +68,20 @@ class Reference:
         self.source.setObjectName("referenceSource")
         self.examples = QtWidgets.QComboBox()
         self.examples.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        self.examples.addItems(sorted(p.name for p in (root / "nc_files").glob("*.ngc")))
+        self.sources = {p.name: p for p in (root / "nc_files").glob("*.ngc")}
+        posts = root / "postprocessors"
+        for pattern in ("*.md", "*/README.md", "sheetcam/mesa_v2.scpost",
+                        "fusion360/mesa_v2.cps", "examples/*/*.ngc"):
+            for path in posts.glob(pattern):
+                self.sources[str(path.relative_to(root))] = path
+        self.examples.addItems(sorted(self.sources))
         self.examples.currentTextChanged.connect(self.example)
         self.example("runtime_smoke.ngc")
         panel = QtWidgets.QWidget()
         layout = QtWidgets.QGridLayout(panel)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.menu, 0, 0, 3, 1)
-        title = QtWidgets.QLabel("  G-CODE   /   READ ONLY")
+        title = QtWidgets.QLabel("  SOURCE   /   READ ONLY")
         title.setObjectName("sourceTitle")
         layout.addWidget(title, 0, 1)
         layout.addWidget(self.examples, 1, 1)
@@ -100,7 +107,7 @@ class Reference:
             return
         with QtCore.QSignalBlocker(self.examples):
             self.examples.setCurrentText(name)
-        self.source.setPlainText(self.read(self.root / "nc_files" / name))
+        self.source.setPlainText(self.read(self.sources[name]))
 
     @staticmethod
     def read(path):
@@ -149,6 +156,9 @@ class Reference:
             return
         elif url.isRelative() and path.startswith("../nc_files/"):
             self.example(url.fileName())
+            return
+        elif url.isRelative() and path.startswith("../postprocessors/") and path[3:] in self.sources:
+            self.example(path[3:])
             return
         elif url.isRelative() and path in self.files:
             target = self.files[path]

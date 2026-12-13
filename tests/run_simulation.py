@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def copy_simulation(work):
-    for folder in ("qtvcp", "hal", "docs", "materials", "nc_files"):
+    for folder in ("qtvcp", "hal", "docs", "materials", "nc_files", "postprocessors"):
         shutil.copytree(ROOT / folder, work / folder)
     for name in ("simulation.ini", "tool.tbl"):
         shutil.copyfile(ROOT / name, work / name)
@@ -33,7 +33,7 @@ def main():
     if Path("/tmp/linuxcnc.lock").exists() or not os.getenv("DISPLAY"):
         raise SystemExit("Requires an unused LinuxCNC session and a test DISPLAY")
     suite = sys.argv[1] if len(sys.argv) == 2 else "controls"
-    choices = ("boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
+    choices = ("campreview", "cam", "camfaults", "camabort", "boundaries", "limits", "torch", "dryfaults", "framing", "single", "shapes",
                "stats", "history", "recovery", "controls", "faults", "examples")
     if suite not in choices:
         raise SystemExit("Choose one of " + ", ".join(choices))

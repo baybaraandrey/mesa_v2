@@ -4,6 +4,7 @@
 
 ## Operating the screen
 
+- [CAM Postprocessors](cam-postprocessors.md) covers SheetCam and Fusion setup, source files and test programs.
 - [Single Cut and Conversational](making-parts.md) covers shape selection, leads and kerf.
 - [Jobs and History](job-monitor.md) explains estimates, recorded transitions and export.
 - [Contour Recovery](contour-recovery.md) covers interrupted generated jobs.
