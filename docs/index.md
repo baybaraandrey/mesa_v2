@@ -1,0 +1,28 @@
+# Mesa V2  /  XY plasma table
+
+**Simulation only.** Production enable is blocked. The physical table, PHC, drives, plasma source and independent safety circuits require verification.
+
+## Operating the screen
+
+- [Quick Start](quick-start.md) guides a first simulated job.
+- [Operator Manual](operator-manual.md) covers movement, offsets, preview and interruption.
+- [Materials](materials.md) explains feed presets and manual process settings.
+- [Examples](examples.md) opens the job sources beside this document. Use the file list to inspect or copy text. Reading a file never loads it for execution.
+
+## Engineering
+
+- [Architecture](architecture.md) maps responsibilities and configuration files.
+- [PHC Interface](phc-interface.md) gives timing, permission and recovery rules.
+- [Mesa Wiring](mesa-wiring.md) lists connector references and evidence gaps.
+- [HAL Reference](hal-reference.md) traces signals and diagnostic tools.
+- [G-code Reference](gcode-reference.md) specifies the postprocessor contract.
+
+## Verification
+
+- [Simulation](simulation.md) describes fault injection.
+- [Troubleshooting](troubleshooting.md) starts from observed symptoms.
+- [Commissioning](commissioning.md) identifies physical release gates.
+- [Original Manuals](manuals/README.md) points to local sources.
+- [Audit & Tests](audit.md) records changes and measured results.
+
+Use FIND NEXT to search this section. All chapters work offline. Optional vendor websites require a network. Machine controls remain live in the center column while reading.

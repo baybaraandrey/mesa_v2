@@ -90,6 +90,25 @@ class ConfigurationTests(unittest.TestCase):
         self.assertTrue(critical.issubset(names))
         self.assertNotIn("zDRO", names)
 
+    def test_main_screen_uses_native_xy_displays_and_vertical_overrides(self):
+        root = ET.parse(ROOT / "qtvcp/screens/mesav2/mesav2.ui")
+        widgets = {w.get("name"): w for w in root.iter("widget")}
+        for name, cls in (("graphics", "GCodeGraphics"), ("gcodeEditor", "GcodeDisplay"),
+                          ("droX", "DROLabel"), ("droY", "DROLabel")):
+            self.assertEqual(cls, widgets[name].get("class"))
+        self.assertEqual("z", widgets["graphics"].findtext("property[@name='_view']/string"))
+        self.assertEqual(["droX", "droY"], [name for name, widget in widgets.items()
+                                            if widget.get("class") == "DROLabel"])
+        for name, values in (("feedOverride", (0, 120, 100)), ("rapidOverride", (0, 100, 100)),
+                             ("jogRate", (100, 6000, 1500))):
+            slider = widgets[name]
+            self.assertEqual("QSlider", slider.get("class"))
+            self.assertEqual("Qt::Vertical", slider.findtext("property[@name='orientation']/enum"))
+            self.assertEqual(values, tuple(int(slider.findtext(f"property[@name='{key}']/number"))
+                                           for key in ("minimum", "maximum", "value")))
+            self.assertIn(name + "Value", widgets)
+        self.assertEqual(5, len(widgets["jogIncrement"].findall("item")))
+
     def test_geometry_reports_pass_when_present(self):
         for size in ("1366x768", "1920x1080"):
             path = ROOT / "screenshots" / f"geometry_{size}.json"
@@ -97,7 +116,10 @@ class ConfigurationTests(unittest.TestCase):
                 report = json.loads(path.read_text(encoding="utf-8"))
                 self.assertTrue(report["pass"], report.get("moved"))
                 self.assertEqual({}, report["moved"])
-                self.assertEqual(29, report["critical_widget_count"])
+                self.assertEqual(list(map(int, size.split("x"))), report["window"])
+                self.assertEqual(61, report["critical_widget_count"])
+                self.assertTrue(report["tabs_stable"])
+                self.assertTrue(report["displays_registered"])
 
 
 if __name__ == "__main__":

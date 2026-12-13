@@ -18,3 +18,6 @@
 - `machine.ini` is prepared for commissioning only. Never launch it without
   physical wiring, polarity, E-stop, limit, scaling, and drive verification.
 
+- Whenever a modification changes machine behavior, HAL connections, G-code
+  conventions, GUI controls or operator procedures, update the corresponding
+  documentation in `docs/` and verify it against the implementation.

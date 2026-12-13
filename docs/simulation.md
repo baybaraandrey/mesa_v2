@@ -1,0 +1,36 @@
+# Simulation
+
+From the configuration folder with no other LinuxCNC session running, use
+
+```
+linuxcnc simulation.ini
+```
+
+Confirm SIMULATION. Home assigns zero without physical travel. Native trivkins motion uses commanded position loopback. No actual encoder, tuning, switch, network, plasma, arc voltage, thermal process or lifter physics is being tested.
+
+## Virtual PHC
+
+CycleStart with Interlock starts a timer. Ready rises at expiry unless suppressed. After CycleStart drops, the simulated torch must have permission and complete another timer before retract returns. Opening Interlock while unretracted prevents completion. Startup and retract defaults are each 1 s. Adjust them on SIMULATION within 0–29 s and 0–9 s respectively.
+
+- **Error** drives raw Error. During a cut expect abort with retained Interlock.
+- **Ready Loss** masks Ready. Apply after established motion to test loss.
+- **Missing Ready** prevents startup. Enable before start and wait for the 30 s timeout.
+- **Missing Retract** prevents completion. Expect recovery after 10 s.
+- **Stuck Ready** forces a high before the next request. No valid start should follow.
+- **Stuck Retract** forces high. A high without a low in the retract window must fail.
+
+The status panel echoes raw feedback and logical outputs. Change one cause at a time. Clear it and check that the program remains stopped. See [PHC Interface](phc-interface.md) before acknowledgement or another start.
+
+## Repeatable checks
+
+Use an unused test X display and the system Python. The following suites copy the simulation into a temporary folder with fresh work parameters. They issue real LinuxCNC commands to that simulated controller. Do not interact with it during tests.
+
+```
+/usr/bin/python3 tests/run_simulation.py controls
+/usr/bin/python3 tests/run_simulation.py faults
+/usr/bin/python3 tests/run_simulation.py limits
+/usr/bin/python3 tests/run_simulation.py examples
+/usr/bin/python3 tests/run_geometry_regression.py
+```
+
+For a failure record the exact job, offsets, nominal speed, injection, elapsed time, motion line, first diagnostic and HAL status. Compare the same job in fresh simulation. Never troubleshoot by forcing production outputs.

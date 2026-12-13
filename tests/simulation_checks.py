@@ -1,0 +1,414 @@
+"""Loaded as a QtVCP rc file only by tests/run_simulation.py."""
+import json
+import os
+import subprocess
+import time
+import traceback
+from pathlib import Path
+
+import linuxcnc
+from PyQt5.QtCore import QTimer, Qt, QUrl
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import QApplication, QMessageBox
+from qtvcp.core import Action, Status
+
+if not self.simulation or not Path.cwd().name.startswith("mesav2-test-") or not __debug__:
+    raise RuntimeError("Refusing to drive controls outside the isolated test")
+w = self.w
+s = Status().stat
+a = Action()
+pin = self._pin
+
+
+def wait(check, timeout=8):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        s.poll()
+        if check():
+            return
+        yield 75
+    raise AssertionError((check.__code__.co_firstlineno, s.actual_position[:2],
+                          s.interp_state, w.faultMessage.text(), w.errorLog.toPlainText()))
+
+
+def idle():
+    return s.interp_state == linuxcnc.INTERP_IDLE and s.inpos
+
+
+def near(actual, expected):
+    assert abs(actual - expected) < 0.002, (actual, expected)
+
+
+def capture(name):
+    screen = QApplication.primaryScreen()
+    assert screen.grabWindow(0, 0, 0, w.width(), w.height()).save(
+        f"mesav2{name}_{w.width()}x{w.height()}.png")
+
+
+def click(button):
+    assert button.isEnabled(), (button.objectName(), w.faultMessage.text())
+    button.click()
+
+
+def mdi(code, timeout=8):
+    a.CALL_MDI(code)
+    yield 230
+    yield from wait(idle, timeout)
+    assert s.state == linuxcnc.RCS_DONE, (code, w.errorLog.toPlainText())
+
+
+def load(name, feed):
+    path = str(Path("nc_files", name + ".ngc").resolve())
+    a.OPEN_PROGRAM(path)
+    yield from wait(lambda: self.loaded_program == path)
+    yield 300
+    w.nominalProgramFeed.setValue(feed)
+    yield 350
+
+
+def start():
+    yield from wait(w.phcArm.isEnabled)
+    click(w.phcArm)
+    yield from wait(w.btn_run.isEnabled)
+    click(w.btn_run)
+    yield from wait(lambda: not idle())
+
+
+def touch(button, x, y):
+    yield from wait(button.isEnabled)
+    before = s.actual_position[:2], s.task_mode, s.file, w.graphics.get_zoom_distance()
+    click(button)
+    yield from wait(lambda: self.touch is None)
+    yield 250
+    s.poll()
+    assert before[:3] == (s.actual_position[:2], s.task_mode, s.file)
+    near(w.graphics.get_zoom_distance(), before[3])
+    near(float(w.droX.text()), x)
+    near(float(w.droY.text()), y)
+    assert not pin("status-cycle-start") and not pin("status-armed")
+    print(button.text(), before[:2], x, y, s.g5x_offset[:2])
+
+
+def controls():
+    Path("nc_files/two_feeds.ngc").write_text(
+        "G21 G90 G94 G61 G55\nG1 X50 F2000\nG1 X75 F1000\nM2\n")
+    yield from load("two_feeds", 2000)
+    assert "G55" in self.program_wcs and "CHECK WCS" in w.faultMessage.text(), (self.program_wcs, w.faultMessage.text())
+    w.mainTabs.setCurrentIndex(1)
+    row = len(self.profiles)
+
+    def material(speed):
+        dialog = QApplication.activeModalWidget()
+        dialog.controls["id"].setText("TEMP")
+        dialog.controls["name"].setText("Test " * 30)
+        dialog.controls["cutting_velocity_mm_min"].setValue(speed)
+        dialog.accept()
+
+    QTimer.singleShot(150, lambda: material(1500))
+    click(w.materialAdd)
+    w.materialsTable.selectRow(row)
+    click(w.materialSelect)
+    yield 350
+    near(s.feedrate, .75)
+    serial = a.cmd.serial
+    yield 350
+    assert serial == a.cmd.serial
+    near(pin("reference-velocity"), 25)
+    yield from start()
+    for line, speed in ((2, 1500), (3, 750)):
+        yield from wait(lambda: s.motion_line == line and abs(s.current_vel * 60 - speed) < .01)
+        print("Material 75%", line, s.current_vel * 60)
+    yield from wait(idle)
+    yield 400
+    QTimer.singleShot(150, lambda: material(1600))
+    click(w.materialEdit)
+    yield 350
+    near(s.feedrate, .80)
+    assert json.loads(self.material_file.read_text())["profiles"][-1]["cutting_velocity_mm_min"] == 1600
+    w.nominalProgramFeed.setValue(1000)
+    yield 350
+    near(s.feedrate, 1.2)
+    w.nominalProgramFeed.setValue(0)
+    w.materialsTable.selectRow(row)
+    click(w.materialSelect)
+    yield 350
+    assert self.active_profile_id is None and not w.phcArm.isEnabled()
+    w.nominalProgramFeed.setValue(2000)
+    click(w.materialSelect)
+    yield 350
+    QTimer.singleShot(150, lambda: QApplication.activeModalWidget().button(QMessageBox.Yes).click())
+    click(w.materialDelete)
+    yield 350
+    near(s.feedrate, 1)
+    assert len(self.profiles) == row
+    w.mainTabs.setCurrentIndex(0)
+    yield from load("feed_override", 2000)
+    yield from mdi("G0 X0 Y0")
+    w.feedOverride.setValue(50)
+    yield 350
+    for code, enabled in (("M49", False), ("M48", True), ("M50 P0", False), ("M50 P1", True)):
+        yield from mdi(code)
+        assert s.feed_override_enabled == enabled and w.feedOverride.isEnabled() == enabled
+        print(code, w.feedOverrideValue.text())
+    w.jogIncrement.setCurrentIndex(1)
+    QTest.mouseClick(w.jogXPlus, Qt.LeftButton)
+    yield 900
+    near(s.actual_position[0], 10)
+    w.jogIncrement.setCurrentIndex(0)
+    QTest.mousePress(w.jogXPlus, Qt.LeftButton)
+    yield 550
+    near(s.joint[0]["velocity"] * 60, 1500)
+    QTest.mouseRelease(w.jogXPlus, Qt.LeftButton)
+    yield 450
+    assert idle()
+    QTest.mousePress(w.jogXPlus, Qt.LeftButton)
+    yield 300
+    assert not w.zeroXY.isEnabled()
+    w.mainTabs.setCurrentIndex(2)
+    yield 500
+    assert idle() and not self.jogging
+    QTest.mouseRelease(w.jogXPlus, Qt.LeftButton)
+    w.mainTabs.setCurrentIndex(0)
+    yield from mdi("G0 X100")
+    yield 350
+    yield from start()
+    yield 900
+    near(s.current_vel * 60, 6000)
+    w.rapidOverride.setValue(60)
+    yield 700
+    near(s.current_vel * 60, 3600)
+    print("G0 at 60%", s.current_vel * 60)
+    near(s.feedrate, .5)
+    w.rapidOverride.setValue(100)
+    yield from wait(lambda: s.motion_line == 11, 14)
+    assert not w.zeroXY.isEnabled()
+    for rate in (50, 75, 100, 120):
+        if rate == 100:
+            click(w.feedOverrideCaption)
+        else:
+            w.feedOverride.setValue(rate)
+        yield 800
+        near(s.feedrate, rate / 100)
+        near(s.current_vel * 60, rate * 20)
+        near(pin("reference-velocity") * 60, 2000)
+        assert w.feedOverrideValue.text() == f"{rate}%"
+        assert pin("status-auto-corner-hold") == (rate < 90)
+        print("F2000", rate, s.current_vel * 60, pin("status-auto-corner-hold"))
+        click(w.manualCornerHold)
+        yield 200
+        assert pin("status-corner-hold")
+        click(w.manualCornerHold)
+        yield 250
+        assert pin("status-corner-hold") == (rate < 90)
+    click(w.btn_abort)
+    yield from wait(lambda: idle() and not pin("status-cycle-active"))
+    yield 500
+    w.materialsTable.selectRow(0)
+    click(w.materialSelect)
+    yield 350
+    yield from load("runtime_smoke", 3000)
+    assert self.active_profile_id is None
+    near(s.feedrate, 1)
+    click(w.phcArm)
+    yield 400
+    yield from mdi("G0 X500 Y300")
+    yield 400
+    yield from touch(w.zeroX, 0, 300)
+    yield from touch(w.zeroY, 0, 0)
+    yield from mdi("G55")
+    a.SET_MANUAL_MODE()
+    yield 350
+    yield from touch(w.zeroXY, 0, 0)
+    assert w.coordValue.text() == "G55"
+    for actual, goal in zip(w.graphics.canon.min_extents[:2] + w.graphics.canon.max_extents[:2],
+                            (600, 400, 620, 420)):
+        near(actual * 25.4, goal)
+    yield from start()
+    yield from wait(lambda: s.actual_position[0] > 617 and s.actual_position[1] > 405)
+    yield from wait(idle)
+    near(s.actual_position[0], 600)
+    near(s.actual_position[1], 400)
+    assert not pin("status-fault")
+    yield from load("complex_cutting", 2100)
+    w.zoomIn.click()
+    yield 250
+    w.zoomIn.click()
+    yield 350
+    capture("")
+    ref = self.reference
+    w.mainTabs.setCurrentIndex(w.mainTabs.count() - 1)
+    for i, page in enumerate(ref.pages):
+        ref.menu.setCurrentRow(i)
+        yield 90
+        assert len(ref.reader.toPlainText()) > 120, page
+        assert "#0000ff" not in ref.reader.toHtml(), page
+    ref.open_link(QUrl("examples.md"))
+    ref.open_link(QUrl("../nc_files/feed_override.ngc"))
+    assert ref.source.toPlainText() == Path("nc_files/feed_override.ngc").read_text()
+    assert s.file.endswith("complex_cutting.ngc") and idle()
+    ref.menu.setCurrentRow(1)
+    ref.search.setText("HOME")
+    ref.find_next()
+    assert ref.reader.textCursor().hasSelection()
+    ref.menu.setCurrentRow(4)
+    ref.example("runtime_smoke.ngc")
+    yield 500
+    capture("_reference")
+
+
+def examples():
+    w.simStartupDelay.setValue(.3)
+    w.simRetractDelay.setValue(.3)
+    for name, feed, expected in (("multiple_contours", 1800, 3), ("circles_arcs", 2200, 1),
+                                 ("corner_hold", 2400, 1), ("basic_motion", 2000, 0),
+                                 ("single_contour", 2000, 1)):
+        yield from load(name, feed)
+        w.feedOverride.setValue(120)
+        yield from start()
+        starts = 0
+        prev = False
+        while not idle():
+            state = pin("status-cycle-start")
+            starts += int(state and not prev)
+            prev = state
+            yield 100
+        print(name, starts, s.actual_position[:2])
+        assert not pin("status-fault") and starts == expected
+
+
+def limits():
+    yield from load("runtime_smoke", 3000)
+    yield from mdi("G59.3")
+    yield from mdi("G0 X50 Y50")
+    yield from mdi("G52 X5 Y7")
+    yield from touch(w.zeroXY, 0, 0)
+    assert s.g92_offset[:2] == (5, 7) and w.coordValue.text() == "G59.3"
+    near(w.graphics.canon.min_extents[0] * 25.4, 150)
+    yield from mdi("G52 X0 Y0")
+    yield from mdi("G10 L2 P0 X0 Y0 R90")
+    yield from touch(w.zeroXY, 0, 0)
+    near(s.rotation_xy, 90)
+    near(w.graphics.canon.min_extents[0] * 25.4, -70)
+    yield from mdi("G54")
+    yield from mdi("G0 X100 Y1820", 24)
+    a.SET_AUTO_MODE()
+    yield 350
+    yield from touch(w.zeroXY, 0, 0)
+    near(w.graphics.canon.max_extents[1] * 25.4, 1940)
+    click(w.phcArm)
+    yield from wait(w.btn_run.isEnabled)
+    click(w.btn_run)
+    yield 1800
+    print("Limit test", s.actual_position[:2], w.errorLog.toPlainText())
+    assert idle() and not pin("status-cycle-start") and s.actual_position[1] <= 1820.001
+    assert "limit" in w.errorLog.toPlainText().lower()
+
+
+def faults():
+    yield from load("runtime_smoke", 3000)
+    yield from mdi("G0 X100 Y100")
+    # A blocked arm press must not take effect later as a fault disappears.
+    w.simError.setChecked(True)
+    yield 300
+    self.pins["phc-arm"].set(True)
+    yield 300
+    w.simError.setChecked(False)
+    yield 400
+    assert pin("status-fault") and not pin("status-armed")
+    self.pins["phc-arm"].set(False)
+    QTest.mousePress(w.jogXPlus, Qt.LeftButton)
+    yield 500
+    QTest.mouseRelease(w.jogXPlus, Qt.LeftButton)
+    yield 500
+    assert idle() and s.actual_position[0] > 102 and pin("status-fault")
+    print("Held reset rejected, disarmed fault jog stopped", s.actual_position[:2])
+    w.simStartupDelay.setValue(.3)
+    w.simRetractDelay.setValue(.6)
+    for case in ("pause", "abort", "simError", "simReadyLoss", "simStuckReady",
+                 "simMissingReady", "simMissingRetract", "simStuckRetract", "early", "invalid",
+                 "off", "estop", "communication"):
+        print("Inject", case)
+        before = case in ("simStuckReady", "simMissingReady", "simMissingRetract", "simStuckRetract")
+        if before:
+            getattr(w, case).setChecked(True)
+            yield 250
+        yield from start()
+        if not before:
+            yield from wait(lambda: pin("status-motion-ready") and s.current_vel > 1)
+            if case == "communication":
+                subprocess.run(["halcmd", "sets", "phc-communication-fault", "1"], check=True)
+            elif case == "early":
+                w.simStuckRetract.setChecked(True)
+            elif case == "invalid":
+                self.pins["reference-velocity"].set(0)
+            else:
+                click(getattr(w, {"pause": "btn_pause", "abort": "btn_abort",
+                                  "off": "btn_machine", "estop": "btn_estop"}.get(case, case)))
+        yield from wait(lambda: idle() and pin("status-fault"), 38)
+        yield 350
+        assert not pin("status-cycle-start") and not pin("status-armed")
+        if case in ("off", "estop", "communication"):
+            assert not pin("status-interlock")
+            if case == "communication":
+                subprocess.run(["halcmd", "sets", "phc-communication-fault", "0"], check=True)
+            else:
+                if case == "estop":
+                    click(w.btn_estop_reset)
+                    yield 350
+                click(w.btn_machine)
+            yield 650
+            assert pin("status-recovery-required")
+        if case in ("simStuckRetract", "early", "simMissingRetract"):
+            assert pin("status-recovery-required") and not w.jogXPlus.isEnabled()
+        if case.startswith("sim"):
+            getattr(w, case).setChecked(False)
+        if case == "early":
+            w.simStuckRetract.setChecked(False)
+        if case == "invalid":
+            self._apply_reference_velocity()
+        yield 1100
+        assert pin("status-interlock") and not pin("status-armed") and not pin("status-cycle-start")
+        if pin("status-recovery-required"):
+            click(w.clearanceAck)
+            yield 500
+        assert pin("status-fault") and not pin("status-recovery-required")
+        if not all(s.homed[:2]):
+            click(w.btn_home)
+            yield 1100
+        assert w.jogXPlus.isEnabled() and not w.btn_run.isEnabled()
+        print("Stopped", case, s.actual_position[:2], pin("status-interlock"))
+
+
+def run():
+    yield 1350
+    assert not w.zeroXY.isEnabled()
+    click(w.btn_estop_reset)
+    yield 400
+    click(w.btn_machine)
+    yield 500
+    assert not w.zeroXY.isEnabled()
+    click(w.btn_home)
+    yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
+    suite = os.environ["MESAV2_SUITE"]
+    yield from {"controls": controls, "limits": limits, "examples": examples, "faults": faults}[suite]()
+    print("PASS", suite)
+    Path("pass").touch()
+
+
+checks = run()
+
+
+def step():
+    try:
+        QTimer.singleShot(next(checks), step)
+        return
+    except StopIteration:
+        pass
+    except Exception:
+        traceback.print_exc()
+        print(w.errorLog.toPlainText())
+    w.btn_estop.click()
+    QTimer.singleShot(500, w.close)
+
+
+step()

@@ -1,4 +1,8 @@
-# Mesa V2 verification record
+# Historical pre-audit verification
+
+These earlier observations predate the current Touch Off, override, PHC and
+Reference changes. In particular the old armed-at-end behavior, widget counts
+and screenshot descriptions are historical. See [current results](audit.md).
 
 Environment inspected on 2026-12-13: Debian 13, LinuxCNC 2.9.4 uspace,
 `6.12.94+deb13-rt-amd64` PREEMPT_RT, PyQt5 and QtVCP present. Installed HAL
@@ -48,12 +52,38 @@ second retraction. It resumed only after fresh Retract Complete and ended at
 X/Y=1200/1000 with no fault. Watchdogs and interpreter abort remain independent
 of G-code correctness.
 
-## GUI and geometry
+## QtPlasmaC-style GUI verification
 
-Screenshots and machine-generated geometry reports are in `screenshots/`.
-The 1366×768 UI was visually inspected during live operation. The final
-geometry regression launches the actual QtVCP UI at both 1366×768 and
-1920×1080 and requires zero movement for all critical controls.
+The screenshots show `complex_cutting.ngc` during the outer contour at
+[1366×768](../screenshots/mesav2_1366x768.png) and
+[1920×1080](../screenshots/mesav2_1920x1080.png). Both came from the
+LinuxCNC simulation on Xvfb, using the native XY view and seven zoom-in
+steps from Fit. They were compared with the
+[QtPlasmaC 16:9 reference](https://linuxcnc.org/docs/2.9/html/plasma/images/qtplasmac_16x9.png).
+The 1366-wide screen allocated 644, 156, 243 and 311 pixels to the preview,
+machine, PHC/jog and listing/DRO columns respectively.
+
+The repository geometry test passed at both sizes with no displacement
+among 59 widgets, stable tab rectangles and all six native displays
+registered. The configuration suite passed all nine tests. The registration
+check covers a QtVCP integration issue where inherited handler methods could
+shadow main-window event delivery and widget discovery.
+
+Additional checks used temporary Qt input automation in an isolated copy
+of `simulation.ini` and the screen, HAL, materials and programs.
+
+| Check | Observation |
+|---|---|
+| Complex cut | 1,151 samples of 115 named visible widget rectangles. Zero changes within each fixed-size interval. Each deliberate resize established a new baseline. Final XY and DRO were 250.000 / 250.000, CycleStart off, PHC fault clear. |
+| Program display | Load, Reload, XY, Fit, zoom and Clear Trace exercised. The editor highlighted motion lines. A long filename elided with its full tooltip and a long line stayed inside the listing. MDI entry left the program visible. |
+| Motion controls | Reset E-stop, Power, Home All and X/Y zero exercised. With PHC disarmed, continuous X+ and Y+ moved about 11.075 mm each and stopped on release. Incremental X− and Y− moved 1 mm each. |
+| Rates and materials | Jog tested at 100, 6000 and 1500 mm/min, rapid at 60% and 100%, feed at 80% and 100%. Material selection applied 120%, manual adjustment to 110% worked and None restored 100%. Add, Edit and Delete exercised on a temporary profile. |
+| PHC and recovery | Verified simulation toggles and delays, Reset/Arm and manual CornerHold. Pause, Stop and E-stop each ended the job idle and disarmed. Reset and Power did not restart it. Clearance acknowledgement cleared recovery in the virtual machine. |
+| Diagnostics | HAL Show, HAL Scope and HAL Meter launched. Only the launch actions were checked. |
+
+LinuxCNC logged a realtime-delay warning during the complex simulation.
+The run verifies screen behavior only. Realtime latency remains unverified
+for commissioning.
 
 ## Remaining limits
 

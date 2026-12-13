@@ -6,164 +6,1618 @@
   <property name="minimumSize"><size><width>1280</width><height>720</height></size></property>
   <property name="windowTitle"><string>Mesa V2 Plasma</string></property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="rootLayout">
-    <property name="spacing"><number>6</number></property>
-    <property name="leftMargin"><number>8</number></property><property name="topMargin"><number>8</number></property><property name="rightMargin"><number>8</number></property><property name="bottomMargin"><number>8</number></property>
+   <layout class="QVBoxLayout" name="rootLayout" stretch="1,0,0">
+    <property name="spacing"><number>2</number></property>
+    <property name="leftMargin"><number>3</number></property>
+    <property name="topMargin"><number>3</number></property>
+    <property name="rightMargin"><number>3</number></property>
+    <property name="bottomMargin"><number>3</number></property>
     <item>
-     <widget class="QFrame" name="headerFrame">
-      <property name="minimumSize"><size><width>0</width><height>68</height></size></property>
-      <property name="maximumSize"><size><width>16777215</width><height>68</height></size></property>
-      <layout class="QHBoxLayout" name="headerLayout">
-       <property name="spacing"><number>7</number></property><property name="leftMargin"><number>7</number></property><property name="topMargin"><number>7</number></property><property name="rightMargin"><number>7</number></property><property name="bottomMargin"><number>7</number></property>
-       <item><widget class="QLabel" name="titleLabel"><property name="minimumSize"><size><width>155</width><height>48</height></size></property><property name="maximumSize"><size><width>155</width><height>48</height></size></property><property name="text"><string>MESA V2
-PLASMA</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-       <item><widget class="QPushButton" name="btn_estop"><property name="text"><string>E-STOP</string></property><property name="minimumSize"><size><width>105</width><height>50</height></size></property><property name="maximumSize"><size><width>105</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_estop_reset"><property name="text"><string>RESET
-E-STOP</string></property><property name="minimumSize"><size><width>105</width><height>50</height></size></property><property name="maximumSize"><size><width>105</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_machine"><property name="text"><string>MACHINE
-ON / OFF</string></property><property name="minimumSize"><size><width>105</width><height>50</height></size></property><property name="maximumSize"><size><width>105</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_home"><property name="text"><string>HOME ALL</string></property><property name="minimumSize"><size><width>105</width><height>50</height></size></property><property name="maximumSize"><size><width>105</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_load"><property name="text"><string>LOAD</string></property><property name="minimumSize"><size><width>90</width><height>50</height></size></property><property name="maximumSize"><size><width>90</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_run"><property name="text"><string>RUN</string></property><property name="minimumSize"><size><width>90</width><height>50</height></size></property><property name="maximumSize"><size><width>90</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_pause"><property name="text"><string>PAUSE</string></property><property name="minimumSize"><size><width>90</width><height>50</height></size></property><property name="maximumSize"><size><width>90</width><height>50</height></size></property></widget></item>
-       <item><widget class="QPushButton" name="btn_abort"><property name="text"><string>ABORT</string></property><property name="minimumSize"><size><width>90</width><height>50</height></size></property><property name="maximumSize"><size><width>90</width><height>50</height></size></property></widget></item>
-       <item><widget class="QLabel" name="modeBanner"><property name="minimumSize"><size><width>145</width><height>48</height></size></property><property name="maximumSize"><size><width>145</width><height>48</height></size></property><property name="text"><string>INITIALIZING</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-       <item><spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
-      </layout>
-     </widget>
-    </item>
-    <item>
-     <widget class="QTabWidget" name="mainTabs">
-      <property name="currentIndex"><number>0</number></property>
-      <widget class="QWidget" name="operationTab"><attribute name="title"><string>OPERATION</string></attribute>
-       <layout class="QHBoxLayout" name="operationLayout">
-        <property name="spacing"><number>7</number></property><property name="leftMargin"><number>5</number></property><property name="topMargin"><number>5</number></property><property name="rightMargin"><number>5</number></property><property name="bottomMargin"><number>5</number></property>
-        <item>
-         <widget class="QFrame" name="leftPanel"><property name="minimumSize"><size><width>310</width><height>0</height></size></property><property name="maximumSize"><size><width>310</width><height>16777215</height></size></property>
-          <layout class="QVBoxLayout" name="leftLayout"><property name="spacing"><number>6</number></property><property name="leftMargin"><number>7</number></property><property name="topMargin"><number>7</number></property><property name="rightMargin"><number>7</number></property><property name="bottomMargin"><number>7</number></property>
-           <item><widget class="QLabel" name="motionTitle"><property name="text"><string>POSITION / MOTION</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="minimumSize"><size><width>0</width><height>28</height></size></property><property name="maximumSize"><size><width>16777215</width><height>28</height></size></property></widget></item>
-           <item><layout class="QGridLayout" name="droLayout">
-            <item row="0" column="0"><widget class="QLabel" name="xLabel"><property name="text"><string>X</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-            <item row="0" column="1"><widget class="DROLabel" name="droX"><property name="text"><string>+0000.000</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property><property name="Qjoint_number" stdset="0"><number>0</number></property><property name="Qreference_type" stdset="0"><number>0</number></property></widget></item>
-            <item row="1" column="0"><widget class="QLabel" name="yLabel"><property name="text"><string>Y</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-            <item row="1" column="1"><widget class="DROLabel" name="droY"><property name="text"><string>+0000.000</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property><property name="Qjoint_number" stdset="0"><number>1</number></property><property name="Qreference_type" stdset="0"><number>0</number></property></widget></item>
-           </layout></item>
-           <item><layout class="QGridLayout" name="motionInfoLayout">
-            <item row="0" column="0"><widget class="QLabel" name="coordCaption"><property name="text"><string>WCS</string></property></widget></item><item row="0" column="1"><widget class="QLabel" name="coordValue"><property name="text"><string>G54</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
-            <item row="1" column="0"><widget class="QLabel" name="homedCaption"><property name="text"><string>HOMED</string></property></widget></item><item row="1" column="1"><widget class="QLabel" name="homedValue"><property name="text"><string>NO</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
-            <item row="2" column="0"><widget class="QLabel" name="actualFeedCaption"><property name="text"><string>ACTUAL FEED</string></property></widget></item><item row="2" column="1"><widget class="QLabel" name="actualFeedValue"><property name="text"><string>0000.0 mm/min</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property><property name="minimumSize"><size><width>145</width><height>0</height></size></property><property name="maximumSize"><size><width>145</width><height>16777215</height></size></property></widget></item>
-            <item row="3" column="0"><widget class="QLabel" name="programFeedCaption"><property name="text"><string>PROGRAM FEED</string></property></widget></item><item row="3" column="1"><widget class="QLabel" name="programFeedValue"><property name="text"><string>0000.0 mm/min</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
-           </layout></item>
-           <item><widget class="QLabel" name="jogTitle"><property name="text"><string>TOUCH JOG</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="minimumSize"><size><width>0</width><height>25</height></size></property><property name="maximumSize"><size><width>16777215</width><height>25</height></size></property></widget></item>
-           <item><layout class="QGridLayout" name="jogCross"><property name="horizontalSpacing"><number>7</number></property><property name="verticalSpacing"><number>5</number></property>
-            <item row="0" column="1"><widget class="QPushButton" name="jogYPlus"><property name="text"><string>Y+  ↑</string></property><property name="minimumSize"><size><width>88</width><height>66</height></size></property><property name="maximumSize"><size><width>88</width><height>66</height></size></property></widget></item>
-            <item row="1" column="0"><widget class="QPushButton" name="jogXMinus"><property name="text"><string>X−  ←</string></property><property name="minimumSize"><size><width>88</width><height>66</height></size></property><property name="maximumSize"><size><width>88</width><height>66</height></size></property></widget></item>
-            <item row="1" column="1"><widget class="QLabel" name="jogCenter"><property name="text"><string>XY</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-            <item row="1" column="2"><widget class="QPushButton" name="jogXPlus"><property name="text"><string>X+  →</string></property><property name="minimumSize"><size><width>88</width><height>66</height></size></property><property name="maximumSize"><size><width>88</width><height>66</height></size></property></widget></item>
-            <item row="2" column="1"><widget class="QPushButton" name="jogYMinus"><property name="text"><string>Y−  ↓</string></property><property name="minimumSize"><size><width>88</width><height>66</height></size></property><property name="maximumSize"><size><width>88</width><height>66</height></size></property></widget></item>
-           </layout></item>
-           <item><layout class="QGridLayout" name="jogSettings">
-            <item row="0" column="0"><widget class="QLabel" name="jogRateCaption"><property name="text"><string>JOG mm/min</string></property></widget></item><item row="0" column="1"><widget class="QSpinBox" name="jogRate"><property name="minimum"><number>100</number></property><property name="maximum"><number>6000</number></property><property name="singleStep"><number>100</number></property><property name="value"><number>1500</number></property></widget></item>
-            <item row="1" column="0"><widget class="QLabel" name="jogIncrementCaption"><property name="text"><string>INCREMENT</string></property></widget></item><item row="1" column="1"><widget class="QComboBox" name="jogIncrement"><item><property name="text"><string>CONTINUOUS</string></property></item><item><property name="text"><string>10.0 mm</string></property></item><item><property name="text"><string>1.0 mm</string></property></item><item><property name="text"><string>0.1 mm</string></property></item><item><property name="text"><string>0.01 mm</string></property></item></widget></item>
-           </layout></item>
-           <item><layout class="QHBoxLayout" name="zeroLayout"><item><widget class="QPushButton" name="zeroX"><property name="text"><string>ZERO X</string></property><property name="minimumSize"><size><width>0</width><height>38</height></size></property></widget></item><item><widget class="QPushButton" name="zeroY"><property name="text"><string>ZERO Y</string></property><property name="minimumSize"><size><width>0</width><height>38</height></size></property></widget></item></layout></item>
-          </layout>
-         </widget>
-        </item>
-        <item>
-         <widget class="QFrame" name="centerPanel">
-          <layout class="QVBoxLayout" name="centerLayout"><property name="spacing"><number>5</number></property><property name="leftMargin"><number>5</number></property><property name="topMargin"><number>5</number></property><property name="rightMargin"><number>5</number></property><property name="bottomMargin"><number>5</number></property>
-           <item><widget class="QLabel" name="fileNameLabel"><property name="text"><string>NO PROGRAM LOADED</string></property><property name="minimumSize"><size><width>0</width><height>28</height></size></property><property name="maximumSize"><size><width>16777215</width><height>28</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-           <item><widget class="GCodeGraphics" name="graphics"><property name="minimumSize"><size><width>400</width><height>285</height></size></property><property name="_view" stdset="0"><string>z</string></property><property name="_dro" stdset="0"><bool>true</bool></property><property name="_dtg" stdset="0"><bool>false</bool></property><property name="_overlay" stdset="0"><bool>true</bool></property></widget></item>
-           <item><layout class="QHBoxLayout" name="graphicsButtons"><item><widget class="QPushButton" name="viewTop"><property name="text"><string>TOP</string></property></widget></item><item><widget class="QPushButton" name="zoomIn"><property name="text"><string>ZOOM +</string></property></widget></item><item><widget class="QPushButton" name="zoomOut"><property name="text"><string>ZOOM −</string></property></widget></item><item><widget class="QPushButton" name="viewFit"><property name="text"><string>FIT</string></property></widget></item><item><widget class="QPushButton" name="clearPlot"><property name="text"><string>CLEAR TRACE</string></property></widget></item><item><widget class="QPushButton" name="reloadProgram"><property name="text"><string>RELOAD</string></property></widget></item></layout></item>
-           <item><widget class="GcodeDisplay" name="gcodeEditor"><property name="minimumSize"><size><width>400</width><height>150</height></size></property><property name="auto_show_manual_status" stdset="0"><bool>false</bool></property></widget></item>
-           <item><layout class="QHBoxLayout" name="mdiLayout"><item><widget class="QLabel" name="mdiCaption"><property name="text"><string>MDI</string></property><property name="minimumSize"><size><width>45</width><height>34</height></size></property><property name="maximumSize"><size><width>45</width><height>34</height></size></property></widget></item><item><widget class="MDILine" name="mdiLine"><property name="minimumSize"><size><width>0</width><height>34</height></size></property><property name="placeholderText"><string>Enter G-code command</string></property></widget></item></layout></item>
-          </layout>
-         </widget>
-        </item>
-        <item>
-         <widget class="QFrame" name="phcPanel"><property name="minimumSize"><size><width>325</width><height>0</height></size></property><property name="maximumSize"><size><width>325</width><height>16777215</height></size></property>
-          <layout class="QVBoxLayout" name="phcLayout"><property name="spacing"><number>6</number></property><property name="leftMargin"><number>7</number></property><property name="topMargin"><number>7</number></property><property name="rightMargin"><number>7</number></property><property name="bottomMargin"><number>7</number></property>
-           <item><widget class="QLabel" name="phcTitle"><property name="text"><string>HYPERTHERM SENSOR PHC</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="minimumSize"><size><width>0</width><height>28</height></size></property><property name="maximumSize"><size><width>16777215</width><height>28</height></size></property></widget></item>
-           <item><layout class="QGridLayout" name="phcIndicators"><property name="verticalSpacing"><number>5</number></property>
-            <item row="0" column="0"><widget class="QFrame" name="ind_cycle_start"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="0" column="1"><widget class="QLabel" name="lbl_cycle_start"><property name="text"><string>CycleStart</string></property></widget></item>
-            <item row="1" column="0"><widget class="QFrame" name="ind_corner_hold"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="1" column="1"><widget class="QLabel" name="lbl_corner_hold"><property name="text"><string>CornerHold</string></property></widget></item>
-            <item row="2" column="0"><widget class="QFrame" name="ind_interlock"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="2" column="1"><widget class="QLabel" name="lbl_interlock"><property name="text"><string>Interlock</string></property></widget></item>
-            <item row="3" column="0"><widget class="QFrame" name="ind_motion_ready"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="3" column="1"><widget class="QLabel" name="lbl_motion_ready"><property name="text"><string>Motion Ready</string></property></widget></item>
-            <item row="4" column="0"><widget class="QFrame" name="ind_error"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="4" column="1"><widget class="QLabel" name="lbl_error"><property name="text"><string>Error</string></property></widget></item>
-            <item row="5" column="0"><widget class="QFrame" name="ind_retract"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="5" column="1"><widget class="QLabel" name="lbl_retract"><property name="text"><string>Retract Complete</string></property></widget></item>
-            <item row="6" column="0"><widget class="QFrame" name="ind_cut_permitted"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="6" column="1"><widget class="QLabel" name="lbl_cut_permitted"><property name="text"><string>Cutting Permission</string></property></widget></item>
-            <item row="7" column="0"><widget class="QFrame" name="ind_fault"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="7" column="1"><widget class="QLabel" name="lbl_fault"><property name="text"><string>Latched Fault</string></property></widget></item>
-            <item row="8" column="0"><widget class="QFrame" name="ind_retraction_pending"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="8" column="1"><widget class="QLabel" name="lbl_retraction_pending"><property name="text"><string>Retraction Pending</string></property></widget></item>
-            <item row="9" column="0"><widget class="QFrame" name="ind_recovery"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="9" column="1"><widget class="QLabel" name="lbl_recovery"><property name="text"><string>Recovery Required</string></property></widget></item>
-            <item row="10" column="0"><widget class="QFrame" name="ind_auto_hold"><property name="minimumSize"><size><width>18</width><height>18</height></size></property><property name="maximumSize"><size><width>18</width><height>18</height></size></property></widget></item><item row="10" column="1"><widget class="QLabel" name="lbl_auto_hold"><property name="text"><string>Automatic CornerHold</string></property></widget></item>
-           </layout></item>
-           <item><layout class="QGridLayout" name="velocityLayout">
-            <item row="0" column="0"><widget class="QLabel" name="nominalCaption"><property name="text"><string>NOMINAL</string></property></widget></item><item row="0" column="1"><widget class="QLabel" name="nominalVelocity"><property name="text"><string>0000.0 mm/min</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property><property name="minimumSize"><size><width>145</width><height>0</height></size></property><property name="maximumSize"><size><width>145</width><height>16777215</height></size></property></widget></item>
-            <item row="1" column="0"><widget class="QLabel" name="trajectoryCaption"><property name="text"><string>TRAJECTORY</string></property></widget></item><item row="1" column="1"><widget class="QLabel" name="trajectoryVelocity"><property name="text"><string>0000.0 mm/min</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
-            <item row="2" column="0"><widget class="QLabel" name="velocityPercentCaption"><property name="text"><string>VELOCITY %</string></property></widget></item><item row="2" column="1"><widget class="QLabel" name="velocityPercent"><property name="text"><string>000.0 %</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
-            <item row="3" column="0"><widget class="QLabel" name="feedOverrideCaption"><property name="text"><string>FEED OVR</string></property></widget></item><item row="3" column="1"><widget class="QSlider" name="feedOverride"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>0</number></property><property name="maximum"><number>120</number></property><property name="value"><number>100</number></property></widget></item>
-            <item row="4" column="0"><widget class="QLabel" name="rapidOverrideCaption"><property name="text"><string>RAPID OVR</string></property></widget></item><item row="4" column="1"><widget class="QSlider" name="rapidOverride"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>0</number></property><property name="maximum"><number>100</number></property><property name="value"><number>100</number></property></widget></item>
-           </layout></item>
-           <item><widget class="QLabel" name="faultMessage"><property name="minimumSize"><size><width>0</width><height>58</height></size></property><property name="maximumSize"><size><width>16777215</width><height>58</height></size></property><property name="text"><string>PHC DISARMED — press Reset / Arm when ready</string></property><property name="wordWrap"><bool>true</bool></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-           <item><layout class="QGridLayout" name="phcButtons">
-            <item row="0" column="0" colspan="2"><widget class="QPushButton" name="phcArm"><property name="text"><string>RESET / ARM PHC</string></property><property name="minimumSize"><size><width>0</width><height>44</height></size></property></widget></item>
-            <item row="1" column="0"><widget class="QPushButton" name="manualCornerHold"><property name="text"><string>MANUAL
-CORNER HOLD</string></property><property name="checkable"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>50</height></size></property></widget></item>
-            <item row="1" column="1"><widget class="QPushButton" name="clearanceAck"><property name="text"><string>TORCH CLEAR
-ACKNOWLEDGE</string></property><property name="minimumSize"><size><width>0</width><height>50</height></size></property></widget></item>
-           </layout></item>
-          </layout>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-      <widget class="QWidget" name="materialsTab"><attribute name="title"><string>MATERIALS</string></attribute>
-       <layout class="QVBoxLayout" name="materialsLayout"><property name="spacing"><number>7</number></property>
-        <item><widget class="QLabel" name="materialsNotice"><property name="text"><string>Only cutting velocity controls LinuxCNC. Current, voltage, heights and delay are operator reference values.</string></property><property name="minimumSize"><size><width>0</width><height>34</height></size></property><property name="maximumSize"><size><width>16777215</width><height>34</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-        <item><widget class="QTableWidget" name="materialsTable"><property name="columnCount"><number>6</number></property><property name="rowCount"><number>0</number></property><property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property><property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property><column><property name="text"><string>ID</string></property></column><column><property name="text"><string>Name</string></property></column><column><property name="text"><string>Material</string></property></column><column><property name="text"><string>Thickness</string></property></column><column><property name="text"><string>Cut velocity</string></property></column><column><property name="text"><string>Kerf</string></property></column></widget></item>
-        <item><layout class="QHBoxLayout" name="materialControls">
-         <item><widget class="QPushButton" name="materialAdd"><property name="text"><string>ADD</string></property><property name="minimumSize"><size><width>105</width><height>44</height></size></property></widget></item><item><widget class="QPushButton" name="materialEdit"><property name="text"><string>EDIT</string></property><property name="minimumSize"><size><width>105</width><height>44</height></size></property></widget></item><item><widget class="QPushButton" name="materialDelete"><property name="text"><string>DELETE</string></property><property name="minimumSize"><size><width>105</width><height>44</height></size></property></widget></item><item><widget class="QPushButton" name="materialSelect"><property name="text"><string>SELECT</string></property><property name="minimumSize"><size><width>105</width><height>44</height></size></property></widget></item><item><widget class="QPushButton" name="materialNone"><property name="text"><string>SELECT NONE</string></property><property name="minimumSize"><size><width>130</width><height>44</height></size></property></widget></item>
-         <item><spacer name="materialSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
-         <item><widget class="QLabel" name="nominalProgramFeedCaption"><property name="text"><string>NOMINAL PROGRAM FEED</string></property></widget></item><item><widget class="QDoubleSpinBox" name="nominalProgramFeed"><property name="minimum"><double>0.000000000000000</double></property><property name="maximum"><double>100000.000000000000000</double></property><property name="decimals"><number>1</number></property><property name="suffix"><string> mm/min</string></property><property name="value"><double>2000.000000000000000</double></property><property name="minimumSize"><size><width>175</width><height>44</height></size></property><property name="maximumSize"><size><width>175</width><height>44</height></size></property></widget></item>
-        </layout></item>
-        <item><widget class="QLabel" name="activeMaterial"><property name="text"><string>ACTIVE: NONE — Feed Override 100%</string></property><property name="minimumSize"><size><width>0</width><height>42</height></size></property><property name="maximumSize"><size><width>16777215</width><height>42</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
-        <item><widget class="QPlainTextEdit" name="materialDetails"><property name="readOnly"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>135</height></size></property><property name="maximumSize"><size><width>16777215</width><height>135</height></size></property></widget></item>
-       </layout>
-      </widget>
-      <widget class="QWidget" name="simulationTab"><attribute name="title"><string>SIMULATION</string></attribute>
-       <layout class="QHBoxLayout" name="simulationLayout">
-        <item><widget class="QFrame" name="simControlFrame"><property name="minimumSize"><size><width>520</width><height>0</height></size></property><property name="maximumSize"><size><width>520</width><height>16777215</height></size></property><layout class="QFormLayout" name="simForm">
-         <item row="0" column="0"><widget class="QLabel" name="simStartupCaption"><property name="text"><string>Startup delay</string></property></widget></item><item row="0" column="1"><widget class="QDoubleSpinBox" name="simStartupDelay"><property name="minimum"><double>0.000000000000000</double></property><property name="maximum"><double>29.000000000000000</double></property><property name="singleStep"><double>0.100000000000000</double></property><property name="value"><double>1.000000000000000</double></property><property name="suffix"><string> s</string></property></widget></item>
-         <item row="1" column="0"><widget class="QLabel" name="simRetractCaption"><property name="text"><string>Retraction delay</string></property></widget></item><item row="1" column="1"><widget class="QDoubleSpinBox" name="simRetractDelay"><property name="minimum"><double>0.000000000000000</double></property><property name="maximum"><double>9.000000000000000</double></property><property name="singleStep"><double>0.100000000000000</double></property><property name="value"><double>1.000000000000000</double></property><property name="suffix"><string> s</string></property></widget></item>
-         <item row="2" column="0" colspan="2"><widget class="QCheckBox" name="simError"><property name="text"><string>Inject PHC Error</string></property></widget></item>
-         <item row="3" column="0" colspan="2"><widget class="QCheckBox" name="simReadyLoss"><property name="text"><string>Force Motion Ready loss</string></property></widget></item>
-         <item row="4" column="0" colspan="2"><widget class="QCheckBox" name="simMissingReady"><property name="text"><string>Missing Motion Ready</string></property></widget></item>
-         <item row="5" column="0" colspan="2"><widget class="QCheckBox" name="simMissingRetract"><property name="text"><string>Missing Retract Complete</string></property></widget></item>
-         <item row="6" column="0" colspan="2"><widget class="QCheckBox" name="simStuckReady"><property name="text"><string>Stuck-high Motion Ready</string></property></widget></item>
-         <item row="7" column="0" colspan="2"><widget class="QCheckBox" name="simStuckRetract"><property name="text"><string>Stuck-high Retract Complete</string></property></widget></item>
-        </layout></widget></item>
-        <item><widget class="QFrame" name="simStatusFrame"><layout class="QVBoxLayout" name="simStatusLayout"><item><widget class="QLabel" name="simTitle"><property name="text"><string>SIMULATION MODE — VIRTUAL I/O ONLY</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item><item><widget class="QLabel" name="simStatusText"><property name="text"><string>CycleStart: OFF
+     <layout class="QHBoxLayout" name="columns" stretch="475,115,410">
+      <property name="spacing"><number>2</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QStackedWidget" name="leftPages">
+        <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <widget class="QFrame" name="centerPanel">
+         <layout class="QVBoxLayout" name="centerLayout" stretch="0,1">
+          <property name="spacing"><number>2</number></property>
+          <property name="leftMargin"><number>0</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>0</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+          <item>
+           <layout class="QHBoxLayout" name="previewHead">
+            <property name="spacing"><number>0</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QLabel" name="previewMaterial">
+              <property name="text"><string>MATERIAL = NONE</string></property>
+              <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+              <property name="minimumSize"><size><width>0</width><height>20</height></size></property>
+              <property name="maximumSize"><size><width>16777215</width><height>20</height></size></property>
+              <property name="textFormat"><enum>Qt::PlainText</enum></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="actualFeedCaption">
+              <property name="text"><string>VEL:</string></property>
+              <property name="minimumSize"><size><width>44</width><height>20</height></size></property>
+              <property name="maximumSize"><size><width>44</width><height>20</height></size></property>
+              <property name="alignment"><set>Qt::AlignCenter</set></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="actualFeedValue">
+              <property name="text"><string>0000.0 mm/min</string></property>
+              <property name="minimumSize"><size><width>128</width><height>20</height></size></property>
+              <property name="maximumSize"><size><width>128</width><height>20</height></size></property>
+              <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="previewLayout" stretch="1,0">
+            <property name="spacing"><number>2</number></property>
+            <property name="leftMargin"><number>2</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>2</number></property>
+            <property name="bottomMargin"><number>2</number></property>
+            <item>
+             <widget class="GCodeGraphics" name="graphics">
+              <property name="minimumSize"><size><width>400</width><height>285</height></size></property>
+              <property name="_view" stdset="0"><string>z</string></property>
+              <property name="_dro" stdset="0"><bool>true</bool></property>
+              <property name="_dtg" stdset="0"><bool>false</bool></property>
+              <property name="_overlay" stdset="0"><bool>true</bool></property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QVBoxLayout" name="graphicsButtons" stretch="1,0,0,0,0,0">
+              <property name="spacing"><number>8</number></property>
+              <property name="leftMargin"><number>0</number></property>
+              <property name="topMargin"><number>0</number></property>
+              <property name="rightMargin"><number>0</number></property>
+              <property name="bottomMargin"><number>2</number></property>
+              <item>
+               <widget class="QLabel" name="viewSpacer">
+                <property name="text"><string /></property>
+                <property name="alignment"><set>Qt::AlignCenter</set></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="viewTop">
+                <property name="text"><string>XY</string></property>
+                <property name="minimumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="maximumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="toolTip"><string>Top view</string></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="viewFit">
+                <property name="text"><string>FIT</string></property>
+                <property name="minimumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="maximumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="toolTip"><string>Fit program</string></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="zoomIn">
+                <property name="text"><string>+</string></property>
+                <property name="minimumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="maximumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="toolTip"><string>Zoom in</string></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="zoomOut">
+                <property name="text"><string>−</string></property>
+                <property name="minimumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="maximumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="toolTip"><string>Zoom out</string></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="clearPlot">
+                <property name="text"><string>C</string></property>
+                <property name="minimumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="maximumSize"><size><width>43</width><height>38</height></size></property>
+                <property name="toolTip"><string>Clear trace</string></property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="materialsTab">
+         <layout class="QVBoxLayout" name="materialsLayout">
+          <property name="spacing"><number>6</number></property>
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <item>
+           <widget class="QLabel" name="materialsTitle">
+            <property name="text"><string>MATERIALS</string></property>
+            <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QTableWidget" name="materialsTable">
+            <property name="columnCount"><number>6</number></property>
+            <property name="rowCount"><number>0</number></property>
+            <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+            <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+            <column><property name="text"><string>ID</string></property></column>
+            <column><property name="text"><string>Name</string></property></column>
+            <column><property name="text"><string>Material</string></property></column>
+            <column><property name="text"><string>Thickness</string></property></column>
+            <column><property name="text"><string>Cut velocity</string></property></column>
+            <column><property name="text"><string>Kerf</string></property></column>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="materialControls">
+            <property name="spacing"><number>4</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QPushButton" name="materialAdd">
+              <property name="text"><string>ADD</string></property>
+              <property name="minimumSize"><size><width>105</width><height>44</height></size></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="materialEdit">
+              <property name="text"><string>EDIT</string></property>
+              <property name="minimumSize"><size><width>105</width><height>44</height></size></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="materialDelete">
+              <property name="text"><string>DELETE</string></property>
+              <property name="minimumSize"><size><width>105</width><height>44</height></size></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="materialSelect">
+              <property name="text"><string>SELECT</string></property>
+              <property name="minimumSize"><size><width>105</width><height>44</height></size></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="materialNone">
+              <property name="text"><string>SELECT NONE</string></property>
+              <property name="minimumSize"><size><width>130</width><height>44</height></size></property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="programReferenceRow">
+            <property name="spacing"><number>4</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QLabel" name="nominalProgramFeedCaption">
+              <property name="text"><string>NOMINAL PROGRAM FEED</string></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QDoubleSpinBox" name="nominalProgramFeed">
+              <property name="minimum"><double>0.000000000000000</double></property>
+              <property name="maximum"><double>100000.000000000000000</double></property>
+              <property name="decimals"><number>1</number></property>
+              <property name="suffix"><string> mm/min</string></property>
+              <property name="value"><double>2000.000000000000000</double></property>
+              <property name="minimumSize"><size><width>175</width><height>44</height></size></property>
+              <property name="maximumSize"><size><width>175</width><height>44</height></size></property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="activeMaterial">
+            <property name="text"><string>ACTIVE: NONE — Feed Override 100%</string></property>
+            <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>42</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="diagnosticsTab">
+         <layout class="QVBoxLayout" name="diagLayout">
+          <property name="spacing"><number>4</number></property>
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <item>
+           <widget class="QLabel" name="logTitle">
+            <property name="text"><string>DIAGNOSTICS</string></property>
+            <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPlainTextEdit" name="errorLog">
+            <property name="readOnly"><bool>true</bool></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="simulationTab">
+         <layout class="QVBoxLayout" name="simLayout">
+          <property name="spacing"><number>4</number></property>
+          <property name="leftMargin"><number>0</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>0</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+          <item>
+           <widget class="QLabel" name="simulationTitle">
+            <property name="text"><string>SIMULATION</string></property>
+            <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="simControlFrame">
+            <property name="minimumSize"><size><width>520</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>16777215</height></size></property>
+            <layout class="QFormLayout" name="simForm">
+             <item row="0" column="0">
+              <widget class="QLabel" name="simStartupCaption">
+               <property name="text"><string>Startup delay</string></property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QDoubleSpinBox" name="simStartupDelay">
+               <property name="minimum"><double>0.000000000000000</double></property>
+               <property name="maximum"><double>29.000000000000000</double></property>
+               <property name="singleStep"><double>0.100000000000000</double></property>
+               <property name="value"><double>1.000000000000000</double></property>
+               <property name="suffix"><string> s</string></property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="simRetractCaption">
+               <property name="text"><string>Retraction delay</string></property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QDoubleSpinBox" name="simRetractDelay">
+               <property name="minimum"><double>0.000000000000000</double></property>
+               <property name="maximum"><double>9.000000000000000</double></property>
+               <property name="singleStep"><double>0.100000000000000</double></property>
+               <property name="value"><double>1.000000000000000</double></property>
+               <property name="suffix"><string> s</string></property>
+              </widget>
+             </item>
+             <item row="2" column="0" colspan="2">
+              <widget class="QCheckBox" name="simError">
+               <property name="text"><string>Inject PHC Error</string></property>
+              </widget>
+             </item>
+             <item row="3" column="0" colspan="2">
+              <widget class="QCheckBox" name="simReadyLoss">
+               <property name="text"><string>Force Motion Ready loss</string></property>
+              </widget>
+             </item>
+             <item row="4" column="0" colspan="2">
+              <widget class="QCheckBox" name="simMissingReady">
+               <property name="text"><string>Missing Motion Ready</string></property>
+              </widget>
+             </item>
+             <item row="5" column="0" colspan="2">
+              <widget class="QCheckBox" name="simMissingRetract">
+               <property name="text"><string>Missing Retract Complete</string></property>
+              </widget>
+             </item>
+             <item row="6" column="0" colspan="2">
+              <widget class="QCheckBox" name="simStuckReady">
+               <property name="text"><string>Stuck-high Motion Ready</string></property>
+              </widget>
+             </item>
+             <item row="7" column="0" colspan="2">
+              <widget class="QCheckBox" name="simStuckRetract">
+               <property name="text"><string>Stuck-high Retract Complete</string></property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="leftPanel">
+        <property name="minimumSize"><size><width>150</width><height>0</height></size></property>
+        <layout class="QVBoxLayout" name="machineLayout" stretch="76,24">
+         <property name="spacing"><number>2</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>0</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="machineFrame">
+           <layout class="QVBoxLayout" name="machineFrameLayout" stretch="0,1">
+            <property name="spacing"><number>0</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QLabel" name="machineFrameTitle">
+              <property name="text"><string>MACHINE</string></property>
+              <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+              <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+              <property name="alignment"><set>Qt::AlignCenter</set></property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QVBoxLayout" name="machineControls" stretch="0,0,0,0,0,1">
+              <property name="spacing"><number>4</number></property>
+              <property name="leftMargin"><number>4</number></property>
+              <property name="topMargin"><number>4</number></property>
+              <property name="rightMargin"><number>4</number></property>
+              <property name="bottomMargin"><number>4</number></property>
+              <item>
+               <layout class="QHBoxLayout" name="powerRow" stretch="1,1">
+                <property name="spacing"><number>4</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QPushButton" name="btn_estop">
+                  <property name="text"><string>E-STOP</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>42</height></size></property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btn_machine">
+                  <property name="text"><string>POWER</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>42</height></size></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_estop_reset">
+                <property name="text"><string>RESET E-STOP</string></property>
+                <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+                <property name="maximumSize"><size><width>16777215</width><height>40</height></size></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_run">
+                <property name="text"><string>CYCLE START</string></property>
+                <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                <property name="maximumSize"><size><width>16777215</width><height>42</height></size></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_pause">
+                <property name="text"><string>CYCLE PAUSE</string></property>
+                <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                <property name="maximumSize"><size><width>16777215</width><height>42</height></size></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_abort">
+                <property name="text"><string>CYCLE STOP</string></property>
+                <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                <property name="maximumSize"><size><width>16777215</width><height>42</height></size></property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="machineSliders" stretch="1,1,1">
+                <property name="spacing"><number>2</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <layout class="QVBoxLayout" name="feedOverrideColumn" stretch="0,0,1">
+                  <property name="spacing"><number>1</number></property>
+                  <property name="leftMargin"><number>0</number></property>
+                  <property name="topMargin"><number>0</number></property>
+                  <property name="rightMargin"><number>0</number></property>
+                  <property name="bottomMargin"><number>0</number></property>
+                  <item>
+                   <widget class="QPushButton" name="feedOverrideCaption">
+                    <property name="text"><string>FEED ↺</string></property>
+                    <property name="toolTip"><string>Reset Feed Override to 100%</string></property>
+                    <property name="minimumHeight"><number>30</number></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="feedOverrideValue">
+                    <property name="text"><string>100%</string></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="alignment"><set>Qt::AlignCenter</set></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSlider" name="feedOverride">
+                    <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="minimumSize"><size><width>40</width><height>90</height></size></property>
+                    <property name="orientation"><enum>Qt::Vertical</enum></property>
+                    <property name="minimum"><number>0</number></property>
+                    <property name="maximum"><number>120</number></property>
+                    <property name="singleStep"><number>1</number></property>
+                    <property name="pageStep"><number>10</number></property>
+                    <property name="value"><number>100</number></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="rapidOverrideColumn" stretch="0,0,1">
+                  <property name="spacing"><number>1</number></property>
+                  <property name="leftMargin"><number>0</number></property>
+                  <property name="topMargin"><number>0</number></property>
+                  <property name="rightMargin"><number>0</number></property>
+                  <property name="bottomMargin"><number>0</number></property>
+                  <item>
+                   <widget class="QLabel" name="rapidOverrideCaption">
+                    <property name="text"><string>RAPID</string></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="alignment"><set>Qt::AlignCenter</set></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="rapidOverrideValue">
+                    <property name="text"><string>100%</string></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="alignment"><set>Qt::AlignCenter</set></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSlider" name="rapidOverride">
+                    <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="minimumSize"><size><width>40</width><height>90</height></size></property>
+                    <property name="orientation"><enum>Qt::Vertical</enum></property>
+                    <property name="minimum"><number>0</number></property>
+                    <property name="maximum"><number>100</number></property>
+                    <property name="singleStep"><number>1</number></property>
+                    <property name="pageStep"><number>10</number></property>
+                    <property name="value"><number>100</number></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="jogRateColumn" stretch="0,0,1">
+                  <property name="spacing"><number>1</number></property>
+                  <property name="leftMargin"><number>0</number></property>
+                  <property name="topMargin"><number>0</number></property>
+                  <property name="rightMargin"><number>0</number></property>
+                  <property name="bottomMargin"><number>0</number></property>
+                  <item>
+                   <widget class="QLabel" name="jogRateCaption">
+                    <property name="text"><string>JOG</string></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="alignment"><set>Qt::AlignCenter</set></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="jogRateValue">
+                    <property name="text"><string>1500</string></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="alignment"><set>Qt::AlignCenter</set></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSlider" name="jogRate">
+                    <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="minimumSize"><size><width>40</width><height>90</height></size></property>
+                    <property name="orientation"><enum>Qt::Vertical</enum></property>
+                    <property name="minimum"><number>100</number></property>
+                    <property name="maximum"><number>6000</number></property>
+                    <property name="singleStep"><number>100</number></property>
+                    <property name="pageStep"><number>100</number></property>
+                    <property name="value"><number>1500</number></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="phcStatus">
+           <layout class="QVBoxLayout" name="phcStatusLayout" stretch="0,1">
+            <property name="spacing"><number>0</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QLabel" name="phcStatusTitle">
+              <property name="text"><string>PHC STATUS</string></property>
+              <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+              <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+              <property name="alignment"><set>Qt::AlignCenter</set></property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QVBoxLayout" name="phcStatusLights">
+              <property name="spacing"><number>2</number></property>
+              <property name="leftMargin"><number>7</number></property>
+              <property name="topMargin"><number>3</number></property>
+              <property name="rightMargin"><number>7</number></property>
+              <property name="bottomMargin"><number>3</number></property>
+              <item>
+               <layout class="QHBoxLayout" name="cut_permittedRow">
+                <property name="spacing"><number>3</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="lbl_cut_permitted">
+                  <property name="text"><string>Cut permitted</string></property>
+                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="ind_cut_permitted">
+                  <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                  <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="auto_holdRow">
+                <property name="spacing"><number>3</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="lbl_auto_hold">
+                  <property name="text"><string>Auto hold</string></property>
+                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="ind_auto_hold">
+                  <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                  <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="retraction_pendingRow">
+                <property name="spacing"><number>3</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="lbl_retraction_pending">
+                  <property name="text"><string>Retracting</string></property>
+                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="ind_retraction_pending">
+                  <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                  <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="recoveryRow">
+                <property name="spacing"><number>3</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="lbl_recovery">
+                  <property name="text"><string>Recovery</string></property>
+                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="ind_recovery">
+                  <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                  <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="faultRow">
+                <property name="spacing"><number>3</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="lbl_fault">
+                  <property name="text"><string>Latched fault</string></property>
+                  <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="ind_fault">
+                  <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                  <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QStackedWidget" name="rightPages">
+        <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <widget class="QWidget" name="operationTab">
+         <layout class="QHBoxLayout" name="operationLayout" stretch="18,23">
+          <property name="spacing"><number>2</number></property>
+          <property name="leftMargin"><number>0</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>0</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+          <item>
+           <widget class="QFrame" name="phcPanel">
+            <property name="minimumSize"><size><width>232</width><height>0</height></size></property>
+            <layout class="QVBoxLayout" name="phcLayout" stretch="15,15,19,14,37">
+             <property name="spacing"><number>2</number></property>
+             <property name="leftMargin"><number>0</number></property>
+             <property name="topMargin"><number>0</number></property>
+             <property name="rightMargin"><number>0</number></property>
+             <property name="bottomMargin"><number>0</number></property>
+             <item>
+              <widget class="QFrame" name="outputs">
+               <layout class="QVBoxLayout" name="outputsLayout" stretch="0,1">
+                <property name="spacing"><number>0</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="outputsTitle">
+                  <property name="text"><string>PHC</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+                  <property name="alignment"><set>Qt::AlignCenter</set></property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="outputsLights">
+                  <property name="spacing"><number>2</number></property>
+                  <property name="leftMargin"><number>7</number></property>
+                  <property name="topMargin"><number>3</number></property>
+                  <property name="rightMargin"><number>7</number></property>
+                  <property name="bottomMargin"><number>3</number></property>
+                  <item>
+                   <layout class="QHBoxLayout" name="cycle_startRow">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="lbl_cycle_start">
+                      <property name="text"><string>CycleStart</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="ind_cycle_start">
+                      <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                      <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="corner_holdRow">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="lbl_corner_hold">
+                      <property name="text"><string>CornerHold</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="ind_corner_hold">
+                      <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                      <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="interlockRow">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="lbl_interlock">
+                      <property name="text"><string>Interlock</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="ind_interlock">
+                      <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                      <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="feedback">
+               <layout class="QVBoxLayout" name="feedbackLayout" stretch="0,1">
+                <property name="spacing"><number>0</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="feedbackTitle">
+                  <property name="text"><string>FEEDBACK</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+                  <property name="alignment"><set>Qt::AlignCenter</set></property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="feedbackLights">
+                  <property name="spacing"><number>2</number></property>
+                  <property name="leftMargin"><number>7</number></property>
+                  <property name="topMargin"><number>3</number></property>
+                  <property name="rightMargin"><number>7</number></property>
+                  <property name="bottomMargin"><number>3</number></property>
+                  <item>
+                   <layout class="QHBoxLayout" name="motion_readyRow">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="lbl_motion_ready">
+                      <property name="text"><string>Motion Ready</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="ind_motion_ready">
+                      <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                      <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="errorRow">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="lbl_error">
+                      <property name="text"><string>Error</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="ind_error">
+                      <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                      <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="retractRow">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="lbl_retract">
+                      <property name="text"><string>Retract Complete</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="ind_retract">
+                      <property name="minimumSize"><size><width>16</width><height>16</height></size></property>
+                      <property name="maximumSize"><size><width>16</width><height>16</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="control">
+               <layout class="QVBoxLayout" name="controlLayout" stretch="0,1">
+                <property name="spacing"><number>0</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="controlTitle">
+                  <property name="text"><string>CONTROL</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+                  <property name="alignment"><set>Qt::AlignCenter</set></property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="phcButtons" stretch="1,1">
+                  <property name="spacing"><number>4</number></property>
+                  <property name="leftMargin"><number>4</number></property>
+                  <property name="topMargin"><number>4</number></property>
+                  <property name="rightMargin"><number>4</number></property>
+                  <property name="bottomMargin"><number>4</number></property>
+                  <item>
+                   <layout class="QHBoxLayout" name="armRow" stretch="1,1">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QPushButton" name="phcArm">
+                      <property name="text"><string>RESET / ARM</string></property>
+                      <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="clearanceAck">
+                      <property name="text"><string>TORCH CLEAR
+ACKNOWLEDGE</string></property>
+                      <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="manualCornerHold">
+                    <property name="text"><string>MANUAL CORNER HOLD</string></property>
+                    <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="checkable"><bool>true</bool></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="velocity">
+               <layout class="QVBoxLayout" name="velocityLayout" stretch="0,1">
+                <property name="spacing"><number>0</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="velocityTitle">
+                  <property name="text"><string>VELOCITY</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+                  <property name="alignment"><set>Qt::AlignCenter</set></property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="velocityRows">
+                  <property name="spacing"><number>1</number></property>
+                  <property name="leftMargin"><number>7</number></property>
+                  <property name="topMargin"><number>3</number></property>
+                  <property name="rightMargin"><number>7</number></property>
+                  <property name="bottomMargin"><number>3</number></property>
+                  <item>
+                   <layout class="QHBoxLayout" name="trajectoryRow">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="trajectoryCaption">
+                      <property name="text"><string>Actual</string></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="trajectoryVelocity">
+                      <property name="text"><string>0000.0 mm/min</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="nominalRow">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="nominalCaption">
+                      <property name="text"><string>Nominal</string></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="nominalVelocity">
+                      <property name="text"><string>0000.0 mm/min</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="velocityPercentRow">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="velocityPercentCaption">
+                      <property name="text"><string>Ratio</string></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="velocityPercent">
+                      <property name="text"><string>0000.0 mm/min</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="jog">
+               <layout class="QVBoxLayout" name="jogLayout" stretch="0,1">
+                <property name="spacing"><number>0</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="jogTitle">
+                  <property name="text"><string>JOGGING</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+                  <property name="alignment"><set>Qt::AlignCenter</set></property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="jogLayoutInner" stretch="0,1">
+                  <property name="spacing"><number>4</number></property>
+                  <property name="leftMargin"><number>5</number></property>
+                  <property name="topMargin"><number>5</number></property>
+                  <property name="rightMargin"><number>5</number></property>
+                  <property name="bottomMargin"><number>5</number></property>
+                  <item>
+                   <widget class="QComboBox" name="jogIncrement">
+                    <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+                    <property name="maximumSize"><size><width>16777215</width><height>40</height></size></property>
+                    <item><property name="text"><string>CONTINUOUS</string></property></item>
+                    <item><property name="text"><string>10.0 mm</string></property></item>
+                    <item><property name="text"><string>1.0 mm</string></property></item>
+                    <item><property name="text"><string>0.1 mm</string></property></item>
+                    <item><property name="text"><string>0.01 mm</string></property></item>
+                   </widget>
+                  </item>
+                  <item>
+                   <layout class="QVBoxLayout" name="jogCross" stretch="1,1,1">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <layout class="QHBoxLayout" name="yUp" stretch="1,1,1">
+                      <property name="spacing"><number>4</number></property>
+                      <property name="leftMargin"><number>0</number></property>
+                      <property name="topMargin"><number>0</number></property>
+                      <property name="rightMargin"><number>0</number></property>
+                      <property name="bottomMargin"><number>0</number></property>
+                      <item>
+                       <widget class="QLabel" name="yPlusLeft">
+                        <property name="text"><string /></property>
+                        <property name="alignment"><set>Qt::AlignCenter</set></property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="jogYPlus">
+                        <property name="text"><string>Y+</string></property>
+                        <property name="minimumSize"><size><width>50</width><height>45</height></size></property>
+                        <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                        <property name="accessibleName"><string>Y+</string></property>
+                        <property name="iconSize"><size><width>46</width><height>46</height></size></property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLabel" name="yPlusRight">
+                        <property name="text"><string /></property>
+                        <property name="alignment"><set>Qt::AlignCenter</set></property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="xRow" stretch="1,1,1">
+                      <property name="spacing"><number>4</number></property>
+                      <property name="leftMargin"><number>0</number></property>
+                      <property name="topMargin"><number>0</number></property>
+                      <property name="rightMargin"><number>0</number></property>
+                      <property name="bottomMargin"><number>0</number></property>
+                      <item>
+                       <widget class="QPushButton" name="jogXMinus">
+                        <property name="text"><string>X−</string></property>
+                        <property name="minimumSize"><size><width>50</width><height>45</height></size></property>
+                        <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                        <property name="accessibleName"><string>X−</string></property>
+                        <property name="iconSize"><size><width>46</width><height>46</height></size></property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLabel" name="jogCenter">
+                        <property name="text"><string /></property>
+                        <property name="alignment"><set>Qt::AlignCenter</set></property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="jogXPlus">
+                        <property name="text"><string>X+</string></property>
+                        <property name="minimumSize"><size><width>50</width><height>45</height></size></property>
+                        <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                        <property name="accessibleName"><string>X+</string></property>
+                        <property name="iconSize"><size><width>46</width><height>46</height></size></property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="yDown" stretch="1,1,1">
+                      <property name="spacing"><number>4</number></property>
+                      <property name="leftMargin"><number>0</number></property>
+                      <property name="topMargin"><number>0</number></property>
+                      <property name="rightMargin"><number>0</number></property>
+                      <property name="bottomMargin"><number>0</number></property>
+                      <item>
+                       <widget class="QLabel" name="yMinusLeft">
+                        <property name="text"><string /></property>
+                        <property name="alignment"><set>Qt::AlignCenter</set></property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="jogYMinus">
+                        <property name="text"><string>Y−</string></property>
+                        <property name="minimumSize"><size><width>50</width><height>45</height></size></property>
+                        <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                        <property name="accessibleName"><string>Y−</string></property>
+                        <property name="iconSize"><size><width>46</width><height>46</height></size></property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLabel" name="yMinusRight">
+                        <property name="text"><string /></property>
+                        <property name="alignment"><set>Qt::AlignCenter</set></property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="rightPanel">
+            <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+            <layout class="QVBoxLayout" name="rightLayout" stretch="1,0">
+             <property name="spacing"><number>2</number></property>
+             <property name="leftMargin"><number>0</number></property>
+             <property name="topMargin"><number>0</number></property>
+             <property name="rightMargin"><number>0</number></property>
+             <property name="bottomMargin"><number>0</number></property>
+             <item>
+              <widget class="QFrame" name="gcodeFrame">
+               <layout class="QVBoxLayout" name="codeLayout" stretch="0,1">
+                <property name="spacing"><number>2</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <layout class="QHBoxLayout" name="fileHeader">
+                  <property name="spacing"><number>1</number></property>
+                  <property name="leftMargin"><number>0</number></property>
+                  <property name="topMargin"><number>0</number></property>
+                  <property name="rightMargin"><number>0</number></property>
+                  <property name="bottomMargin"><number>0</number></property>
+                  <item>
+                   <widget class="QPushButton" name="btn_load">
+                    <property name="text"><string>LOAD</string></property>
+                    <property name="minimumSize"><size><width>62</width><height>34</height></size></property>
+                    <property name="maximumSize"><size><width>62</width><height>34</height></size></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="fileNameLabel">
+                    <property name="text"><string>NO PROGRAM LOADED</string></property>
+                    <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+                    <property name="maximumSize"><size><width>16777215</width><height>34</height></size></property>
+                    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                    <property name="textFormat"><enum>Qt::PlainText</enum></property>
+                    <property name="alignment"><set>Qt::AlignCenter</set></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="reloadProgram">
+                    <property name="text"><string>RELOAD</string></property>
+                    <property name="minimumSize"><size><width>68</width><height>34</height></size></property>
+                    <property name="maximumSize"><size><width>68</width><height>34</height></size></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="GcodeDisplay" name="gcodeEditor">
+                  <property name="minimumSize"><size><width>200</width><height>150</height></size></property>
+                  <property name="auto_show_mdi_status" stdset="0"><bool>false</bool></property>
+                  <property name="auto_show_manual_status" stdset="0"><bool>false</bool></property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="droFrame">
+               <layout class="QVBoxLayout" name="droFrameLayout" stretch="0,1">
+                <property name="spacing"><number>0</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item>
+                 <widget class="QLabel" name="droFrameTitle">
+                  <property name="text"><string>DRO</string></property>
+                  <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+                  <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+                  <property name="alignment"><set>Qt::AlignCenter</set></property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QVBoxLayout" name="droLayout">
+                  <property name="spacing"><number>4</number></property>
+                  <property name="leftMargin"><number>4</number></property>
+                  <property name="topMargin"><number>4</number></property>
+                  <property name="rightMargin"><number>4</number></property>
+                  <property name="bottomMargin"><number>4</number></property>
+                  <item>
+                   <layout class="QHBoxLayout" name="homeRow" stretch="24,11,17,16,10,0">
+                    <property name="spacing"><number>3</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QPushButton" name="btn_home">
+                      <property name="text"><string>HOME ALL</string></property>
+                      <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+                      <property name="maximumSize"><size><width>16777215</width><height>40</height></size></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="coordCaption">
+                      <property name="text"><string>WCS</string></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="coordValue">
+                      <property name="text"><string>G54</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="homedCaption">
+                      <property name="text"><string>HOMED</string></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="homedValue">
+                      <property name="text"><string>NO</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="zeroXY">
+                      <property name="text"><string>ZERO XY</string></property>
+                      <property name="minimumSize"><size><width>76</width><height>40</height></size></property>
+                      <property name="maximumSize"><size><width>76</width><height>40</height></size></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="droRowX" stretch="0,1,0">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="xLabel">
+                      <property name="text"><string>X</string></property>
+                      <property name="minimumSize"><size><width>36</width><height>44</height></size></property>
+                      <property name="maximumSize"><size><width>36</width><height>44</height></size></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="DROLabel" name="droX">
+                      <property name="minimumSize"><size><width>0</width><height>44</height></size></property>
+                      <property name="maximumSize"><size><width>16777215</width><height>44</height></size></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="text"><string>+0000.000</string></property>
+                      <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+                      <property name="Qjoint_number" stdset="0"><number>0</number></property>
+                      <property name="Qreference_type" stdset="0"><number>1</number></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="zeroX">
+                      <property name="text"><string>ZERO X</string></property>
+                      <property name="minimumSize"><size><width>76</width><height>44</height></size></property>
+                      <property name="maximumSize"><size><width>76</width><height>44</height></size></property>
+                      <property name="accessibleName"><string>Zero X</string></property>
+                      <property name="toolTip"><string>Zero X</string></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="droRowY" stretch="0,1,0">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="yLabel">
+                      <property name="text"><string>Y</string></property>
+                      <property name="minimumSize"><size><width>36</width><height>44</height></size></property>
+                      <property name="maximumSize"><size><width>36</width><height>44</height></size></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="DROLabel" name="droY">
+                      <property name="minimumSize"><size><width>0</width><height>44</height></size></property>
+                      <property name="maximumSize"><size><width>16777215</width><height>44</height></size></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="text"><string>+0000.000</string></property>
+                      <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+                      <property name="Qjoint_number" stdset="0"><number>1</number></property>
+                      <property name="Qreference_type" stdset="0"><number>1</number></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="zeroY">
+                      <property name="text"><string>ZERO Y</string></property>
+                      <property name="minimumSize"><size><width>76</width><height>44</height></size></property>
+                      <property name="maximumSize"><size><width>76</width><height>44</height></size></property>
+                      <property name="accessibleName"><string>Zero Y</string></property>
+                      <property name="toolTip"><string>Zero Y</string></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="programRow">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="programFeedCaption">
+                      <property name="text"><string>PROGRAM FEED</string></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="programFeedValue">
+                      <property name="text"><string>0000.0 mm/min</string></property>
+                      <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+                      <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="mdiLayout">
+                    <property name="spacing"><number>4</number></property>
+                    <property name="leftMargin"><number>0</number></property>
+                    <property name="topMargin"><number>0</number></property>
+                    <property name="rightMargin"><number>0</number></property>
+                    <property name="bottomMargin"><number>0</number></property>
+                    <item>
+                     <widget class="QLabel" name="mdiCaption">
+                      <property name="text"><string>MDI</string></property>
+                      <property name="minimumSize"><size><width>36</width><height>38</height></size></property>
+                      <property name="maximumSize"><size><width>36</width><height>38</height></size></property>
+                      <property name="alignment"><set>Qt::AlignCenter</set></property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="MDILine" name="mdiLine">
+                      <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+                      <property name="placeholderText"><string>Enter G-code command</string></property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="detailsTab">
+         <layout class="QVBoxLayout" name="detailsLayout">
+          <property name="spacing"><number>5</number></property>
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <item>
+           <widget class="QLabel" name="detailsTitle">
+            <property name="text"><string>MATERIAL DETAILS</string></property>
+            <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPlainTextEdit" name="materialDetails">
+            <property name="readOnly"><bool>true</bool></property>
+            <property name="minimumSize"><size><width>0</width><height>135</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>16777215</height></size></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="materialsNotice">
+            <property name="wordWrap"><bool>true</bool></property>
+            <property name="text"><string>Only cutting velocity controls LinuxCNC. Current, voltage, heights and delay are operator reference values.</string></property>
+            <property name="minimumSize"><size><width>0</width><height>55</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>55</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="toolsTab">
+         <layout class="QVBoxLayout" name="toolsLayout" stretch="0,0,0,0,0,1">
+          <property name="spacing"><number>6</number></property>
+          <property name="leftMargin"><number>4</number></property>
+          <property name="topMargin"><number>4</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>4</number></property>
+          <item>
+           <widget class="QLabel" name="toolsTitle">
+            <property name="text"><string>LINUXCNC TOOLS</string></property>
+            <property name="minimumSize"><size><width>0</width><height>19</height></size></property>
+            <property name="maximumSize"><size><width>16777215</width><height>19</height></size></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="diagnosticsNotice">
+            <property name="wordWrap"><bool>true</bool></property>
+            <property name="text"><string>Use standard LinuxCNC engineering tools. No duplicate diagnostic subsystem is built into Mesa V2.</string></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="openHalshow">
+            <property name="text"><string>HAL SHOW</string></property>
+            <property name="minimumSize"><size><width>180</width><height>60</height></size></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="openHalscope">
+            <property name="text"><string>HALSCOPE</string></property>
+            <property name="minimumSize"><size><width>180</width><height>60</height></size></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="openHalmeter">
+            <property name="text"><string>HAL METER</string></property>
+            <property name="minimumSize"><size><width>180</width><height>60</height></size></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="toolsSpacer">
+            <property name="text"><string /></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QFrame" name="simStatusFrame">
+         <layout class="QVBoxLayout" name="simStatusLayout">
+          <item>
+           <widget class="QLabel" name="simTitle">
+            <property name="text"><string>SIMULATION MODE — VIRTUAL I/O ONLY</string></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="simStatusText">
+            <property name="text"><string>CycleStart: OFF
 Interlock: OFF
 Motion Ready: OFF
 Error: OFF
-Retract Complete: ON</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item><item><spacer name="simStatusSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item></layout></widget></item>
-       </layout>
-      </widget>
-      <widget class="QWidget" name="diagnosticsTab"><attribute name="title"><string>DIAGNOSTICS</string></attribute>
-       <layout class="QVBoxLayout" name="diagnosticsLayout"><item><widget class="QLabel" name="diagnosticsNotice"><property name="text"><string>Use standard LinuxCNC engineering tools. No duplicate diagnostic subsystem is built into Mesa V2.</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item><item><layout class="QHBoxLayout" name="diagnosticButtons"><item><widget class="QPushButton" name="openHalshow"><property name="text"><string>HAL SHOW</string></property><property name="minimumSize"><size><width>180</width><height>60</height></size></property></widget></item><item><widget class="QPushButton" name="openHalscope"><property name="text"><string>HALSCOPE</string></property><property name="minimumSize"><size><width>180</width><height>60</height></size></property></widget></item><item><widget class="QPushButton" name="openHalmeter"><property name="text"><string>HAL METER</string></property><property name="minimumSize"><size><width>180</width><height>60</height></size></property></widget></item></layout></item><item><widget class="QPlainTextEdit" name="errorLog"><property name="readOnly"><bool>true</bool></property></widget></item></layout>
-      </widget>
+Retract Complete: ON</string></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="simStatusSpacer">
+            <property name="orientation"><enum>Qt::Vertical</enum></property>
+            <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTabBar" name="mainTabs">
+      <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+      <property name="maximumSize"><size><width>16777215</width><height>34</height></size></property>
+      <property name="shape"><enum>QTabBar::RoundedSouth</enum></property>
+      <property name="expanding"><bool>true</bool></property>
+      <property name="drawBase"><bool>false</bool></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QFrame" name="statusFrame">
+      <property name="minimumSize"><size><width>0</width><height>23</height></size></property>
+      <property name="maximumSize"><size><width>16777215</width><height>23</height></size></property>
+      <layout class="QHBoxLayout" name="statusLayout" stretch="12,34,38,16">
+       <property name="spacing"><number>2</number></property>
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QLabel" name="modeBanner">
+         <property name="text"><string>SIMULATION</string></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="faultMessage">
+         <property name="text"><string>PHC DISARMED</string></property>
+         <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="StatusLabel" name="gCodes">
+         <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+         <property name="textTemplate" stdset="0"><string>G:  %s</string></property>
+         <property name="gcodes_status" stdset="0"><bool>true</bool></property>
+         <property name="text"><string>G:  </string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="StatusLabel" name="mCodes">
+         <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+         <property name="textTemplate" stdset="0"><string>M:  %s</string></property>
+         <property name="mcodes_status" stdset="0"><bool>true</bool></property>
+         <property name="text"><string>M:  </string></property>
+        </widget>
+       </item>
+      </layout>
      </widget>
     </item>
    </layout>
   </widget>
  </widget>
  <customwidgets>
+  <customwidget><class>QTabBar</class><extends>QWidget</extends><header>PyQt5.QtWidgets</header></customwidget>
+  <customwidget><class>StatusLabel</class><extends>QLabel</extends><header>qtvcp.widgets.status_label</header></customwidget>
   <customwidget><class>GCodeGraphics</class><extends>QWidget</extends><header>qtvcp.widgets.gcode_graphics</header><container>1</container></customwidget>
   <customwidget><class>DROLabel</class><extends>QLabel</extends><header>qtvcp.widgets.dro_widget</header></customwidget>
   <customwidget><class>GcodeDisplay</class><extends>QWidget</extends><header>qtvcp.widgets.gcode_editor</header></customwidget>
   <customwidget><class>MDILine</class><extends>QLineEdit</extends><header>qtvcp.widgets.mdi_line</header></customwidget>
  </customwidgets>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>

@@ -1,3 +1,5 @@
+# Commissioning lockout. No verified external safety input is assigned.
+setp iocontrol.0.emc-enable-in false
 # Mesa 7i97T hardware retained from V1 commit ddf6448.
 # This file is never loaded by simulation.ini.
 loadrt hostmot2

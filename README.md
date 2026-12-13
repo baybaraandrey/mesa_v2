@@ -9,6 +9,14 @@ The physical configuration is **prepared but not commissioned**. Development
 and verification were performed with `simulation.ini`; `machine.ini` was not
 started.
 
+**Production enable is held false.** The physical E-stop return and the
+Interlock contact circuit have no verified as-built connections. See the
+[commissioning gates](docs/commissioning.md).
+
+Use the bottom **REFERENCE** tab for the [offline operator and technical
+manual](docs/index.md), including the [signal directory](docs/hal-signals.md)
+and [current audit](docs/audit.md).
+
 ## Start the simulation
 
 ```bash
@@ -22,6 +30,11 @@ QtVCP, PyQt5, and the native QtVCP OpenGL G-code graphics widget.
 
 Do not start `machine.ini` until every item in the commissioning section has
 been completed on the physical machine.
+
+After homing, use ZERO X, ZERO Y or ZERO XY to set the active work origin.
+The large DRO shows work position. The preview uses machine coordinates.
+On each new filename, set NOMINAL PROGRAM FEED in MATERIALS before arming.
+Use SELECT NONE for programmed feed. See [Quick Start](docs/quick-start.md).
 
 ## Architecture
 
@@ -52,8 +65,9 @@ component. There are no `.comp`, C, or compiled project modules.
 | Error | `M66 P1` | `inmux.00.input-09` | 2 |
 | Retract Complete | `M66 P2` | `inmux.00.input-10` | 4 |
 
-All retained PHC signals are active high. Confirm that polarity electrically
-before commissioning.
+The adapter assumes logical active high. OUT2 identifies the permission
+channel only. The PHC requires a contact closure. See the [connection
+reference](docs/mesa-wiring.md) before any commissioning work.
 
 Interlock is machine operating permission: Machine ON and healthy Mesa
 communication turn it on; Machine OFF, E-stop, or communication loss turn it
@@ -62,8 +76,9 @@ faults do not open Interlock.
 
 Reset/Arm acknowledges a cleared cutting fault and permits a *fresh* CycleStart
 edge. It never pulses CycleStart. Freshness latches reject Motion Ready that was
-already high at a new request and Retract Complete that was not observed low
-during that cycle. A qualified Retract Complete is held for task-level `M66`
+already high at a new request and Retract Complete without a low sample
+at or after request removal followed by a fresh high. Return to program
+idle disarms. Consecutive contours in the same job remain armed. A qualified Retract Complete is held for task-level `M66`
 until the next fresh cycle, rather than exposed as a one-servo-cycle pulse. A
 process fault removes CycleStart, aborts the interpreter,
 latches the fault, and prevents automatic restart while retaining Interlock if
@@ -113,7 +128,8 @@ is never derived from decelerating velocity or reduced by manual Feed Override.
 Manual CornerHold is ORed with automatic hold and is qualified by the same valid
 cut state.
 
-Material profiles are JSON in `materials/profiles.json`. Only cutting velocity
+Simulation profiles use `materials/profiles.json`. Production has a separate,
+initially empty `materials/machine_profiles.json`. Only cutting velocity
 controls LinuxCNC. Selection applies the native Feed Override once, clamped to
 the configured 0–120% range. Operators can then adjust Feed Override normally.
 Selecting None while idle restores 100%.
@@ -141,7 +157,7 @@ Uncommitted V1 GUI/PHC experiments were deliberately excluded. Retained values:
 
 ## Tests
 
-Run dependency-free static regression tests with:
+Run the configuration and offline Qt tests with the system Python.
 
 ```bash
 /usr/bin/python3 -m unittest discover -s tests -v
@@ -156,11 +172,13 @@ DISPLAY=:99 /usr/bin/python3 tests/run_geometry_regression.py
 That command requires an available X display and permission to run LinuxCNC
 realtime. It launches the actual screen at both supported sizes, mutates long
 text, state colors, enabled states, tab contents, materials, and numerical
-values, then compares 29 critical widget rectangles relative to the top-level
-window. Reports are written under `screenshots/`.
+values, then compares 61 critical widget rectangles relative to the top-level
+window. It also checks the individual tab rectangles and native display
+registration. Reports are written under `screenshots/`.
 
-See `docs/verification.md` for the tests actually executed during construction,
-including actual positions and fault state evidence.
+See [simulation suites](docs/simulation.md) for isolated motion tests,
+[the current audit](docs/audit.md) for results and [the historical
+baseline](docs/verification.md) for pre-audit checks.
 
 ## Physical commissioning requirements
 
@@ -182,6 +200,17 @@ Before `linuxcnc machine.ini` is ever launched:
 8. Repeat every runtime fault/recovery test at reduced motion and with the
    plasma source disabled before the first dry and live cuts.
 
-The GUI's visual language was independently authored after inspecting the
-installed GPL QtPlasmaC screen. No QtPlasmaC handler, process logic, images, or
-other assets are copied into this project.
+## QtPlasmaC visual resources
+
+The main screen follows the [QtPlasmaC 16:9 layout](https://linuxcnc.org/docs/2.9/html/plasma/images/qtplasmac_16x9.png)
+and the installed `/usr/share/qtvcp/screens/qtplasmac/qtplasmac.ui`.
+`mesav2.qss` adapts the default colors and selected rules from
+`qtplasmac.style`, including the vertical sliders, scroll bars and editor.
+The screen uses QtVCP's installed `images/qtplasmac/images/jog_{x,y}_{minus,plus}.svg`
+icons at runtime, with text labels as a fallback. The QtPlasmaC process
+handler is not loaded.
+
+QtPlasmaC visual resources © The LinuxCNC Developers, Phillip A Carter
+and Gregory D Carl. The adapted styles are distributed under the
+[GNU GPL version 2 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+See also `/usr/share/common-licenses/GPL-2` on Debian.

@@ -5,24 +5,26 @@ import json
 import os
 import signal
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
+from run_simulation import ROOT, copy_simulation
 
-ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "screenshots"
 
 
-def run_size(size):
-    report = OUT / f"geometry_{size}.json"
-    report.unlink(missing_ok=True)
-    env = os.environ.copy()
+def run_size(size, work):
+    if Path("/tmp/linuxcnc.lock").exists():
+        raise RuntimeError("LinuxCNC is already running. Leaving the current session and reports intact.")
+    report = work / f"geometry_{size}.json"
+    env = dict(os.environ, HOME=str(work))
     env["MESAV2_TEST_WINDOW"] = "1"
     env["MESAV2_TEST_SIZE"] = size
     env["MESAV2_GEOMETRY_REPORT"] = str(report)
     env["MESAV2_GEOMETRY_EXIT"] = "1"
     process = subprocess.Popen(
-        ["linuxcnc", "-r", "simulation.ini"], cwd=ROOT, env=env,
+        ["linuxcnc", "-r", "simulation.ini"], cwd=work, env=env,
         stdin=subprocess.DEVNULL, start_new_session=True,
     )
     try:
@@ -34,12 +36,15 @@ def run_size(size):
         if not report.exists():
             raise TimeoutError(f"geometry report not created for {size}")
         data = json.loads(report.read_text(encoding="utf-8"))
-        if not data.get("pass"):
-            raise AssertionError(f"geometry moved at {size}: {data['moved']}")
+        if not data.get("pass") or data["window"] != list(map(int, size.split("x"))):
+            raise AssertionError(f"screen regression failed at {size}: {data}")
         try:
             process.wait(timeout=12)
         except subprocess.TimeoutExpired:
             raise TimeoutError(f"LinuxCNC did not close after geometry test for {size}")
+        if process.returncode:
+            raise RuntimeError(f"LinuxCNC exited with {process.returncode} for {size}")
+        (OUT / report.name).write_bytes(report.read_bytes())
         return data
     finally:
         if process.poll() is None:
@@ -56,7 +61,10 @@ def main():
         raise SystemExit("DISPLAY must name an available X server")
     OUT.mkdir(exist_ok=True)
     for size in ("1366x768", "1920x1080"):
-        data = run_size(size)
+        with tempfile.TemporaryDirectory(prefix="mesav2-geometry-") as tmp:
+            work = Path(tmp)
+            copy_simulation(work)
+            data = run_size(size, work)
         print(f"PASS {size}: {data['critical_widget_count']} widgets, zero displacement", flush=True)
 
 
