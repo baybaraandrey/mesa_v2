@@ -1,0 +1,42 @@
+(Representative bracket with outer contour, hole, arcs, and sharp transitions)
+G21 G17 G40 G49 G80 G90 G94
+F2100
+G0 X500 Y500
+M64 P0
+M66 P0 L3 Q30
+o150 if [#5399 EQ -1]
+ M65 P0
+ (abort, complex inner contour startup timeout)
+o150 endif
+G2 X500 Y500 I75 J0
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o151 if [#5399 EQ -1]
+ (abort, complex inner contour retraction timeout)
+o151 endif
+G0 X250 Y250
+M64 P0
+M66 P0 L3 Q30
+o152 if [#5399 EQ -1]
+ M65 P0
+ (abort, complex outer contour startup timeout)
+o152 endif
+G1 X1100 Y250
+G2 X1200 Y350 I0 J100
+G1 X1200 Y700
+G3 X1100 Y800 I-100 J0
+G1 X850 Y800
+G1 X800 Y740
+G1 X550 Y740
+G1 X500 Y800
+G1 X350 Y800
+G3 X250 Y700 I0 J-100
+G1 X250 Y250
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o153 if [#5399 EQ -1]
+ (abort, complex outer contour retraction timeout)
+o153 endif
+M2

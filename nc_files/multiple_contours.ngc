@@ -1,0 +1,55 @@
+(Mesa V2 three consecutive contours)
+G21 G17 G40 G49 G80 G90 G94
+F1800
+G0 X100 Y100
+M64 P0
+M66 P0 L3 Q30
+o110 if [#5399 EQ -1]
+ M65 P0
+ (abort, contour 1 PHC startup timeout)
+o110 endif
+G1 X300 Y100
+G1 X300 Y300
+G1 X100 Y300
+G1 X100 Y100
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o111 if [#5399 EQ -1]
+ (abort, contour 1 PHC retraction timeout)
+o111 endif
+G0 X400 Y100
+M64 P0
+M66 P0 L3 Q30
+o112 if [#5399 EQ -1]
+ M65 P0
+ (abort, contour 2 PHC startup timeout)
+o112 endif
+G1 X650 Y100
+G1 X650 Y300
+G1 X400 Y300
+G1 X400 Y100
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o113 if [#5399 EQ -1]
+ (abort, contour 2 PHC retraction timeout)
+o113 endif
+G0 X750 Y100
+M64 P0
+M66 P0 L3 Q30
+o114 if [#5399 EQ -1]
+ M65 P0
+ (abort, contour 3 PHC startup timeout)
+o114 endif
+G1 X950 Y100
+G1 X950 Y300
+G1 X750 Y300
+G1 X750 Y100
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o115 if [#5399 EQ -1]
+ (abort, contour 3 PHC retraction timeout)
+o115 endif
+M2

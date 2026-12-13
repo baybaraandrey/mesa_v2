@@ -1,0 +1,8 @@
+o<phc_on_abort> sub
+    ; Always remove both G-code PHC requests on interpreter abort.
+    ; Interlock is intentionally not changed here.
+    M65 P0
+    M65 P1
+o<phc_on_abort> endsub
+M2
+

@@ -1,0 +1,21 @@
+(Mesa V2 short PHC runtime regression contour)
+G21 G17 G40 G49 G80 G90 G94
+F3000
+G0 X100 Y100
+M64 P0
+M66 P0 L3 Q30
+o190 if [#5399 EQ -1]
+    M65 P0
+    (abort, smoke-test PHC startup timeout)
+o190 endif
+G1 X120 Y100
+G1 X120 Y120
+G1 X100 Y120
+G1 X100 Y100
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o191 if [#5399 EQ -1]
+    (abort, smoke-test PHC retraction timeout)
+o191 endif
+M2

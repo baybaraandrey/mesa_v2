@@ -1,0 +1,10 @@
+(Mesa V2 basic XY positioning - no plasma request)
+G21 G17 G40 G49 G80 G90 G94
+F2000
+G0 X100 Y100
+G1 X500 Y100
+G1 X500 Y400
+G1 X100 Y400
+G1 X100 Y100
+M2
+

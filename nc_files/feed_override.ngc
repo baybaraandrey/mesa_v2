@@ -1,0 +1,21 @@
+(Long straights for material and manual Feed Override)
+G21 G17 G40 G49 G80 G90 G94
+F2000
+G0 X100 Y600
+M64 P0
+M66 P0 L3 Q30
+o140 if [#5399 EQ -1]
+ M65 P0
+ (abort, Feed Override test PHC startup timeout)
+o140 endif
+G1 X3000 Y600
+G1 X3000 Y800
+G1 X100 Y800
+G1 X100 Y600
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o141 if [#5399 EQ -1]
+ (abort, Feed Override test PHC retraction timeout)
+o141 endif
+M2

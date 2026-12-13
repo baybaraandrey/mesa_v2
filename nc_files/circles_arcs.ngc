@@ -1,0 +1,21 @@
+(Circles and arcs for trajectory and CornerHold observation)
+G21 G17 G40 G49 G80 G90 G94
+F2200
+G0 X300 Y300
+M64 P0
+M66 P0 L3 Q30
+o120 if [#5399 EQ -1]
+ M65 P0
+ (abort, circles PHC startup timeout)
+o120 endif
+G2 X300 Y300 I100 J0
+G1 X500 Y300
+G3 X700 Y300 I100 J0
+G2 X500 Y300 I-100 J0
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o121 if [#5399 EQ -1]
+ (abort, circles PHC retraction timeout)
+o121 endif
+M2

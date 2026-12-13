@@ -1,0 +1,21 @@
+(Mesa V2 single PHC-synchronized contour)
+G21 G17 G40 G49 G80 G90 G94
+F2000
+G0 X100 Y100
+M64 P0
+M66 P0 L3 Q30
+o100 if [#5399 EQ -1]
+    M65 P0
+    (abort, PHC startup timeout: Motion Ready did not rise)
+o100 endif
+G1 X500 Y100
+G1 X500 Y500
+G1 X100 Y500
+G1 X100 Y100
+M66 P0 L0 (queue barrier: complete contour before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o101 if [#5399 EQ -1]
+    (abort, PHC retraction timeout: Retract Complete did not rise)
+o101 endif
+M2

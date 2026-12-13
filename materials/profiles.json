@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "MS-3MM-45A",
+      "name": "Mild steel 3 mm example",
+      "material": "Mild steel",
+      "thickness_mm": 3.0,
+      "cutting_velocity_mm_min": 2500.0,
+      "kerf_width_mm": 1.4,
+      "recommended_current_a": 45.0,
+      "recommended_arc_voltage_v": 120.0,
+      "recommended_pierce_height_mm": 3.8,
+      "recommended_cut_height_mm": 1.5,
+      "recommended_pierce_delay_s": 0.4,
+      "notes": "Simulation/example data only. Confirm against Kjellberg process documentation."
+    },
+    {
+      "id": "SS-6MM-80A",
+      "name": "Stainless 6 mm example",
+      "material": "Stainless steel",
+      "thickness_mm": 6.0,
+      "cutting_velocity_mm_min": 1600.0,
+      "kerf_width_mm": 1.8,
+      "recommended_current_a": 80.0,
+      "recommended_arc_voltage_v": 132.0,
+      "recommended_pierce_height_mm": 4.5,
+      "recommended_cut_height_mm": 2.0,
+      "recommended_pierce_delay_s": 0.7,
+      "notes": "Simulation/example data only. Confirm before physical cutting."
+    }
+  ]
+}

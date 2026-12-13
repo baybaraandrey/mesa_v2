@@ -1,0 +1,27 @@
+(Sharp corners and short segments for automatic CornerHold)
+G21 G17 G40 G49 G80 G90 G94
+F2400
+G0 X100 Y100
+M64 P0
+M66 P0 L3 Q30
+o130 if [#5399 EQ -1]
+ M65 P0
+ (abort, CornerHold test PHC startup timeout)
+o130 endif
+G1 X900 Y100
+G1 X920 Y120
+G1 X900 Y140
+G1 X920 Y160
+G1 X900 Y180
+G1 X100 Y180
+G1 X80 Y160
+G1 X100 Y140
+G1 X80 Y120
+G1 X100 Y100
+M66 P0 L0 (queue barrier before immediate CycleStart OFF)
+M65 P0
+M66 P2 L3 Q10
+o131 if [#5399 EQ -1]
+ (abort, CornerHold test PHC retraction timeout)
+o131 endif
+M2
