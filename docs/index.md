@@ -33,7 +33,7 @@
 
 - [Simulation](simulation.md) describes fault injection.
 - [Troubleshooting](troubleshooting.md) starts from observed symptoms.
-- [Commissioning](commissioning.md) identifies physical release gates.
+- [Production commissioning](commissioning.md) covers the four restrictions, Mesa setup, read-only checks and acceptance tests.
 - [Original Manuals](manuals/README.md) points to local sources.
 - [Audit & Tests](audit.md) records changes and measured results.
 
