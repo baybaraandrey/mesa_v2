@@ -80,7 +80,7 @@ M2
   90% and releases above 95% after 100 ms during qualified cutting.
 - preflight.py requires the active fixture, both axes on first approach
   and recognizable timeout blocks. Native preview supplies bounds.
-  job_info.py requires a session-generated Job, file hashes and unchanged
-  setup for simulation recovery. External CAM files are whole jobs only.
-  Markers identify contours for inspection. They never enable restart.
-  After a stop, inspect and re-post remaining complete contours deliberately.
+  For simulation [recovery](../docs/contour-recovery.md), cut_jobs.py
+  checks the complete Mesa G54 post template. After rearming, RECOVERY
+  loads the first unrequested contour and all following contours.
+  Numbered comments alone cannot authorize a restart.

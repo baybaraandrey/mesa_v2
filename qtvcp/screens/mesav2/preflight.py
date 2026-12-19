@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import gcode
+from cut_jobs import posted_job
 
 
 def setup(s):
@@ -70,7 +71,7 @@ def supported(text, fixture):
 class Preflight:
     def __init__(self, graphics, stat, ini):
         self.parameters = Path(ini.find("RS274NGC", "PARAMETER_FILE"))
-        self.estimate = None
+        self.estimate = self.posted = None
         self.stat = stat
         self.limits = tuple(float(ini.find("AXIS_" + a, key + "_LIMIT"))
                             for key in ("MIN", "MAX") for a in "XY")
@@ -81,7 +82,7 @@ class Preflight:
         graphics.load_preview = self.preview
 
     def preview(self, filename, canon, *args):
-        self.estimate = None
+        self.estimate = self.posted = None
         self.path = filename
         self.stat.poll()
         self.origin = setup(self.stat)
@@ -147,6 +148,8 @@ class Preflight:
                         seconds += length / rate if rate > 0 else math.inf
                 if cycles != len(re.findall(r"M0*64\s*P0(?![.0-9])", code)):
                     cycles = None
+                if cycles and cycles > 1:
+                    self.posted = posted_job(text)
                 self.estimate = (tuple(v * 25.4 for v in points[0]), rapid_mm, feed_mm,
                                  seconds + canon.dwell_time, cycles)
             error = violations(box, self.limits)

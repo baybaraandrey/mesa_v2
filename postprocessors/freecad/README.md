@@ -87,8 +87,10 @@ two arcs. It rejects unsupported operations, ramps, multiple cutting
 levels, rotary motion, nonidentity operation placements, unbalanced
 plunges and retracts, manual G-code, spindle commands and fixture changes.
 Use a single material, setup and tool. Check nesting for overlap in CAM.
-After interruption, review the work and deliberately post remaining whole
-contours as a new job. External jobs have no automatic recovery.
+After interruption, check the work and resolve the cause. In Mesa V2
+simulation, restore the original mode, rearm and press [RECOVERY](../../docs/contour-recovery.md).
+This skips the interrupted contour. Check the preview before CYCLE START.
+For unsupported files, post the remaining whole contours as a new job.
 
 Only the Mesa V2 configuration implements these waits. The example
 and tests do not verify physical hardware or cut quality.

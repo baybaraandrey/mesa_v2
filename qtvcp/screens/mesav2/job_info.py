@@ -1,4 +1,5 @@
 """Observational job information. Never drive machine outputs from statistics."""
+from dataclasses import replace
 import math
 from pathlib import Path
 import time
@@ -6,7 +7,7 @@ import time
 import linuxcnc
 from PyQt5 import QtCore, QtWidgets as Q
 from preflight import setup, digest, violations
-from cut_jobs import Job
+from cut_jobs import PostedJob
 
 
 def duration(seconds):
@@ -55,25 +56,21 @@ class Jobs:
         self.reason.setWordWrap(True)
         layout.addWidget(self.reason)
         row = Q.QHBoxLayout()
-        self.choice = Q.QComboBox()
-        self.choice.setFixedHeight(46)
-        self.choice.setSizePolicy(Q.QSizePolicy.Ignored, Q.QSizePolicy.Fixed)
-        self.prepare = Q.QPushButton("PREPARE + PREVIEW")
+        self.next_label = Q.QLabel()
+        self.next_label.setFixedHeight(46)
+        self.next_label.setSizePolicy(Q.QSizePolicy.Ignored, Q.QSizePolicy.Fixed)
+        self.prepare = Q.QPushButton("RECOVERY")
         self.prepare.setFixedHeight(46)
         self.prepare.clicked.connect(self.recover)
-        row.addWidget(self.choice, 1)
+        row.addWidget(self.next_label, 1)
         row.addWidget(self.prepare)
         layout.addLayout(row)
-
-    def open_recovery(self):
-        self.h.w.mainTabs.setCurrentIndex(self.index)
-        self.h.history.record("Recovery requested")
-        self.choice.setFocus()
 
     def compatible(self):
         return (self.origin == setup(self.s) and not any(self.origin[3:])
                 and 400 in self.s.gcodes and self.h._coordinate_name(self.s.g5x_index) == self.job.wcs
-                and self.nominal == self.job.feed == self.h.w.nominalProgramFeed.value()
+                and self.nominal == self.h.w.nominalProgramFeed.value()
+                and (isinstance(self.job, PostedJob) or self.nominal == self.job.feed)
                 and self.profile == self.h._active_profile())
 
     def clearance(self):
@@ -83,8 +80,8 @@ class Jobs:
 
     def originals(self):
         try:
-            return all(digest(path) == self.h.generated[path][2] for path in self.parents + (self.path,))
-        except (KeyError, OSError):
+            return all(digest(p) == signature for p, signature in self.parents + ((self.path, self.signature),))
+        except OSError:
             return False
 
     def allowed(self, verify=False):
@@ -92,43 +89,52 @@ class Jobs:
         if path not in self.h.generated or self.h.generated[path][0].name != "Recovery":
             return True
         if self.active and path == self.path:
-            return True
-        return (path == self.pending and self.h.generated[path][2] == self.h.check.hash
-                and self.compatible() and self.clearance() and (not verify or self.originals()))
+            return not verify
+        return (self.job is not None and self.s.file == path == self.pending and self.h.generated[path][2] == self.h.check.hash
+                and self.compatible() and self.clearance() and self.live == self.pin("torch-enabled")
+                and (not verify or self.originals()))
 
     def blocked(self):
         h = self.h
-        if not self.job or self.active or not self.interrupted or not self.choice.count():
-            return "Requires an interrupted job generated here. External files and arbitrary lines are unavailable."
-        if self.path != h.loaded_program or self.signature != h.check.hash:
-            return "Reload the unchanged interrupted program."
+        if self.active or not self.interrupted or not self.job:
+            return "Requires an interrupted Mesa job with verified contours."
+        if self.pending:
+            return "Recovery loaded. Check the preview, then press CYCLE START."
+        if not (0 <= self.completed <= self.requested <= self.completed + 1):
+            return "Cannot verify the interrupted contour."
+        if self.requested >= len(self.job.contours):
+            return "No whole contours remaining."
+        if self.s.file != self.path or self.path != h.loaded_program or self.signature != h.check.hash:
+            return "Keep the unchanged interrupted program loaded."
         if not self.compatible():
             return "Check original work coordinates, offsets, G40, material and nominal feed."
-        if not h._can_prepare() or self.pin("torch-enabled") or not self.clearance():
-            return "Verify clearance and resolve faults. With torch OFF, reset if needed, then DISARM."
+        if not h._can_touch() or not self.clearance():
+            return "Stop, resolve faults and verify clearance. Recovery requires simulation."
+        if self.live != self.pin("torch-enabled"):
+            return "Select the original torch mode before RESET / ARM."
+        if not self.pin("status-armed") or not self.pin("status-cut-permitted"):
+            return "Check cause and clearance, then RESET / ARM."
         if not h.check.valid(self.path) or violations(h.check.box, h.check.limits):
             return "Original path unverified or outside limits."
         return ""
 
-    def choices(self):
-        self.choice.clear()
-        if self.interrupted and self.job and 0 <= self.requested - self.completed <= 1:
-            for i in range(len(self.job.contours)):
-                state = "Completed" if i < self.completed else "Interrupted" if i < self.requested else "Pending"
-                self.choice.addItem(f"Contour {self.job.first+i} • {state}", i)
-                if i < self.completed:
-                    self.choice.model().item(i).setEnabled(False)
-            self.choice.setCurrentIndex(self.completed if self.completed < self.choice.count() else -1)
-
     def recover(self):
-        self.s.poll()
-        i = self.choice.currentData()
-        if self.blocked() or i is None or i < self.completed:
+        try:
+            self.s.poll()
+        except linuxcnc.error:
+            self.job = None
+            self.h._message("Recovery unavailable — controller connection lost")
+            return
+        reason = self.blocked()
+        if reason:
+            self.h._message(reason)
             return
         if not self.originals() or not self.h.check.valid(self.path, verify=True):
             self.h._message("Recovery refused — original file changed")
             return
-        job = Job("Recovery", self.job.contours[i:], self.job.feed, self.job.wcs, self.job.first+i)
+        # Count actual P0 request edges, never interpreter read-ahead or a late return.
+        i = self.requested
+        job = replace(self.job, name="Recovery", contours=self.job.contours[i:], first=self.job.first+i)
         try:
             self.pending = self.h._load_job(job, self.h.active_profile_id)
         except ValueError as exc:
@@ -136,25 +142,25 @@ class Jobs:
             return
         self.h.history.record(f"Recovery program loaded from contour {job.first}")
         self.h.w.mainTabs.setCurrentIndex(0)
-        self.h._message(f"Recovery from contour {job.first} — verify preview, limits, feed and torch mode")
+        self.h._message(f"Recovery from contour {job.first} — verify preview, then CYCLE START")
 
     def counts(self):
         return tuple(self.pin(k+"-count") for k in ("request", "ready", "return"))
 
     def start(self):
-        self.parents = self.parents + (self.path,) if self.pending == self.h.loaded_program else ()
+        self.parents = self.parents + ((self.path, self.signature),) if self.pending == self.h.loaded_program else ()
         self.pending = ""
-        self.choice.clear()
+        self.next_label.clear()
         self.path = self.h.loaded_program
         self.origin = setup(self.s)
         self.signature = self.h.check.hash
         self.nominal = self.h.w.nominalProgramFeed.value()
         self.profile = self.h._active_profile()
         self.profile = self.profile.copy() if self.profile else None
-        self.job = None
+        self.job = self.h.check.posted
         metadata = self.h.generated.get(self.path)
-        if metadata and metadata[2] == self.signature:
-            self.job = metadata[0]
+        if metadata:
+            self.job = metadata[0] if metadata[2] == self.signature else None
         self.live = self.pin("torch-enabled")
         self.plan = self.estimate()
         self.base = self.counts()
@@ -184,6 +190,9 @@ class Jobs:
         return c.box, feeds, rapids, cycles, total
 
     def tick(self):
+        if self.job and (self.s.task_state != linuxcnc.STATE_ON or not all(self.s.homed[:2])
+                         or not self.pin("status-interlock")):
+            self.job = None
         if self.active:
             s = self.s
             now = time.monotonic()
@@ -212,13 +221,17 @@ class Jobs:
                 else:
                     self.h.history.record("Program completed" if self.live else "Dry run completed")
                 self.active = False
-                self.choices()
-        self.h.w.recovery.setEnabled(bool(self.choice.count() and self.choice.currentIndex() >= 0))
+        reason = self.blocked()
+        self.h.w.recovery.setEnabled(not reason)
         if self.h.w.mainTabs.currentIndex() == self.index:
-            reason = self.blocked()
-            self.reason.setText(reason or "Verify the part. Select the first contour to include. All following contours will run in order.")
-            self.prepare.setEnabled(not reason and self.choice.currentIndex() >= self.completed)
-            self.choice.setEnabled(not self.active and self.choice.count() > 0)
+            next_id = ""
+            if (self.interrupted and self.job and not self.active
+                    and 0 <= self.completed <= self.requested <= self.completed + 1
+                    and self.requested < len(self.job.contours)):
+                next_id = f"Next contour {self.job.first+self.requested}"
+            self.next_label.setText(next_id)
+            self.reason.setText(reason or "Recovery skips the interrupted contour and loads the remaining path.")
+            self.prepare.setEnabled(not reason)
             self.show_stats()
 
     def show_stats(self):

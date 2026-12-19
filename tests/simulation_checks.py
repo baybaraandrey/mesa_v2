@@ -713,81 +713,98 @@ def recovery():
     yield from mdi("G0 X100 Y100")
     job = shape_job("Bolt pattern", dict(x=100,y=100,hole=14,holes=3,pitch=60,kerf=1,
                                           lead_in=1,lead_out=1,angle=0,feed=1800), "G54")
-    for live in (True, False):
-        original = Path(self._load_job(job, None))
-        yield 650
+    for case in ("pause", "error", "abort", "freecad", "last"):
+        live = case in ("error", "abort")
+        if case == "freecad":
+            yield from load("../postprocessors/examples/freecad/freecad_leads", 2000)
+            original = Path(s.file)
+            target = 1
+        else:
+            original = Path(self._load_job(job, None))
+            yield 650
+            target = 3 if case == "last" else 2
+        source = original.read_bytes()
         yield from start(live)
-        yield from wait(lambda: j.requested == 2 and pin("job-ready") and s.current_vel > 1, 15)
-        click(w.btn_abort)
+        yield from wait(lambda: j.requested == target and pin("job-ready") and s.current_vel > 1, 15)
+        click({"pause": w.btn_pause, "error": w.simError, "abort": w.btn_abort,
+               "last": w.btn_pause, "freecad": w.btn_pause}[case])
         yield from wait(lambda: idle() and not pin("status-cycle-active"))
-        yield 600
-        print("interrupted", live, j.completed, j.requested, j.blocked(), setup(s), s.gcodes)
-        assert j.completed == 1 and j.interrupted and w.recovery.isEnabled()
-        click(w.recovery)
-        yield 300
-        if pin("status-fault"):
-            assert not j.prepare.isEnabled()
-            click(w.phcArm)
-            yield from wait(lambda: pin("status-armed"))
-            yield 300
-            click(w.phcArm)
-            yield 500
-        assert not j.blocked(), j.blocked()
-        assert j.choice.currentData() == 1 and "Interrupted" in j.choice.currentText()
-        assert "Completed" in j.choice.itemText(0) and "Pending" in j.choice.itemText(2)
-        original.write_text(job.program()+"(changed)")
-        j.recover()
-        assert not j.pending
-        original.write_text(job.program())
-        self._activate(self.profiles[0])
-        assert j.blocked()
-        self._select_none()
-        w.nominalProgramFeed.setValue(1700)
-        assert j.blocked()
-        w.nominalProgramFeed.setValue(1800)
-        yield from mdi("G55")
-        assert j.blocked()
-        yield from mdi("G54")
-        yield 500
-        old = self.check.limits
-        self.check.limits = (0, 0, 5, 5)
-        assert j.blocked()
-        self.check.limits = old
+        if case == "error":
+            w.simError.setChecked(False)
+        yield 650
+        print("interrupted", case, j.completed, j.requested, j.blocked(), setup(s), s.gcodes)
+        assert j.completed == target-1 and j.interrupted and not w.recovery.isEnabled()
+        if live:
+            yield from wait(w.torch.isEnabled)
+            click(w.torch)
+            yield from wait(lambda: pin("torch-enabled"))
+        yield from wait(w.phcArm.isEnabled)
+        click(w.phcArm)
+        yield from wait(lambda: pin("status-armed"))
         yield 350
-        assert not j.blocked(), (j.blocked(), w.bounds.text())
-        before, count = s.actual_position[:2], pulses()
-        self.notice_until = 0
-        yield 200
-        capture("_recovery")
-        click(j.prepare)
+        if case == "last":
+            assert "No whole contours" in j.blocked() and not w.recovery.isEnabled()
+            j.recover()
+            assert not j.pending and idle() and s.file == str(original)
+            continue
+        assert not j.blocked(), j.blocked()
+        assert w.recovery.isEnabled()
+        if case == "pause":
+            original.write_text(job.program()+"(changed)")
+            j.recover()
+            assert not j.pending
+            original.write_bytes(source)
+            self._activate(self.profiles[0])
+            assert j.blocked()
+            self._select_none()
+            w.nominalProgramFeed.setValue(1700)
+            assert j.blocked()
+            w.nominalProgramFeed.setValue(1800)
+            yield from mdi("G55")
+            assert j.blocked()
+            yield from mdi("G54")
+            yield 500
+            old = self.check.limits
+            self.check.limits = (0, 0, 5, 5)
+            assert j.blocked()
+            self.check.limits = old
+            yield 350
+            assert not j.blocked(), (j.blocked(), w.bounds.text())
+        before, count, requests = s.actual_position[:2], pulses(), j.counts()[0]
+        click(w.recovery)
         yield 750
         print("prepared", j.pending, w.bounds.text())
         assert s.file == j.pending and s.file != str(original) and self.check.valid(s.file)
-        assert idle() and before == s.actual_position[:2] and pulses() == count
-        assert not pin("status-armed") and not pin("torch-enabled")
-        assert original.read_text() == job.program()
-        assert self.generated[s.file][0].contours == job.contours[1:]
-        self._activate(self.profiles[0])
-        yield 300
-        assert not j.allowed()
-        self._select_none()
-        yield 350
-        original.write_text("M2")
-        assert not j.allowed(verify=True)
-        original.write_text(job.program())
-        yield from start(live)
-        for n, contour in enumerate(job.contours[1:], 1):
-            yield from wait(lambda: j.requested == n and (pin("status-cycle-start") or pin("dry-cycle-start")))
-            assert not pin("job-ready") and s.current_vel < .01
-            for v, goal in zip(s.actual_position, contour[0].split()[1:]):
-                near(v, float(goal[1:]))
-            assert {170,210,400,490,540,610,900,911,940}.issubset(s.gcodes), s.gcodes
-            near(pin("reference-velocity"), 30)
-            yield from wait(lambda: pin("job-ready"))
-        yield from wait(idle)
+        assert idle() and before == s.actual_position[:2] and pulses() == count and j.counts()[0] == requests
+        assert pin("status-armed") and pin("torch-enabled") == live
+        assert original.read_bytes() == source
+        child = self.generated[s.file][0]
+        assert child.first == target+1 and child.contours == j.job.contours[target:]
+        assert child.program().count("M64 P0") == 1
+        assert not w.recovery.isEnabled()
+        if case == "pause":
+            self._activate(self.profiles[0])
+            yield 300
+            assert not j.allowed()
+            self._select_none()
+            yield 350
+            original.write_text("M2")
+            assert not j.allowed(verify=True)
+            original.write_bytes(source)
+        yield from wait(w.btn_run.isEnabled)
+        click(w.btn_run)
+        yield from wait(lambda: j.requested == 1 and (pin("status-cycle-start") or pin("dry-cycle-start")))
+        assert not pin("job-ready") and s.current_vel < .01
+        rapid = next(line for line in child.program().splitlines() if line.startswith("G0 "))
+        for v, goal in zip(s.actual_position, rapid.split()[1:]):
+            near(v, float(goal[1:]))
+        assert {170,210,400,490,540,610,900,911,940}.issubset(s.gcodes), s.gcodes
+        near(pin("reference-velocity"), child.feed/60)
+        yield from wait(lambda: pin("job-ready"))
+        yield from wait(idle, 15)
         yield 500
-        assert j.completed == 2 and not j.interrupted and pulses() - count == (2 if live else 0)
-        print("recovered", live, j.completed, pulses())
+        assert j.completed == 1 and not j.interrupted and pulses() - count == int(live)
+        print("recovered", case, child.first, j.completed, pulses())
 
 
 def dryfaults():

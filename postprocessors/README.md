@@ -65,7 +65,9 @@ geometry. Direction, order and feed still need to be chosen in CAM.
 3. Test with Torch Disabled. Verify the dry handshake, zero live starts
    and completed count. Deliberately enable the simulated torch, arm and
    repeat. Verify waits, path and absence of motion after a fault. External
-   job markers do not authorize recovery. Re-post reviewed remaining paths.
+   job markers alone cannot authorize [recovery](../docs/contour-recovery.md).
+   In simulation, rearm and press RECOVERY for a verified Mesa post.
+   Check the remaining path before the separate CYCLE START.
 4. Hardware use remains blocked. Follow the [commissioning gates](../docs/commissioning.md)
    before physical operation, including independent dry isolation,
    clearance, safety circuits, I/O polarity, drives, scaling, feedback,

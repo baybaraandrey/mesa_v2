@@ -1,6 +1,17 @@
 """Standalone metric XY jobs. Keep the full contour list for controlled restarts."""
 from dataclasses import dataclass
 import math
+import re
+
+
+def _phc_blocks(contour):
+    """One shared template for generated jobs and checking posted contours."""
+    n = 100 + 2 * contour
+    start = ["M64 P0", "M66 P0 L3 Q30", f"o{n} if [#5399 EQ -1]", " M65 P0",
+             " (abort, Ready timeout)", f"o{n} endif"]
+    end = ["M66 P0 L0", "M65 P0", "M66 P2 L3 Q10", f"o{n+1} if [#5399 EQ -1]",
+           " (abort, Retract timeout)", f"o{n+1} endif"]
+    return start, end
 
 
 @dataclass(frozen=True)
@@ -18,12 +29,70 @@ class Job:
                  "M48", f"F{self.feed:.3f}"]
         for i, moves in enumerate(self.contours, self.first):
             start, *cut = moves
-            n = 100 + i * 2
-            lines.extend((f"(MESA CONTOUR {i})", start, "M64 P0", "M66 P0 L3 Q30",
-                          f"o{n} if [#5399 EQ -1]", " M65 P0", " (abort, Ready timeout)",
-                          f"o{n} endif", *cut, "M66 P0 L0", "M65 P0", "M66 P2 L3 Q10",
-                          f"o{n+1} if [#5399 EQ -1]", " (abort, Retract timeout)", f"o{n+1} endif"))
+            request, release = _phc_blocks(i)
+            lines.extend((f"(MESA CONTOUR {i})", start, *request, *cut, *release))
         return "\n".join(lines + ["M2", ""])
+
+
+@dataclass(frozen=True)
+class PostedJob(Job):
+    """Keep the original post header, traverses, feeds, leads and guards verbatim."""
+    header: tuple = ()
+
+    def program(self):
+        return "\n".join((*self.header, *self.contours, "M65 P0", "M65 P1", "M2", ""))
+
+
+def posted_job(text):
+    """Recognize only the standalone Mesa XY posts. LinuxCNC checks the geometry."""
+    lines = text.splitlines()
+    if not lines or lines[0] != "(MESA V2 XY 1)" or lines[-3:] != ["M65 P0", "M65 P1", "M2"]:
+        return None
+    i = 1
+    metadata = re.compile(r"\((?:MACHINE:|POST[: ]|GCODE CONTRACT:|NOMINAL |PART |KERF )[^(),]*\)")
+    while metadata.fullmatch(lines[i]):
+        i += 1
+    modes = ["G21 G17 G40 G49 G80 G90 G91.1 G94 G61 G54", "M65 P0", "M65 P1", "M48"]
+    if lines[i:i+len(modes)] != modes:
+        return None
+    i += len(modes)
+    if not re.fullmatch(r"F\d+(?:\.\d+)?", lines[i]):
+        return None
+    feed = float(lines[i][1:])
+    if not 0 < feed <= 6000:
+        return None
+    i += 1
+    header = tuple(lines[:i])
+    num = r"-?\d+(?:\.\d+)?"
+    point = rf" X{num} Y{num}"
+    rapid = re.compile("G0" + point)
+    move = re.compile(rf"(?:G1{point}|G[23]{point} I{num} J{num})(?: F(\d+(?:\.\d+)?))?")
+    blocks = []
+    while i < len(lines)-3:
+        start = i
+        # Intermediate traverses belong to the following approach.
+        while rapid.fullmatch(lines[i]):
+            i += 1
+        cid = len(blocks) + 1
+        if lines[i] != f"(MESA CONTOUR {cid})" or not rapid.fullmatch(lines[i+1]):
+            return None
+        i += 2
+        request, release = _phc_blocks(cid)
+        if lines[i:i+len(request)] != request:
+            return None
+        i += len(request)
+        first_cut = i
+        while (m := move.fullmatch(lines[i])):
+            if (i == first_cut and not m[1]) or (m[1] and not 0 < float(m[1]) <= 6000):
+                return None
+            i += 1
+        if i == first_cut or lines[i:i+len(release)] != release:
+            return None
+        i += len(release)
+        blocks.append("\n".join(lines[start:i]))
+    if blocks and i == len(lines)-3:
+        return PostedJob("CAM", tuple(blocks), feed, "G54", header=header)
+    return None
 
 
 def xy(x, y):

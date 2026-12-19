@@ -139,8 +139,8 @@ No third-party post source was incorporated.
 | cam | After ZERO XY at machine (10,10), the SheetCam centerline and Fusion mock previews both measured X20–60, Y20–40 and 151.413 mm feed. Frame returned to (20,20) without ignition. Both jobs completed two requests, Ready signals and returns per mode. Each dry run produced zero physical-equivalent starts and each enabled run two. A 5900 mm shift blocked the long job. |
 | Feed and hold | A temporary simulation preset of 1500 over 2000 produced 75%. The 400 mm line ran at 25 then 12.5 mm/s. Manual 60% produced 20 mm/s and hold, restoring 75% released hold at 25 mm/s. At the slower feature hold asserted again. Reference remained 25 mm/s. |
 | camabort | Shortening Q to 0.2 s in temporary copies reached the active Ready and Retract timeout errors on the 2.9.4 interpreter. Both stopped at (35,20) without a second request. |
-| camfaults | Normal Q30/Q10 and unchanged HAL passed pause, abort, Error, Ready loss, stale and missing Ready, stale, early and missing return, invalid reference, Machine OFF, E-stop and communication loss. Each stopped after one request. No external job was eligible for recovery. |
-| recovery | Internal three-hole interruption and deliberate restart from the second hole passed in enabled and dry simulation. External files remain excluded even with valid contour IDs. |
+| camfaults | Normal Q30/Q10 and unchanged HAL passed pause, abort, Error, Ready loss, stale and missing Ready, stale, early and missing return, invalid reference, Machine OFF, E-stop and communication loss. Each stopped after one request. Recovery was unavailable during the fault. |
+| recovery | In isolated simulation, pause, Error and Abort during hole 2 loaded only hole 3 after rearm. A FreeCAD pause during contour 1 loaded contour 2. Motion and request counters stayed unchanged until separate Start. |
 | Layout | 72 fixed controls at both 1366×768 and 1920×1080, zero displacement. |
 
 Some runs logged task-loop latency excursions and the recovery run logged

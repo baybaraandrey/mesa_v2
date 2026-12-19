@@ -56,6 +56,6 @@ Transfer the completed .ngc file into nc_files under a new name. Verify G54, ZER
 
 ## Contour recovery and troubleshooting
 
-External CAM jobs cannot use PREPARE + PREVIEW. See [Contour Recovery](contour-recovery.md). After interruption inspect the work and post the remaining complete contours as a new job. Recheck registration, partial cuts, approach and all start conditions. Never start from an arbitrary line.
+After checking the stop and rearming, use [RECOVERY](contour-recovery.md) in simulation to load the next unrequested contour of a verified Mesa XY post. For other files, inspect the work and post the remaining contours separately.
 
 If posting fails, discard the output. Check plasma tool, operation, fixture, compensation, nominal feed and path rules. If the preview is unverified, check active G54 and units, then regenerate. If Ready or return times out, stop and follow [PHC diagnostics](phc-interface.md). Never remove a wait or retry automatically.

@@ -1,22 +1,20 @@
-# Recover an interrupted contour
+# Recover at the next whole contour
 
-**Simulation only.** Use this workflow to prepare a new program after stopping a generated job. First inspect the part, remaining scrap, supports, plate position and proposed approach. An interrupted contour may already have been cut in part. Repeating a lead or piercing near a kerf needs process review.
+**Simulation only.** If the program stops during contour 2, **RECOVERY** loads contour 3 and everything after it. Contour 2 stays unfinished. If the stop happens between contours 2 and 3, recovery also starts at 3.
 
-## Establish a safe stop
+1. Check the cause of the error or pause. Wait for the program to stop and the torch to clear. Resolve any [PHC fault or clearance warning](phc-interface.md). Inspect the unfinished cut, loose pieces, plate position and approach. A missing inner cut may make the next outer cut unsuitable.
+2. Restore the original torch mode, then press **RESET / ARM**. Torch Enable can drop after an interruption. Re-enable it deliberately before arming if the interrupted simulation used it.
+3. Press **RECOVERY** on MAIN. The remaining program loads directly. JOBS shows the next contour or the reason recovery is unavailable. There is no contour selection step.
+4. Check the preview, **WITHIN LIMITS**, feed and clearance. Press **CYCLE START** to run the remaining contours. Recovery alone never moves the machine or starts the torch.
 
-1. Use **CYCLE STOP**. Verify idle, CycleStart off, Ready low, Error clear, Interlock valid, adequate retraction and no arc. Resolve any [PHC fault or clearance warning](phc-interface.md). Acknowledging clearance cannot move the lifter.
-2. Verify position, home, original work offsets, original file, [material](materials.md) and nominal feed. Keep the torch disabled. If a corrected fault is still latched, deliberately RESET / ARM while disabled to acknowledge it, then **DISARM**. The preparation step requires disarmed status.
-3. Open **RECOVERY** on MAIN or **JOBS**. Completed sequences are unavailable. Inspect the interrupted and pending contour numbers. Choose the first complete contour to include. Choosing a later contour skips earlier ones. Check any skipped work independently.
-4. Press **PREPARE + PREVIEW**. The original remains intact. A new temporary program starts at the chosen lead and includes every subsequent contour in order. This step issues no motion, arm or torch command.
-5. Confirm **WITHIN LIMITS**, path, approach, profile, FEED and RAPID. The original material preset is reapplied when loading. Verify manual overrides again. Check the mode. Use **RESET / ARM** followed by **CYCLE START** deliberately. A dry recovery remains a simulation. A successful dry run does not enable the torch.
+## How the next contour is chosen
 
-At Start the program sets metric absolute XY, G17, incremental I/J, G94, G40, G49, G80, G61, fixture, M48 and nominal F. A rapid reaches the start with CycleStart off. Every contour then requires the full Ready and return handshake. There is no resume or arbitrary line entry.
+The screen counts actual P0 request edges from the start of this run. A contour is skipped once requested, even if the stop happened while waiting for Ready. A request cannot prove a successful cut. Check all skipped work. If no contour was requested, recovery begins at the first one. Once the last contour was requested there is nothing left to load.
 
-## When recovery is blocked
+The original file stays unchanged. The temporary program includes the remaining approaches, full contours, Ready and return waits, and timeout guards. A second interruption uses the same rule on the remaining program. There is no automatic restart, arbitrary line entry or mid-cut resume.
 
-- Only the most recent interrupted run of a job created by this running screen has trusted geometry. Keep the source loaded. Starting another job replaces that record. Saved files reopened later, external CAM, missing files and edits cannot supply trusted restart data.
-- A changed hash, coordinate system, origin, nominal speed or active material blocks recovery. Restore and independently verify the setup. A rehome does not prove the plate stayed in place.
-- Rotation, G52/G92, XY tool offsets, active cutter compensation, unverified paths, unsafe feedback, unresolved faults and ambiguous progress are unsupported. A file containing M64/M65 or numbered comments alone never qualifies.
-- Preview and execution each require bounds validation. A rejected recovery cannot be made safe by ignoring a warning. Inspect the source or regenerate a complete verified job.
+## When the button is disabled
 
-Simulate three bolt holes and interrupt the second during feed. Expect completed, interrupted and pending states. Prepare from 2 and confirm the first approach is to hole 2, then 3. Repeat in dry mode and watch the physical-equivalent output remain low. Physical recovery stays disabled until independent ignition isolation, arc absence, clearance, material retention, registration, restart process and all [commissioning gates](commissioning.md) are proven.
+Use the current session's interrupted generated job or a supported metric G54 Mesa V2 post file, including FreeCAD. Keep the original file, work origin, nominal feed, material and mode unchanged. Recovery requires homing, idle status, clearance, rearming and verified native preview bounds. Lost reference or controller connection, ambiguous counts, unsupported files, rotation, G52/G92, XY tool offsets or compensation prevent recovery. For unsupported jobs, post a separately reviewed remaining program.
+
+Physical recovery remains unavailable under the existing [commissioning gates](commissioning.md).

@@ -343,7 +343,7 @@ class HandlerClass:
         self.job_bar.addWidget(w.singleCut)
         w.recovery = QtWidgets.QPushButton("RECOVERY")
         w.recovery.setFixedHeight(44)
-        w.recovery.clicked.connect(self.jobs.open_recovery)
+        w.recovery.clicked.connect(self.jobs.recover)
         self.job_bar.addWidget(w.recovery)
         for button in (w.frameButton, w.singleCut, w.recovery):
             button.setMinimumWidth(98)
@@ -459,7 +459,11 @@ class HandlerClass:
         return True
 
     def _load_job(self, job, profile):
-        if not self._can_prepare():
+        if job.name == "Recovery":
+            reason = self.jobs.blocked()
+            if reason:
+                raise ValueError(reason)
+        elif not self._can_prepare():
             raise ValueError("Stop, home, resolve faults and disarm before preparing a job")
         try:
             path = Path(self.job_dir.name) / f"{job.name}_{len(self.generated)+1}.ngc"
@@ -565,8 +569,9 @@ class HandlerClass:
         filename = filename or ""
         if filename == self.loaded_program and not native_event:
             return
-        if filename and filename != self.loaded_program and self._materials_idle():
-            generated = self.generated.get(filename)
+        generated = self.generated.get(filename)
+        recovery = generated and generated[0].name == "Recovery"
+        if filename and filename != self.loaded_program and not recovery and self._materials_idle():
             # A generated job supplies its own F without changing the operator's preference.
             with QtCore.QSignalBlocker(self.w.nominalProgramFeed):
                 self.w.nominalProgramFeed.setValue(generated[0].feed if generated else self.last_nominal)
@@ -758,6 +763,8 @@ class HandlerClass:
         try:
             STATUS.stat.poll()
         except linuxcnc.error:
+            self.jobs.job = None
+            self.w.recovery.setEnabled(False)
             return
         stat = STATUS.stat
         if self.frame_mode is not None:
@@ -944,7 +951,7 @@ class HandlerClass:
         self.refresh_timer.stop()
         self._job_widgets = {
             "jobFilename": self.jobs.values[0], "progress": self.jobs.values[-1],
-            "contour": self.jobs.choice, "prepare": self.jobs.prepare,
+            "contour": self.jobs.next_label, "prepare": self.jobs.prepare,
             "severity": self.history.filter, "history": self.history.view,
         }
         self._geometry_baseline = self._geometry_snapshot()

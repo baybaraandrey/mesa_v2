@@ -47,4 +47,4 @@ The large DRO shows **work** X/Y in active display units. The preview overlay an
 
 The strip under the graphics holds FRAME, SINGLE CUT, RECOVERY and the torch selector. The line below shows the overall machine envelope or the reason verification failed. Follow [Bounds and Torch](job-safety.md) before every job. DISARM cancels an idle arm. Disabling a live torch interrupts the job.
 
-Use [Make Parts](making-parts.md) to prepare a straight cut or a conversational shape. The sheet view is offline. LOAD MAIN opens the native QtVCP preview for machine checks. Use [JOBS](job-monitor.md) for estimates, counters and history. The PHC Recovery lamp concerns clearance. The separate [RECOVERY button](contour-recovery.md) opens the whole-contour workflow.
+Use [Make Parts](making-parts.md) to prepare a straight cut or a conversational shape. The sheet view is offline. LOAD MAIN opens the native QtVCP preview for machine checks. Use [JOBS](job-monitor.md) for estimates, counters and history. The PHC Recovery lamp concerns clearance. The separate [RECOVERY button](contour-recovery.md) loads the next whole contour after rearming. CYCLE START remains separate.
