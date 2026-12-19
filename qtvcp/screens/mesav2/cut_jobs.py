@@ -62,7 +62,7 @@ SHAPES = {
 }
 
 
-def shape_job(shape, values, wcs):
+def shape_job(shape, values, wcs, receive=None):
     """Closed convex centerlines. Each primitive starts at the lower edge."""
     v = values
     keys = SHAPES[shape].split()
@@ -101,6 +101,8 @@ def shape_job(shape, values, wcs):
         moves = ["G0 " + xy(*lead(v["lead_in"], -1))]
         if v["lead_in"]:
             moves.append("G1 " + xy(*pos))
+        first = complex(*pos)
+        geometry = []
         for end, arc_center in segments:
             target = point(*end)
             if arc_center is None:
@@ -111,7 +113,10 @@ def shape_job(shape, values, wcs):
                 cx, cy = point(*arc_center)
                 code = "G3" if inside else "G2"
                 moves.append(f"{code} {xy(*target)} I{cx-pos[0]:.6f} J{cy-pos[1]:.6f}")
+            geometry.append((complex(*target), None if arc_center is None else complex(cx,cy), inside))
             pos = target
+        if receive:
+            receive(first, tuple(geometry), inside)
         if v["lead_out"]:
             moves.append("G1 " + xy(*lead(v["lead_out"], 1)))
         contours.append(tuple(moves))

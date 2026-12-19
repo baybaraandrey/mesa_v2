@@ -232,3 +232,11 @@ QTextBrowser { border: 1px solid #ffee06; border-radius: 4px; font-size: 11pt; }
 #referenceSource { background: black; font: 10pt "DejaVu Sans Mono"; padding: 6px; }
 QLabel[invalidPath="true"] { color: #ffb347; }
 QPushButton[live="true"] { color: black; background: #ff6500; }
+#mdiHistory::item, #shapeList::item { min-height: 34px; padding-left: 6px; }
+#mdiHistory::item:selected, #shapeList::item:selected { background: #ffee06; color: #16160e; }
+#dimensionForm QDoubleSpinBox { min-height: 30px; }
+#dimensionForm QDoubleSpinBox:focus, #dimensionForm QLineEdit:focus { border-color: #63e2e1; color: #63e2e1; }
+#dimensionForm QDoubleSpinBox::up-button, #dimensionForm QDoubleSpinBox::down-button {
+    background: #36362e;
+    border: 1px solid #777648;
+}

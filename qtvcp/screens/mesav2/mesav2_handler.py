@@ -23,6 +23,8 @@ from cut_forms import single_dialog, Conversation
 from event_history import History
 from job_info import Jobs
 from mesa_reference import Reference
+from mdi_entry import Entry
+from touch_mode import TouchMode, file_name
 
 
 STATUS = Status()
@@ -53,7 +55,16 @@ class MaterialDialog(QtWidgets.QDialog):
         values = values or {}
         self.setWindowTitle("Mesa V2 material profile")
         self.setMinimumWidth(560)
-        form = QtWidgets.QFormLayout(self)
+        touch = parent is not None and parent.property("touchMode")
+        if touch:
+            box = QtWidgets.QVBoxLayout(self)
+            scroll = QtWidgets.QScrollArea()
+            scroll.setWidgetResizable(True)
+            fields = QtWidgets.QWidget()
+            scroll.setWidget(fields)
+            box.addWidget(scroll)
+            self.resize(570, 575)
+        form = QtWidgets.QFormLayout(fields if touch else self)
         form.setFieldGrowthPolicy(QtWidgets.QFormLayout.AllNonFixedFieldsGrow)
         self.controls = {}
         for key, label, kind in PROFILE_FIELDS:
@@ -74,7 +85,10 @@ class MaterialDialog(QtWidgets.QDialog):
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
-        form.addRow(buttons)
+        if touch:
+            box.addWidget(buttons)
+        else:
+            form.addRow(buttons)
 
     def result_profile(self):
         result = {}
@@ -175,9 +189,11 @@ class HandlerClass:
         print("Mesa V2 QtVCP handler initialized")
         self._connect_controls()
         self._configure_screen()
+        self.touch_ui = TouchMode(self)
         self._load_profiles()
         self._apply_reference_velocity()
         STATUS.connect("file-loaded", self._file_loaded)
+        STATUS.connect("error", lambda _status, kind, text: self._message(f"{kind}: {text}"))
         STATUS.connect("state-off", lambda *_: self._stop_all_jogs())
         STATUS.connect("state-estop", lambda *_: self._stop_all_jogs())
         QtWidgets.QApplication.instance().applicationStateChanged.connect(
@@ -202,12 +218,14 @@ class HandlerClass:
             self.geometry_timer.start(1000)
 
     def closing_cleanup__(self):
+        self.touch_ui.close()
         self._stop_all_jogs()
         for name in self.OUTPUT_PINS:
             self.pins[name].set(False)
 
         self.pins["torch-disable"].set(True)
 
+        self.conversation.shutdown()
         self.history.close()
 
         # QtVCP may exit before Python runs TemporaryDirectory finalizers.
@@ -296,13 +314,14 @@ class HandlerClass:
         self.preview_only = None
         self.conversation = Conversation(self)
         self.conversation_index = w.mainTabs.addTab("CONVERSATIONAL")
-        w.leftPages.addWidget(QtWidgets.QWidget())
+        w.leftPages.addWidget(self.conversation.canvas)
         w.rightPages.addWidget(self.conversation)
         self.jobs = Jobs(self, STATUS.stat, INFO.INI)
         self.history = History(self, PROJECT_ROOT, STATUS.stat)
         self.reference = Reference(w, PROJECT_ROOT)
-        w.mainTabs.currentChanged.connect(
-            lambda i: w.leftPages.setCurrentIndex(0 if i == self.conversation_index else i))
+        self.mdi = Entry(w, INFO.MDI_HISTORY_PATH, self._dispatch_mdi, self._message,
+                         lambda: self.reference.open_page("operator-manual.md"))
+        w.mainTabs.currentChanged.connect(w.leftPages.setCurrentIndex)
         w.mainTabs.currentChanged.connect(w.rightPages.setCurrentIndex)
         self.job_bar = QtWidgets.QHBoxLayout()
         w.centerLayout.addLayout(self.job_bar)
@@ -417,6 +436,28 @@ class HandlerClass:
             raise ValueError(error)
         self._load_job(job, profile)
 
+    def _dispatch_mdi(self, text):
+        stat = STATUS.stat
+        try:
+            stat.poll()
+            if (stat.task_state != linuxcnc.STATE_ON or not stat.joints
+                    or not all(stat.homed[:stat.joints]) or self.touch or not self._stationary()):
+                self._message("MDI unavailable • machine must be on, homed and idle")
+                return False
+            if ACTION.CALL_MDI(text + "\n") == -1:
+                self._message("MDI rejected by QtVCP")
+                return False
+        except (linuxcnc.error, ValueError) as exc:
+            self._message("MDI rejected • " + str(exc))
+            return False
+        if "g10" in text.lower():
+            try:
+                linuxcnc.command().task_plan_synch()
+                ACTION.RELOAD_DISPLAY()
+            except linuxcnc.error as exc:
+                self._message("MDI sent • preview refresh failed • " + str(exc))
+        return True
+
     def _load_job(self, job, profile):
         if not self._can_prepare():
             raise ValueError("Stop, home, resolve faults and disarm before preparing a job")
@@ -511,7 +552,7 @@ class HandlerClass:
         if STATUS.stat.interp_state != linuxcnc.INTERP_IDLE:
             self._message("Cannot load a program while the interpreter is active")
             return
-        filename, _ = QtWidgets.QFileDialog.getOpenFileName(
+        filename, _ = file_name(
             self.w, "Load G-code", str(PROJECT_ROOT / "nc_files"), "G-code (*.ngc *.nc *.tap);;All files (*)"
         )
         if filename and self._materials_idle():
@@ -750,7 +791,7 @@ class HandlerClass:
         self.w.btn_load.setEnabled(stopped)
         self.w.reloadProgram.setEnabled(stopped and bool(self.loaded_program))
         self.w.btn_home.setEnabled(machine_on and stopped)
-        self.w.mdiLine.setEnabled(machine_on and homed and stopped)
+        self.mdi.execute.setEnabled(machine_on and homed and stopped)
         if stopped and self.loaded_program and self.check.origin != setup(stat):
             self.check.origin = setup(stat)
             self.check.problem = "UNVERIFIED — offset changed"
@@ -766,9 +807,7 @@ class HandlerClass:
             valid = False
         self.w.bounds.setText(bounds)
         self._set_property(self.w.bounds, "invalidPath", not valid)
-        self.conversation.buttons[0].setEnabled(self._can_prepare())
-        for button in self.conversation.buttons[1:]:
-            button.setEnabled(bool(self.conversation.valid()))
+        self.conversation.update_access(self._can_prepare())
         self.w.btn_run.setEnabled(self.preview_only != self.loaded_program and valid and self.jobs.allowed() and machine_on and homed and stopped and bool(self.loaded_program)
                                   and bool(self._pin("status-cut-permitted")) and not fault and not recovery)
         self.w.btn_pause.setEnabled(not idle and stat.task_mode == linuxcnc.MODE_AUTO and not stat.paused)
@@ -860,6 +899,8 @@ class HandlerClass:
             message = "PHC DISARMED — press Reset / Arm when ready"
         self.w.faultMessage.setToolTip(message)
         self.w.faultMessage.setText(message)
+        if (fault or recovery) and not self.w.faultMessage.property("fault"):
+            self.touch_ui.interrupt()
         self._set_property(self.w.faultMessage, "fault", fault or recovery)
         self._set_property(self.w.faultMessage, "ready", armed and not fault)
         self.w.clearanceAck.setEnabled(recovery and STATUS.stat.interp_state == linuxcnc.INTERP_IDLE)
@@ -1008,13 +1049,15 @@ class HandlerClass:
         if error:
             kind, text = error
             entry = f"{kind}: {text}"
-            if entry != self._last_error:
+            if entry != self._last_error or time.monotonic() >= self.notice_until:
                 timeout = "timeout" in entry.lower()
                 if not timeout or not (self._pin("phc-startup-timeout") or self._pin("phc-retract-timeout")):
                     self.history.record(entry, True, cycle=timeout)
                 self._message(entry)
 
     def _message(self, text):
+        if hasattr(self, "touch_ui") and self.touch_ui.enabled:
+            self.touch_ui.interrupt()
         self.w.errorLog.appendPlainText(text)
         self._last_error = text
         self.notice_until = time.monotonic() + 5

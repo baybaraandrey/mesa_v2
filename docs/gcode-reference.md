@@ -23,7 +23,7 @@ Target LinuxCNC 2.9 XY. Use the [G-code manual](https://linuxcnc.org/docs/2.9/ht
 
 ## Process interface
 
-M64 sets and M65 clears an immediate digital output. P0 requests CycleStart, P1 requests manual CornerHold. P1 off leaves automatic hold effective. Motion may blend differently around immediate I/O. M66 reads a separate digital input namespace.
+M64 sets and M65 clears an immediate digital output. P0 requests CycleStart, P1 requests manual CornerHold. P1 off leaves GUI and automatic hold requests effective. [Machine I/O](machine-io.md) traces the logic. Motion may blend differently around immediate I/O. M66 reads a separate digital input namespace.
 
 - M66 P0 reads job-ready, selected from qualified physical Ready or the isolated dry response. See [Bounds and Torch](job-safety.md).
 - M66 P1 reads raw Error.

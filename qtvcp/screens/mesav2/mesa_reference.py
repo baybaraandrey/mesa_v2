@@ -1,16 +1,20 @@
 """Read-only local library. No controller, HAL or program loader access."""
 
 from pathlib import Path
+from machine_guide import Index, Route
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 
 SECTIONS = (
+    ("Machine I/O", "machine-io.md"),
     ("Overview", "index.md"),
     ("Quick Start", "quick-start.md"),
+    ("Touch mode", "touch-mode.md"),
     ("Operator Manual", "operator-manual.md"),
     ("Bounds and Torch", "job-safety.md"),
     ("Make Parts", "making-parts.md"),
+    ("Shape gallery", "shapes-patterns.md"),
     ("Jobs & History", "job-monitor.md"),
     ("Contour Recovery", "contour-recovery.md"),
     ("Architecture", "architecture.md"),
@@ -27,6 +31,7 @@ SECTIONS = (
     ("Commissioning", "commissioning.md"),
     ("Original Manuals", "manuals/README.md"),
     ("Audit & Tests", "audit.md"),
+    ("Screen checks", "operator-upgrade.md"),
 )
 
 
@@ -47,6 +52,8 @@ def manuals(root):
 class Reference:
     def __init__(self, w, root):
         self.root = root
+        self.w = w
+        self.index = Index(root)
         self.files = manuals(root)
         self.pages = [path for _, path in SECTIONS]
         self.menu = QtWidgets.QListWidget()
@@ -83,6 +90,7 @@ class Reference:
         layout.addWidget(self.menu, 0, 0, 3, 1)
         title = QtWidgets.QLabel("  SOURCE   /   READ ONLY")
         title.setObjectName("sourceTitle")
+        title.setFixedHeight(30)
         layout.addWidget(title, 0, 1)
         layout.addWidget(self.examples, 1, 1)
         layout.addWidget(self.source, 2, 1)
@@ -96,11 +104,61 @@ class Reference:
         column.addWidget(self.reader, 1, 0, 1, 2)
         for control in (find, self.search, self.examples):
             control.setMinimumHeight(38)
+        self.results = QtWidgets.QListWidget()
+        self.results.setObjectName("shapeList")
+        self.results.currentRowChanged.connect(self.card)
+        self.route_panel = QtWidgets.QWidget()
+        route_layout = QtWidgets.QVBoxLayout(self.route_panel)
+        route_layout.setContentsMargins(0,0,0,0)
+        route_layout.addWidget(self.results,1)
+        self.diagram = QtWidgets.QTextBrowser()
+        self.diagram.setOpenLinks(False)
+        route_layout.addWidget(self.diagram,3)
+        self.diagram.hide()
+        layout.addWidget(self.route_panel, 1, 1, 2, 1)
+        self.title = title
         w.leftPages.addWidget(panel)
         w.rightPages.addWidget(page)
-        w.mainTabs.addTab("REFERENCE")
+        self.tab = w.mainTabs.addTab("HELP / MACHINE I/O")
         self.menu.currentRowChanged.connect(self.show)
-        self.menu.setCurrentRow(1)
+        self.menu.setCurrentRow(0)
+        self.search.textChanged.connect(self.filter_routes)
+
+    def open_page(self, path):
+        self.w.mainTabs.setCurrentIndex(self.tab)
+        self.menu.setCurrentRow(self.pages.index(path))
+
+    def lookup(self, text):
+        self.open_page('machine-io.md')
+        self.search.setText(text)
+        self.filter_routes(text)
+
+    def filter_routes(self, text):
+        if self.menu.currentRow()!=0:
+            return
+        self.diagram.hide()
+        self.hits = self.index.search(text)
+        self.results.clear()
+        self.results.addItems([self.index.rows[i][0] for i in self.hits])
+        if text and self.hits:
+            self.results.setCurrentRow(0)
+        elif text:
+            self.reader.setPlainText('No route found • try TB5 13, Motion Ready or a signal name')
+        else:
+            self.reader.setMarkdown(self.read(self.root/'docs/machine-io.md'))
+
+    def card(self, row):
+        if row>=0:
+            value = self.index.rows[self.hits[row]][3]
+            self.diagram.setVisible(isinstance(value,Route))
+            if isinstance(value,Route):
+                from html import escape
+                steps = '<br><span style="color:#ffee06">↓</span><br>'.join(escape(step) for step in value.trace())
+                self.diagram.setHtml('<p align="center" style="color:#63e2e1">'+steps+'</p>')
+                self.reader.setHtml(value.article())
+            else:
+                self.reader.setHtml(value)
+            self.reader.moveCursor(QtGui.QTextCursor.Start)
 
     def example(self, name):
         if self.examples.findText(name) < 0:
@@ -117,6 +175,14 @@ class Reference:
             return f"Unavailable — {exc}"
 
     def show(self, row):
+        self.title.setText('  ROUTES    /    READ ONLY' if not row else '  SOURCE   /   READ ONLY')
+        self.route_panel.setVisible(not row)
+        self.examples.setVisible(bool(row))
+        self.source.setVisible(bool(row))
+        self.search.setPlaceholderText('Search I/O • M65 P0, TB5 13, pin, signal…' if not row else 'Find in this section')
+        self.search.clear()
+        if not row:
+            self.filter_routes('')
         self.reader.setMarkdown(self.read(self.root / "docs" / self.pages[row]))
         # Qt 5 Markdown hardcodes dark blue anchors even on a dark palette.
         doc = self.reader.document()
@@ -136,9 +202,12 @@ class Reference:
                 it += 1
             block = block.next()
         self.reader.moveCursor(QtGui.QTextCursor.Start)
-        self.search.clear()
 
     def find_next(self):
+        if self.menu.currentRow()==0:
+            if self.hits:
+                self.results.setCurrentRow((self.results.currentRow()+1)%len(self.hits))
+            return
         text = self.search.text()
         if text and not self.reader.find(text):
             self.reader.moveCursor(QtGui.QTextCursor.Start)

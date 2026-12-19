@@ -1,0 +1,44 @@
+_amdgpu_device_initialize: amdgpu_query_info(ACCEL_WORKING) failed (-13)
+amdgpu: amdgpu_device_initialize failed.
+Machine configuration file is 'simulation.ini'
+Starting LinuxCNC...
+linuxcnc TPMOD=tpmod HOMEMOD=homemod EMCMOT=motmod
+Note: Using POSIX realtime
+Found file(REL): ./hal/motion.hal
+Found file(REL): ./hal/sim_motion.hal
+Found file(REL): ./hal/phc.hal
+Found file(REL): ./hal/sim_phc.hal
+Mesa V2 QtVCP handler initialized
+task: main loop took 0.118585 seconds
+Unexpected realtime delay on task 0 with period 1000000
+This Message will only display once per session.
+Run the Latency Test and resolve before continuing.
+Unexpected realtime delay on task 0 with period 1000000
+This Message will only display once per session.
+Run the Latency Test and resolve before continuing.
+
+shape Rectangle 1
+trajectory samples, max deviation mm 43 4.444519985202741e-06
+shape Rounded rectangle 1
+trajectory samples, max deviation mm 35 0.0009203160493247167
+shape Circle 1
+trajectory samples, max deviation mm 29 0.002472151764965065
+shape Ring 2
+trajectory samples, max deviation mm 71 0.004868363273905629
+shape Flange 5
+trajectory samples, max deviation mm 116 0.004876403336978545
+shape Bolt pattern 3
+trajectory samples, max deviation mm 44 0.00048659813491380856
+shape Triangle 1
+trajectory samples, max deviation mm 33 8.005932084973442e-15
+shape Polygon 1
+trajectory samples, max deviation mm 36 8.747542958250513e-15
+shape Slot 1
+trajectory samples, max deviation mm 28 0.0019489919611065528
+trajectory samples, max deviation mm 116 0.003399723619039212
+patterned rings, simulated PHC cycles 4
+PASS shapes
+task: main loop took 0.142819 seconds
+Shutting down and cleaning up LinuxCNC...
+task: 6801 cycles, min=0.000008, max=0.142819, avg=0.008365, 2 latency excursions (> 10x expected cycle time of 0.010000s)
+Note: Using POSIX realtime

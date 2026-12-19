@@ -1185,7 +1185,7 @@ ACKNOWLEDGE</string></property>
           </item>
           <item>
            <widget class="QFrame" name="rightPanel">
-            <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+            <property name="minimumSize"><size><width>282</width><height>0</height></size></property>
             <layout class="QVBoxLayout" name="rightLayout" stretch="1,0">
              <property name="spacing"><number>2</number></property>
              <property name="leftMargin"><number>0</number></property>
@@ -1427,7 +1427,7 @@ ACKNOWLEDGE</string></property>
                      </widget>
                     </item>
                     <item>
-                     <widget class="MDILine" name="mdiLine">
+                     <widget class="QLineEdit" name="mdiLine">
                       <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
                       <property name="placeholderText"><string>Enter G-code command</string></property>
                      </widget>
@@ -1616,7 +1616,6 @@ Retract Complete: ON</string></property>
   <customwidget><class>GCodeGraphics</class><extends>QWidget</extends><header>qtvcp.widgets.gcode_graphics</header><container>1</container></customwidget>
   <customwidget><class>DROLabel</class><extends>QLabel</extends><header>qtvcp.widgets.dro_widget</header></customwidget>
   <customwidget><class>GcodeDisplay</class><extends>QWidget</extends><header>qtvcp.widgets.gcode_editor</header></customwidget>
-  <customwidget><class>MDILine</class><extends>QLineEdit</extends><header>qtvcp.widgets.mdi_line</header></customwidget>
  </customwidgets>
  <resources />
  <connections />

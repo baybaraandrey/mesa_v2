@@ -9,6 +9,7 @@ from queue import Full, Queue
 import linuxcnc
 from PyQt5 import QtWidgets as Q
 from preflight import setup
+from touch_mode import file_name
 
 
 class Journal(RotatingFileHandler):
@@ -89,7 +90,7 @@ class History:
                 self.view.appendPlainText(line)
 
     def export(self):
-        path, _ = Q.QFileDialog.getSaveFileName(self.view, "Export new file", "events.txt", "Text (*.txt)")
+        path, _ = file_name(self.view, "Export new file", "events.txt", "Text (*.txt)", save=True)
         if path:
             try:
                 with Path(path).open("x", encoding="utf8") as out:

@@ -1,0 +1,18 @@
+#inputMode:checked { background:#63e2e1; color:#101610; border:1px solid #63e2e1; }
+QPushButton:pressed, QToolButton:pressed, QCheckBox::indicator:pressed { background:#63e2e1;color:black; }
+QPushButton:disabled,QToolButton:disabled,QDoubleSpinBox:disabled,QComboBox:disabled {border:1px dashed #999999;}
+QLineEdit[editingTouch="true"], QSlider[editingTouch="true"], QDoubleSpinBox[editingTouch="true"], QSpinBox[editingTouch="true"], QPlainTextEdit[editingTouch="true"] {border:1px solid #63e2e1; background:#123933; color:white;}
+*[pendingTouch="true"] {border:1px dashed #ffb347;}
+QScrollBar:vertical {width:28px;}
+QScrollBar:horizontal {height:28px;}
+QScrollBar::handle:vertical {min-height:50px;}
+QScrollBar::handle:horizontal {min-width:50px;}
+QComboBox QAbstractItemView::item,QListView::item,QTreeView::item,#mdiHistory::item,#shapeList::item,#referenceMenu::item {min-height:44px;}
+QComboBox::drop-down {width:30px;}
+QCheckBox::indicator,QRadioButton::indicator {width:32px;height:32px;}
+QSlider::handle:vertical {height:36px;}
+#dimensionForm QDoubleSpinBox,#dimensionForm QComboBox,#dimensionForm QLineEdit {min-height:38px;}
+QDialog QPushButton,QDialog QToolButton,QDialog QComboBox,QDialog QSpinBox,QDialog QDoubleSpinBox,QDialog QLineEdit {min-height:39px;}
+QDialog QToolButton {min-width:42px;}
+QDialog QPushButton {min-width:90px;}
+QPushButton[touchHeld="true"] {background:#596452;}

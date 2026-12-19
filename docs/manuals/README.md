@@ -1,6 +1,6 @@
 # Original Manuals
 
-These links use the REFERENCE reader. PDFs open in the local viewer. Text notes open read-only in this pane. To return from a note select another chapter then Original Manuals. The application first looks in `docs/manuals` for each listed filename, then in the existing installation. Keep licensed originals in place. On another workstation provide permitted copies using the exact names.
+These links use the HELP / MACHINE I/O reader. PDFs open in the local viewer. Text notes open read-only in this pane. To return from a note select another chapter then Original Manuals. The application first looks in `docs/manuals` for each listed filename, then in the existing installation. Keep licensed originals in place. On another workstation provide permitted copies using the exact names.
 
 ## Manufacturers
 

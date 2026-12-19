@@ -1,0 +1,67 @@
+test_collection (test_commissioning.Commissioning.test_collection) ... ok
+test_dry_isolation_is_simulation_only (test_configuration.ConfigurationTests.test_dry_isolation_is_simulation_only) ... ok
+test_gcode_handshake_and_real_abort_syntax (test_configuration.ConfigurationTests.test_gcode_handshake_and_real_abort_syntax) ... ok
+test_geometry_reports_pass_when_present (test_configuration.ConfigurationTests.test_geometry_reports_pass_when_present) ... ok
+test_main_screen_uses_native_xy_displays_and_vertical_overrides (test_configuration.ConfigurationTests.test_main_screen_uses_native_xy_displays_and_vertical_overrides) ... ok
+test_material_schema (test_configuration.ConfigurationTests.test_material_schema) ... ok
+test_no_custom_realtime_sources_or_binaries (test_configuration.ConfigurationTests.test_no_custom_realtime_sources_or_binaries) ... ok
+test_no_z_axis_or_custom_interpreter (test_configuration.ConfigurationTests.test_no_z_axis_or_custom_interpreter) ... ok
+test_physical_phc_mapping_is_preserved (test_configuration.ConfigurationTests.test_physical_phc_mapping_is_preserved) ... ok
+test_simulation_and_machine_share_common_logic (test_configuration.ConfigurationTests.test_simulation_and_machine_share_common_logic) ... ok
+test_ui_has_stable_fixed_operator_allocations (test_configuration.ConfigurationTests.test_ui_has_stable_fixed_operator_allocations) ... ok
+test_all_sheets (test_fabrication.Library.test_all_sheets) ... ok
+test_baseline_legacy_array_and_pattern_ownership (test_fabrication.Library.test_baseline_legacy_array_and_pattern_ownership) ... ok
+test_dense_grid (test_fabrication.Library.test_dense_grid) ... ok
+test_drawing_axes_optional_features_and_tangencies (test_fabrication.Library.test_drawing_axes_optional_features_and_tangencies) ... ok
+test_flange_nest (test_fabrication.Library.test_flange_nest) ... ok
+test_gap_and_polar_explode (test_fabrication.Library.test_gap_and_polar_explode) ... ok
+test_patterns (test_fabrication.Library.test_patterns) ... ok
+test_plate_approach_and_edge_cases (test_fabrication.Library.test_plate_approach_and_edge_cases) ... ok
+test_ring_leads_and_auto_repeat (test_fabrication.Library.test_ring_leads_and_auto_repeat) ... ok
+test_shipyard_variants_and_arc_leads (test_fabrication.Library.test_shipyard_variants_and_arc_leads) ... ok
+test_widgets_history_and_cancel (test_fabrication.Library.test_widgets_history_and_cancel) ... ok
+test_rotation_and_separate_restart (test_history.Persistence.test_rotation_and_separate_restart) ... ok
+test_dense_pan_and_zoom_reuse_curves (test_metric_grid.Preview.test_dense_pan_and_zoom_reuse_curves) ... ok
+test_empty_invalid_and_ruler_alignment (test_metric_grid.Preview.test_empty_invalid_and_ruler_alignment) ... ok
+test_mirrored_rotated_group_and_copies (test_metric_grid.Preview.test_mirrored_rotated_group_and_copies) ... ok
+test_mouse_and_wheel_keep_geometry_aligned (test_metric_grid.Preview.test_mouse_and_wheel_keep_geometry_aligned) ... ok
+test_nominal_edges_and_outside (test_metric_grid.Preview.test_nominal_edges_and_outside) ... ok
+test_prefs_selection_fit_and_program (test_metric_grid.Preview.test_prefs_selection_fit_and_program) ... This plugin does not support propagateSizeHints()
+ok
+test_same_job_coordinate_on_both_ruler_scales (test_metric_grid.Preview.test_same_job_coordinate_on_both_ruler_scales) ... ok
+test_hysteresis (test_metric_grid.Scale.test_hysteresis) ... ok
+test_targets_and_labels (test_metric_grid.Scale.test_targets_and_labels) ... ok
+test_invalid_saved_value_uses_default (test_nominal_feed.NominalFeedTests.test_invalid_saved_value_uses_default) ... ok
+test_job_feed_and_zero_do_not_replace_preference (test_nominal_feed.NominalFeedTests.test_job_feed_and_zero_do_not_replace_preference) ... ok
+test_new_file_reload_and_restart (test_nominal_feed.NominalFeedTests.test_new_file_reload_and_restart) ... ok
+test_local_lookup_and_staleness (test_operator_upgrade.Guide.test_local_lookup_and_staleness) ... ok
+test_broken_history_never_retries (test_operator_upgrade.Mdi.test_broken_history_never_retries) ... ok
+test_handler_rechecks_status (test_operator_upgrade.Mdi.test_handler_rechecks_status) ... ok
+test_once_exact_persistent_recall_and_draft (test_operator_upgrade.Mdi.test_once_exact_persistent_recall_and_draft) ... ok
+test_rejection_blank_repeat_reentrancy_late_error (test_operator_upgrade.Mdi.test_rejection_blank_repeat_reentrancy_late_error) ... ok
+test_all_shapes_render_and_preview_is_offline (test_operator_upgrade.Sheet.test_all_shapes_render_and_preview_is_offline) ... This plugin does not support propagateSizeHints()
+ok
+test_cancellation_pending_and_intermediate_text (test_operator_upgrade.Sheet.test_cancellation_pending_and_intermediate_text) ... This plugin does not support propagateSizeHints()
+ok
+test_group_history_array_and_restore (test_operator_upgrade.Sheet.test_group_history_array_and_restore) ... This plugin does not support propagateSizeHints()
+ok
+test_invalid_geometry_and_internal_containment (test_operator_upgrade.Sheet.test_invalid_geometry_and_internal_containment) ... ok
+test_invalid_never_exports (test_operator_upgrade.Sheet.test_invalid_never_exports) ... ok
+test_mirror_arc_and_single_kerf (test_operator_upgrade.Sheet.test_mirror_arc_and_single_kerf) ... ok
+test_nest_mixed_internal_first_locked_repeatable (test_operator_upgrade.Sheet.test_nest_mixed_internal_first_locked_repeatable) ... ok
+test_variants_and_transforms (test_operator_upgrade.Sheet.test_variants_and_transforms) ... ok
+test_every_hal_endpoint_documented (test_reference.ContractTests.test_every_hal_endpoint_documented) ... ok
+test_safety_loop_and_separate_state (test_reference.ContractTests.test_safety_loop_and_separate_state) ... ok
+test_touch_off_and_native_feedback (test_reference.ContractTests.test_touch_off_and_native_feedback) ... ok
+test_offline_navigation_and_manual_targets (test_reference.LibraryTests.test_offline_navigation_and_manual_targets) ... ok
+test_all_closed_both_sides_and_rotation (test_shapes.Shapes.test_all_closed_both_sides_and_rotation) ... ok
+test_compensated_dimensions_and_arc_radii (test_shapes.Shapes.test_compensated_dimensions_and_arc_radii) ... ok
+test_flange_order_and_offsets (test_shapes.Shapes.test_flange_order_and_offsets) ... ok
+test_impossible (test_shapes.Shapes.test_impossible) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 18.330s
+
+OK
+10k holes, seconds validation/cache incl job/mean grab 2.126371640999423 0.5875911820003239 0.03362635975008743
+1200 contours, mean pan/zoom render 39.7 ms

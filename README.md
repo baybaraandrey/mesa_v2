@@ -13,7 +13,7 @@ started.
 Interlock contact circuit have no verified as-built connections. See the
 [commissioning gates](docs/commissioning.md).
 
-Use the bottom **REFERENCE** tab for the [offline operator and technical
+Use **HELP / MACHINE I/O** for [command and terminal lookup](docs/machine-io.md) and the [offline operator and technical
 manual](docs/index.md), including the [signal directory](docs/hal-signals.md)
 and [current audit](docs/audit.md).
 
@@ -46,7 +46,8 @@ Use SELECT NONE for programmed feed. See [Quick Start](docs/quick-start.md).
 
 Torch permission starts OFF. Review [bounds, FRAME and dry run](docs/job-safety.md)
 before arming. Physical dry run, framing and recovery remain unavailable.
-See [Single Cut and Conversational](docs/making-parts.md),
+Use [MDI history](docs/operator-manual.md) to recall a command for inspection.
+See [Single Cut, Conversational and nesting](docs/making-parts.md),
 [JOBS and event history](docs/job-monitor.md) and
 [contour recovery](docs/contour-recovery.md).
 

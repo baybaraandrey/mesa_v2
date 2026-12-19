@@ -257,32 +257,29 @@ def controls():
     ref.open_link(QUrl("../nc_files/feed_override.ngc"))
     assert ref.source.toPlainText() == Path("nc_files/feed_override.ngc").read_text()
     assert s.file.endswith("complex_cutting.ngc") and idle()
-    ref.menu.setCurrentRow(1)
+    ref.open_page("quick-start.md")
     ref.search.setText("HOME")
     ref.find_next()
     assert ref.reader.textCursor().hasSelection()
-    ref.menu.setCurrentRow(4)
+    ref.open_page("making-parts.md")
     ref.example("runtime_smoke.ngc")
     yield 500
     capture("_reference")
     w.mainTabs.setCurrentIndex(self.conversation_index)
     form = self.conversation
-    form.shape.setCurrentText("Flange")
+    form.choose(4)
     for key, value in dict(x=400, y=400, outer=300, inner=150, pitch=240, holes=8, hole=22,
-                           kerf=2, lead_in=3, lead_out=2, feed=1500).items():
-        form.inputs[key].setValue(value)
-    yield 300
-    before = s.actual_position[:2], pulses()
-    click(form.buttons[0])
-    yield 750
-    assert form.valid() and idle() and before == (s.actual_position[:2], pulses())
-    assert len(self.generated[form.draft][0].contours) == 10
-    assert self.check.estimate[-1] == 10
-    self._fit_graphics()
-    yield 300
-    click(w.zoomIn)
-    yield 300
+                           kerf=2, lead_in=3, lead_out=2, feed=1500, sw=700, sh=700).items():
+        form.change(key,value)
+    before = s.file, s.actual_position[:2], pulses()
+    form.preview()
+    yield from wait(lambda: form.result and form.result.valid)
+    assert idle() and before == (s.file, s.actual_position[:2], pulses())
+    assert len(form.job().contours) == 10
     capture("_conversation")
+    click(form.load)
+    yield from wait(lambda: self.check.estimate and self.check.estimate[-1] == 10)
+    assert idle() and before[1:] == (s.actual_position[:2], pulses())
 
 
 def examples():
@@ -598,25 +595,26 @@ def shapes():
     w.simStartupDelay.setValue(.1)
     w.simRetractDelay.setValue(.15)
     c = self.conversation
-    for key, value in dict(x=40, y=40, width=20, height=12, diameter=16, radius=3, outer=32,
-                           inner=10, pitch=22, holes=3, hole=4, sides=5, kerf=.5, angle=20,
-                           lead_in=.5, lead_out=.5, feed=3000).items():
-        c.inputs[key].setValue(value)
-    for i in range(c.shape.count()):
+    from cut_jobs import SHAPES
+    for i,name in enumerate(SHAPES):
         w.mainTabs.setCurrentIndex(self.conversation_index)
-        yield 250
-        c.shape.setCurrentIndex(i)
+        c.choose(i)
+        for key, value in dict(x=40, y=40, width=20, height=12, diameter=16, radius=3, outer=32,
+                               inner=10, pitch=22, holes=3, hole=4, sides=5, kerf=.5, angle=20,
+                               lead_in=.5, lead_out=.5, feed=3000).items():
+            c.change(key,value)
         pos = s.actual_position[:2]
-        click(c.buttons[0])
-        yield 700
-        assert c.valid() and pos == s.actual_position[:2] and idle(), (c.note.text(), w.bounds.text())
-        assert not w.btn_run.isEnabled()
-        job = self.generated[c.draft][0]
-        print("shape", job.name, len(job.contours), self.check.box)
+        original = s.file
+        c.preview()
+        yield from wait(lambda: c.result and c.result.valid)
+        assert pos == s.actual_position[:2] and idle() and original == s.file, c.note.text()
+        job = c.job()
+        print("shape", name, len(job.contours))
         if i == 4:
             capture("_small_flange")
-        click(c.buttons[2])
-        yield 350
+        click(c.load)
+        yield from wait(lambda: s.file != original and self.check.valid(s.file))
+        assert idle()
         live = i % 2 == 0
         channel = 0 if live else 1
         count = pulses(channel)
@@ -626,6 +624,28 @@ def shapes():
         end = job.contours[-1][-1].split()[1:3]
         for v, goal in zip(s.actual_position, end):
             near(v, float(goal[1:]))
+
+    # Exercise a linked part pattern via the same loader and simulated PHC outputs.
+    from nesting import part, SETTINGS
+    from patterns import new
+    from catalog import CODES
+    w.mainTabs.setCurrentIndex(self.conversation_index)
+    seed = part(CODES["03"], 40, 40)
+    seed["features"][0]["spec"].update(od=22., bore=10.)
+    seed["pattern"] = dict(new("Linear"), nx=2, dx=35.)
+    c.state = dict(parts=[seed], settings=dict(SETTINGS, kerf=.5, lead_in=.5, lead_out=.5, feed=3000))
+    c.updated()
+    original = s.file
+    c.preview()
+    yield from wait(lambda: c.result and c.result.valid)
+    assert len(c.job().contours) == 4 and idle() and original == s.file
+    click(c.load)
+    yield from wait(lambda: s.file != original and self.check.valid(s.file))
+    count = pulses(0)
+    yield from trace_preview(True)
+    yield 400
+    assert not pin("status-fault") and pulses(0)-count == 4
+    print("patterned rings, simulated PHC cycles", pulses(0)-count)
 
 
 def stats():
