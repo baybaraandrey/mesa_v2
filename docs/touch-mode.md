@@ -1,5 +1,15 @@
 # Desktop and Touch mode
 
+## Language
+
+Choose **English** or **Norsk (bokmål)** next to the input mode button on the bottom bar. Click or tap the list, or use Tab and the arrow keys. Text changes immediately. The current page, unfinished drawing, material selection, MDI draft and loaded program stay in place. Switching language sends no machine command.
+
+The first launch uses English regardless of the system language. The screen saves `language` as `en` or `nb_NO` alongside `input_mode` in the active profile's `simulation.prefs` or `machine.prefs`. If saving fails, the selector tooltip indicates a session-only change. An unknown setting or unavailable catalog uses English. Missing individual entries and help pages use their English sources.
+
+The screen loads `nb_NO.json` and `nb_help.json` beside the handler. Keep these files with the screen when copying the configuration. The Norwegian help summarizes each chapter. Switch to English for the complete technical documents. Source listings, file names, material records, controller messages and exported log records keep their original text. The selection does not change the numeric locale, units, G-code or machine configuration.
+
+## Input mode
+
 The button at the bottom right shows the **current mode first**. Tap **DESKTOP › Touch** for finger entry. Tap the cyan **TOUCH › Desktop** to go back. The screen keeps the open page and job. The last choice is saved separately for simulation and machine. A missing or unrecognized preference starts in Desktop.
 
 Switching input modes does not change the controller mode or replace a stop. Release any jog first. The minimum window is **1280 × 720 logical pixels**. Check the entire bottom bar and both edges of the screen before use.

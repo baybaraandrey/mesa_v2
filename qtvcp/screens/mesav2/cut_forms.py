@@ -1,5 +1,6 @@
 """Touchscreen data entry for metric XY jobs."""
 from PyQt5 import QtWidgets as W
+from language import options
 from cut_jobs import line_job, xy
 from workspace import Conversation
 
@@ -15,7 +16,7 @@ def number(value, high=6000, low=0):
 
 def materials(combo, handler):
     combo.clear()
-    combo.addItem("None • programmed feed", None)
+    options(combo, ["None • programmed feed"])
     for p in handler.profiles:
         combo.addItem(p["name"], p["id"])
     combo.setCurrentIndex(max(0, combo.findData(handler.active_profile_id)))
@@ -27,7 +28,8 @@ def single_dialog(handler, start):
     dialog.setMinimumWidth(470)
     layout = W.QFormLayout(dialog)
     direction, profile = W.QComboBox(), W.QComboBox()
-    direction.addItems(["X+", "X-", "Y+", "Y-"])
+    for axis in ("X+", "X-", "Y+", "Y-"):
+        direction.addItem(axis, axis)
     for combo in (direction, profile):
         combo.setMinimumHeight(42)
     profile.setMaximumWidth(310)
@@ -41,7 +43,7 @@ def single_dialog(handler, start):
         layout.addRow(label, widget)
 
     def update():
-        _, end = line_job(start, direction.currentText(), length.value(), feed.value(), "")
+        _, end = line_job(start, direction.currentData(), length.value(), feed.value(), "")
         target.setText(xy(*end))
     direction.currentIndexChanged.connect(update)
     length.valueChanged.connect(update)
@@ -52,4 +54,4 @@ def single_dialog(handler, start):
     buttons.rejected.connect(dialog.reject)
     layout.addRow(buttons)
     if dialog.exec_():
-        return direction.currentText(), length.value(), feed.value(), profile.currentData()
+        return direction.currentData(), length.value(), feed.value(), profile.currentData()

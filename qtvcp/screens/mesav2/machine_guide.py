@@ -49,9 +49,9 @@ class Route:
             refs.append("Burny MAN-13448-0 rev AA • drawing CO-90314 sheet 5 • retrofit plan only")
         return "<br>".join(refs)
 
-    def article(self):
+    def article(self, translate=str):
         rows = "".join(
-            f'<tr><td style="color:#63e2e1">{i:02}</td><td>{escape(step)}</td></tr>'
+            f'<tr><td style="color:#63e2e1">{i:02}</td><td>{escape(translate(step))}</td></tr>'
             for i, step in enumerate(self.trace(), 1)
         )
         commands = [f"halcmd show sig {self.net}"] if self.net else []
@@ -61,14 +61,20 @@ class Route:
             bit = self.aliases[5]
             commands.insert(0, "halcmd show pin motion.digital-out-0" + bit)
             commands.insert(1, "halcmd show sig " + self.stages.split("|")[2])
-        return (
-            f"<h2>{escape(self.name)}</h2><p>{self.detail}</p>"
-            '<p style="color:#ffb347">Configured / planned • cabinet continuity and electrical state unverified.</p>'
-            f'<table cellspacing="4">{rows}</table>'
-            "<h3>Observe only</h3>HAL Show → Watch → Pins / Signals. Compare upstream and final states. "
+        warning = translate(
+            "Configured / planned • cabinet continuity and electrical state unverified."
+        )
+        note = translate(
+            "HAL Show → Watch → Pins / Signals. Compare upstream and final states. "
             "The display can miss short pulses. A software bit cannot prove terminal voltage, "
             "relay position or torch state. On a mismatch stop work and follow site isolation procedures. "
             "Never force a pin, bridge protection or test by firing."
+        )
+        return (
+            f"<h2>{escape(translate(self.name))}</h2><p>{translate(self.detail)}</p>"
+            f'<p style="color:#ffb347">{warning}</p>'
+            f'<table cellspacing="4">{rows}</table>'
+            f"<h3>{translate('Observe only')}</h3>{note}"
             f"<pre>{chr(10).join(commands)}</pre><p>{self.source()}</p>"
         )
 
@@ -288,16 +294,17 @@ def routes():
 
 
 def normalize(t):
-    return re.sub(r"[^a-z0-9]", "", re.sub(r"\b(pin|terminal)\b", "", t.lower()))
+    return re.sub(r"[^a-zæøå0-9]", "", re.sub(r"\b(pin|terminal)\b", "", t.lower()))
 
 
 class Index:
-    def __init__(self, root):
+    def __init__(self, root, pages=None, translate=str):
+        pages = pages or {}
         self.rows = []
         for r in routes():
-            key = normalize(" ".join([r.name, r.aliases, *r.trace()]))
+            key = normalize(" ".join([r.name, translate(r.name), r.aliases, *r.trace()]))
             self.rows.append(
-                (r.name, key, normalize(r.detail), r, [normalize(r.connector + n) for n in r.terminals()])
+                (r.name, key, normalize(r.detail + " " + translate(r.detail)), r, [normalize(r.connector + n) for n in r.terminals()])
             )
         text = (root / "docs/hal-signals.md").read_text()
         for match in re.finditer(r"^\*\*(\S+)\*\* · (.+)\n(.+)\n(.+)", text, re.M):
@@ -306,9 +313,9 @@ class Index:
                 (
                     name,
                     normalize(name),
-                    normalize(pins + " " + rule),
-                    f"<h3>{escape(name)}</h3><p>{escape(pins)}</p><p>{escape(rule)}</p>"
-                    "<p>docs/hal-signals.md • simulation and hardware endpoints are alternatives.</p>",
+                    normalize(pins + " " + rule + " " + translate(rule)),
+                    f"<h3>{escape(name)}</h3><p>{escape(pins)}</p><p>{escape(translate(rule))}</p>"
+                    f"<p>docs/hal-signals.md • {translate('simulation and hardware endpoints are alternatives.')}</p>",
                     [],
                 )
             )
@@ -323,7 +330,8 @@ class Index:
             "troubleshooting",
         ):
             title = page
-            for paragraph in (root / "docs" / (page + ".md")).read_text().split("\n\n"):
+            text = pages.get(page+".md") or (root / "docs" / (page + ".md")).read_text()
+            for paragraph in text.split("\n\n"):
                 if paragraph.startswith("#"):
                     title = paragraph.strip("# ")
                 elif paragraph.strip():

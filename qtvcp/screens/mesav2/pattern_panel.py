@@ -4,6 +4,7 @@ from copy import deepcopy
 from math import radians, degrees, fmod
 from cmath import phase, rect
 from PyQt5 import QtWidgets as W, QtGui as G, QtCore as C
+from language import options, put, tr
 
 from profiles_xy import check, feature, qpoint
 from drawings import arrow, pen, mark, CYAN, GOLD
@@ -59,7 +60,7 @@ class PatternPanel(W.QWidget):
         self.title.setObjectName("patternTitle")
         top.addWidget(self.title, 1)
         self.target = W.QComboBox()
-        self.target.addItems(["Repeat parts", "Repeat features"])
+        options(self.target, ["Repeat parts", "Repeat features"])
         self.target.setFixedHeight(36)
         self.target.activated.connect(self.configure)
         top.addWidget(self.target, 1)
@@ -79,7 +80,7 @@ class PatternPanel(W.QWidget):
         self.from_seed = button(bar, "Use seed", self.use_seed)
         self.repeat = W.QComboBox()
         self.repeat.setFixedHeight(36)
-        self.repeat.addItems(
+        options(self.repeat,
             [
                 "Repeat direction…",
                 "Manual ↑",
@@ -98,7 +99,7 @@ class PatternPanel(W.QWidget):
         self.edge.activated.connect(self.use_edge)
         bar.addWidget(self.edge, 1)
         self.axis = W.QComboBox()
-        self.axis.addItems(["Axis 1", "Axis 2"])
+        options(self.axis, ["Axis 1", "Axis 2"])
         self.axis.setMinimumWidth(90)
         self.axis.setFixedHeight(36)
         bar.addWidget(self.axis)
@@ -118,7 +119,7 @@ class PatternPanel(W.QWidget):
     def open(self, kind):
         e = self.e
         if e.worker or e.invalid:
-            e.note.setText("Finish the current geometry check first")
+            put(e.note, "Finish the current geometry check first")
             return
         self.kind = kind
         self.selected = sorted({e.parts.row(x) for x in e.parts.selectedItems()} | {e.i})
@@ -166,8 +167,8 @@ class PatternPanel(W.QWidget):
             if existing and existing["kind"] == self.kind
             else model.new(self.kind, self.v)
         )
-        self.title.setText("  " + self.kind + (" • Edit" if existing else " • New"))
-        self.seed_info.setText(
+        put(self.title, "  " + self.kind + (" • Edit" if existing else " • New"))
+        put(self.seed_info,
             ("Replace " + existing["kind"] + ". " if existing and existing["kind"] != self.kind else "")
             + (
                 "Feature " + str(e.k + 1)
@@ -197,9 +198,9 @@ class PatternPanel(W.QWidget):
                 continue
             if k in model.CHOICES:
                 w = W.QComboBox()
-                w.addItems(model.CHOICES[k])
-                w.setCurrentText(val)
-                w.currentTextChanged.connect(lambda x, key=k: self.change(key, x))
+                options(w, model.CHOICES[k])
+                w.setCurrentIndex(model.CHOICES[k].index(val))
+                w.currentIndexChanged.connect(lambda i, key=k: self.change(key, model.CHOICES[key][i]))
             elif type(val) is bool:
                 w = W.QCheckBox()
                 w.setChecked(val)
@@ -224,7 +225,7 @@ class PatternPanel(W.QWidget):
         form.setRowStretch(len(self.controls) // 2 + 1, 1)
         self.form.setWidget(page)
         self.edge.clear()
-        self.edge.addItem("Use straight edge…")
+        options(self.edge, ["Use straight edge…"])
         self.edges = []
         self.seed_error = None
         try:
@@ -276,7 +277,7 @@ class PatternPanel(W.QWidget):
                     if o is None and len(self.edges) < 128:
                         theta = degrees(phase(b - a))
                         self.edges.append(theta)
-                        self.edge.addItem(f"Edge {len(self.edges)}   {theta:.2f}°")
+                        options(self.edge, [f"Edge {len(self.edges)}   {theta:.2f}°"])
                     a = b
         except (ValueError, ArithmeticError) as err:
             self.seed_error = str(err)
@@ -296,7 +297,7 @@ class PatternPanel(W.QWidget):
         h = spec.get("h", width)
         pitch = width + gap
         angle = (0, 90, -90, 0, 180, 90, 90)[i]
-        self.controls["mode"].setCurrentText("Pitch")
+        self.controls["mode"].setCurrentIndex(model.CHOICES["mode"].index("Pitch"))
         self.controls["angle"].setValue(angle)
         self.controls["dx"].setValue((h if abs(angle) == 90 else width) + gap)
         self.controls["nx"].setValue(max(2, self.p["nx"]))
@@ -305,7 +306,7 @@ class PatternPanel(W.QWidget):
         self.controls["reverse"].setChecked(False)
         self.controls["reverse2"].setChecked(False)
         if i > 4 and "w" not in spec:
-            self.controls["mode2"].setCurrentText("Pitch")
+            self.controls["mode2"].setCurrentIndex(model.CHOICES["mode2"].index("Pitch"))
             self.controls["angle"].setValue(0)
             self.controls["angle2"].setValue(90)
             self.controls["nx"].setValue(1)
@@ -325,7 +326,7 @@ class PatternPanel(W.QWidget):
 
     def picking(self):
         if self.pick.isChecked():
-            self.info.setText("Click a centre in Job XY. The current anchor stays in place.")
+            put(self.info, "Click a centre in Job XY. The current anchor stays in place.")
 
     def reset(self):
         self.p["skip"] = []
@@ -341,7 +342,7 @@ class PatternPanel(W.QWidget):
         self.skipped = set(self.p["skip"])
         self.e.plot.stale = True
         self.e.plot.update()
-        self.e.report.setPlainText("Pattern preview • checking")
+        put(self.e.report, "Pattern preview • checking", "report")
         try:
             check(not self.seed_error, self.seed_error)
             self.poses = model.placements(self.p, self.v, self.curves)
@@ -358,12 +359,12 @@ class PatternPanel(W.QWidget):
                         p["arc"] == ("Partial arc" if key == "sweep" else "Angle step")
                     )
             self.summary = text
-            self.info.setText(text + "\nChecking…")
+            put(self.info, text + "\nChecking…")
             self.timer.start()
         except (ValueError, ArithmeticError) as err:
             self.timer.stop()
-            self.info.setText(str(err))
-            self.e.report.setPlainText("Pattern invalid • " + str(err))
+            put(self.info, str(err))
+            put(self.e.report, "Pattern invalid • " + str(err), "report")
 
     def preview(self):
         if self.worker:
@@ -399,14 +400,14 @@ class PatternPanel(W.QWidget):
             self.e.fit_sheet.setEnabled(True)
         # A valid local pattern can be placed by NEST even if the current pose is outside.
         self.apply_btn.setEnabled(w.layout is not None)
-        self.info.setText(
+        put(self.info,
             self.summary + "\n" + (error or "Ready • Apply keeps instances linked to the seed")
         )
-        self.e.report.setPlainText(
+        put(self.e.report,
             "Pattern preview   •   "
             + self.summary
             + "\n"
-            + (error or "Dashed construction marks are omitted from output.")
+            + (error or "Dashed construction marks are omitted from output."), "report"
         )
 
     def world(self, z, reverse=False):
@@ -455,9 +456,9 @@ class PatternPanel(W.QWidget):
 
         start = screen(self.poses[0][1])
         pen(p, CYAN, 1, Qt.DashLine)
-        for key, tr in self.hits:
-            if key and cam.view.intersects(cam.transform.mapRect(tr.bounds)):
-                p.drawPath(cam.transform.map(tr.nominal))
+        for key, trace in self.hits:
+            if key and cam.view.intersects(cam.transform.mapRect(trace.bounds)):
+                p.drawPath(cam.transform.map(trace.nominal))
         pen(p, CYAN, 1, Qt.DashLine)
         if self.kind == "Polar":
             center = complex(self.p["cx"], self.p["cy"])
@@ -473,7 +474,7 @@ class PatternPanel(W.QWidget):
                 step = model.polar_step(self.p)
                 reflected = self.part["mirror"] != self.part["flip"]
                 a = radians(fmod(step, 360)) * (1 if reflected else -1)
-                p.drawText(qpoint(mid + 10 + 32j), f"Step {number(step)}°")
+                p.drawText(qpoint(mid + 10 + 32j), tr(self.info, f"Step {number(step)}°"))
                 arc = [mid + (start - mid) * 0.45 * rect(1, a * i / 24) for i in range(25)]
                 p.drawPolyline(G.QPolygonF([qpoint(z) for z in arc]))
                 arrow(p, arc[-2], arc[-1])
@@ -532,7 +533,7 @@ class PatternPanel(W.QWidget):
         )
         e.plot.set_layout(data)
         e.plot.stale = stale
-        e.report.setPlainText(report)
+        put(e.report, report, "report")
         if self.was_pending:
             e.timer.start()
 
@@ -554,7 +555,7 @@ class PatternPanel(W.QWidget):
             i = e.k if self.feat else e.i
             check(len(target) + len(items) <= 501, "Explode exceeds 500 editor rows")
         except (ValueError, ArithmeticError) as error:
-            self.info.setText(str(error))
+            put(self.info, str(error))
             return
         self.leave()
         e.remember()

@@ -11,11 +11,13 @@ import re
 import tempfile
 import time
 import subprocess
+from collections import deque
 from pathlib import Path
 
 import hal
 import linuxcnc
 from PyQt5 import QtCore, QtGui, QtWidgets
+from language import ROLE, put, tr
 from qtvcp.core import Action, Info, Status
 from preflight import Preflight, setup, violations, digest
 from cut_jobs import line_job, machine_point
@@ -113,7 +115,8 @@ class _ScreenEvents(QtCore.QObject):
     def eventFilter(self, watched, event):
         if watched in (self.handler.w.fileNameLabel, self.handler.w.previewMaterial):
             if event.type() == QtCore.QEvent.Resize and watched.toolTip():
-                self.handler._set_header(watched, watched.toolTip())
+                watched.setText(watched.fontMetrics().elidedText(
+                    watched.toolTip(), QtCore.Qt.ElideMiddle, watched.contentsRect().width()))
             return False
         if event.type() in (
             QtCore.QEvent.TouchCancel, QtCore.QEvent.WindowDeactivate,
@@ -300,6 +303,7 @@ class HandlerClass:
 
     def _configure_screen(self):
         w = self.w
+        w.jogIncrement.setItemData(0, w.jogIncrement.itemText(0), ROLE)
         w.modeBanner.setProperty("simulation", self.simulation)
         w.modeBanner.setProperty("machine", not self.simulation)
         w.modeBanner.setText("SIMULATION" if self.simulation else "NOT COMMISSIONED")
@@ -363,6 +367,7 @@ class HandlerClass:
             label.setTextFormat(QtCore.Qt.PlainText)
             label.installEventFilter(self.events)
         w.errorLog.setMaximumBlockCount(1000)
+        self._diagnostic_messages = deque(maxlen=1000)
         w.faultMessage.setTextFormat(QtCore.Qt.PlainText)
         w.activeMaterial.setTextFormat(QtCore.Qt.PlainText)
         self._set_jog_icons()
@@ -399,9 +404,7 @@ class HandlerClass:
                 button.setText("")
 
     def _set_header(self, label, text):
-        label.setToolTip(text)
-        label.setText(label.fontMetrics().elidedText(
-            text, QtCore.Qt.ElideMiddle, label.contentsRect().width()))
+        put(label, text, "elided", raw=label is self.w.fileNameLabel and bool(self.loaded_program))
 
     def _application_state_changed(self, state):
         if state != QtCore.Qt.ApplicationActive:
@@ -747,7 +750,7 @@ class HandlerClass:
 
     def _set_jog_increment(self, index):
         value = (0.0, 10.0, 1.0, 0.1, 0.01)[index]
-        ACTION.SET_JOG_INCR(value, self.w.jogIncrement.itemText(index))
+        ACTION.SET_JOG_INCR(value, self.w.jogIncrement.itemData(index, ROLE) or self.w.jogIncrement.itemText(index))
 
     def _pulse(self, name):
         self.pins[name].set(True)
@@ -789,9 +792,9 @@ class HandlerClass:
         mode = "DRY RUN" if self._pin("dry-permission") else "DRY LOCKED"
         if fault or recovery:
             mode = "CHECK PHC"
-        self.w.torch.setText("TORCH ENABLED • CUT" if live else "TORCH DISABLED • " + mode)
+        put(self.w.torch, "TORCH ENABLED • CUT" if live else "TORCH DISABLED • " + mode)
         self._set_property(self.w.torch, "live", live)
-        self.w.phcArm.setText("DISARM" if armed else "RESET / ARM")
+        put(self.w.phcArm, "DISARM" if armed else "RESET / ARM")
         self._set_property(self.w.btn_machine, "machineOn", machine_on)
         self._set_property(self.w.btn_estop, "estopped", int(stat.task_state) == linuxcnc.STATE_ESTOP)
         stopped = self._stationary() and not self.touch
@@ -812,7 +815,7 @@ class HandlerClass:
         if not self.jobs.allowed():
             bounds = "RECOVERY BLOCKED • verify file, setup, material and clearance"
             valid = False
-        self.w.bounds.setText(bounds)
+        put(self.w.bounds, bounds)
         self._set_property(self.w.bounds, "invalidPath", not valid)
         self.conversation.update_access(self._can_prepare())
         self.w.btn_run.setEnabled(self.preview_only != self.loaded_program and valid and self.jobs.allowed() and machine_on and homed and stopped and bool(self.loaded_program)
@@ -827,7 +830,7 @@ class HandlerClass:
         for widget in (self.w.zeroX, self.w.zeroY, self.w.zeroXY):
             widget.setEnabled(self._can_touch())
         self.w.coordValue.setText(self._coordinate_name(stat.g5x_index))
-        self.w.homedValue.setText("YES" if homed else "NO")
+        put(self.w.homedValue, "YES" if homed else "NO")
         self.w.actualFeedValue.setText(f"{float(stat.current_vel) * 60.0:.1f} mm/min")
         programmed = float(stat.settings[1]) if len(stat.settings) > 1 else 0.0
         feed_unit = "in/min" if 200 in stat.gcodes else "mm/min"
@@ -843,9 +846,9 @@ class HandlerClass:
         self.w.feedOverrideCaption.setEnabled(enabled and not self.touch)
         self.w.rapidOverride.setEnabled(not self.touch)
         percent = f"{stat.feedrate * 100:.1f}".removesuffix(".0")
-        self.w.feedOverrideValue.setText(percent + "%" if enabled else "OFF")
-        self.w.feedOverrideValue.setToolTip(
-            f"Stored override {stat.feedrate * 100:g}%" + ("" if enabled else " — disabled by interpreter"))
+        put(self.w.feedOverrideValue, percent + "%" if enabled else "OFF")
+        put(self.w.feedOverrideValue, f"Stored override {stat.feedrate * 100:g}%"
+            + ("" if enabled else " — disabled by interpreter"), "tip")
         self.w.rapidOverrideValue.setText(f"{self.w.rapidOverride.value()}%")
         self._refresh_phc()
         self._refresh_errors()
@@ -904,15 +907,15 @@ class HandlerClass:
             message = "PHC ARMED — waiting for a fresh CycleStart request"
         else:
             message = "PHC DISARMED — press Reset / Arm when ready"
-        self.w.faultMessage.setToolTip(message)
-        self.w.faultMessage.setText(message)
+        put(self.w.faultMessage, message, "tip")
+        put(self.w.faultMessage, message)
         if (fault or recovery) and not self.w.faultMessage.property("fault"):
             self.touch_ui.interrupt()
         self._set_property(self.w.faultMessage, "fault", fault or recovery)
         self._set_property(self.w.faultMessage, "ready", armed and not fault)
         self.w.clearanceAck.setEnabled(recovery and STATUS.stat.interp_state == linuxcnc.INTERP_IDLE)
         if self.simulation:
-            self.w.simStatusText.setText(
+            put(self.w.simStatusText,
                 "CycleStart: {}\nInterlock: {}\nMotion Ready: {}\nError: {}\nRetract Complete: {}".format(
                     self._on_off("sim-status-cycle-start"), self._on_off("sim-status-interlock"),
                     self._on_off("sim-status-ready"), self._on_off("sim-status-error"),
@@ -1065,7 +1068,8 @@ class HandlerClass:
     def _message(self, text):
         if hasattr(self, "touch_ui") and self.touch_ui.enabled:
             self.touch_ui.interrupt()
-        self.w.errorLog.appendPlainText(text)
+        self._diagnostic_messages.append(text)
+        self.w.errorLog.appendPlainText(tr(self.w, text))
         self._last_error = text
         self.notice_until = time.monotonic() + 5
 
@@ -1127,7 +1131,7 @@ class HandlerClass:
             return
         lines = []
         for key, label, _ in PROFILE_FIELDS:
-            lines.append(f"{label}: {profile.get(key, '')}")
+            lines.append(f"{tr(self.w, label)}: {profile.get(key, '')}")
         self.w.materialDetails.setPlainText("\n".join(lines))
 
     def _validate_profile(self, profile, original_id=None):
@@ -1235,7 +1239,7 @@ class HandlerClass:
         self.history.record("Material selected " + profile["id"])
         self.active_profile_id = profile["id"]
         ACTION.SET_FEED_RATE(applied)
-        self.w.activeMaterial.setText(
+        put(self.w.activeMaterial,
             f"Preset {requested:.1f}% → {applied:.1f}%   |   {profile['id']}  {profile['name']}")
         self._apply_reference_velocity()
 
@@ -1245,7 +1249,7 @@ class HandlerClass:
                 self.history.record("Material cleared")
             self.active_profile_id = None
             ACTION.SET_FEED_RATE(100.0)
-            self.w.activeMaterial.setText("ACTIVE: NONE — initial override 100%")
+            put(self.w.activeMaterial, "ACTIVE: NONE — initial override 100%")
             self._apply_reference_velocity()
 
     def _active_profile(self):

@@ -225,7 +225,7 @@ QListView QScrollBar:horizontal {
   margin-top: 1px }
 
 #feedOverrideCaption { font-size: 8pt; }
-#homedCaption, #homedValue, #coordValue, #coordCaption, #btn_home { font-size: 9pt; }
+#homedCaption, #homedValue, #coordValue, #coordCaption, #btn_home { font-size: 8pt; }
 #referenceMenu::item { min-height: 41px; padding-left: 8px; }
 #referenceMenu::item:selected { color: #16160e; background: #ffee06; }
 QTextBrowser { border: 1px solid #ffee06; border-radius: 4px; font-size: 11pt; }
@@ -240,3 +240,9 @@ QPushButton[live="true"] { color: black; background: #ff6500; }
     background: #36362e;
     border: 1px solid #777648;
 }
+
+/* Reserve the same control positions for both languages at 1280 × 720. */
+#btn_estop, #btn_machine, #phcArm, #clearanceAck { font-size: 9pt; }
+#simStartupCaption, #simRetractCaption { min-width: 124px; }
+#diagnosticsNotice { min-height: 38px; max-height: 38px; }
+#trajectoryVelocity, #nominalVelocity, #velocityPercent, #fileNameLabel { font-size: 9pt; }

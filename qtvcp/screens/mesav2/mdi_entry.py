@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from PyQt5 import QtCore as C, QtWidgets as W
+from language import put
 
 Qt = C.Qt
 
@@ -133,7 +134,7 @@ class Entry(C.QObject):
                 self.line.clear()
             self.edited(self.line.text())
             self.dismiss()
-            self.line.setPlaceholderText("Sent • MDI")
+            put(self.line, "Sent • MDI", "hint")
             if self.readable:
                 data = ("\n".join(self.entries) + "\n").encode("utf8")
                 file = C.QSaveFile(str(self.path))

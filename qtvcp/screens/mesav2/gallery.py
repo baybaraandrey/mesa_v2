@@ -1,6 +1,7 @@
 """Embedded vector catalogue and focus-aware local dimensions."""
 
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
+from language import ROLE, list_entry, options, put, tr
 from profiles_xy import generate, outline, qpoint
 from nesting import new_feature
 from catalog import LIBRARY, field_label
@@ -17,15 +18,15 @@ def render(p, feature, box, active=""):
     for _, path in paths:
         bounds = bounds.united(path.boundingRect())
     k = min(box.width() / max(0.01, bounds.width()), box.height() / max(0.01, bounds.height()))
-    tr = G.QTransform()
-    tr.translate(box.center().x(), box.center().y())
-    tr.scale(k, -k)
-    tr.translate(-bounds.center().x(), -bounds.center().y())
+    transform = G.QTransform()
+    transform.translate(box.center().x(), box.center().y())
+    transform.scale(k, -k)
+    transform.translate(-bounds.center().x(), -bounds.center().y())
     for c, path in paths:
         color = "#63e2e1" if c.inside else "#ffee06"
         p.setPen(G.QPen(G.QColor(color), 1.6))
-        p.drawPath(tr.map(path))
-    return bounds, tr, paths
+        p.drawPath(transform.map(path))
+    return bounds, transform, paths
 
 
 def sketch(widget, p, v):
@@ -35,12 +36,12 @@ def sketch(widget, p, v):
     key = widget.active.removeprefix("@")
     spec = v["spec"]
     try:
-        bounds, tr, paths = render(p, v, C.QRectF(46, 28, widget.width() * 0.49 - 36, 116))
+        bounds, transform, paths = render(p, v, C.QRectF(46, 28, widget.width() * 0.49 - 36, 116))
     except (ValueError, ArithmeticError) as e:
         pen(p, RED)
-        p.drawText(widget.rect().adjusted(15, 6, -15, -6), Qt.AlignCenter | Qt.TextWordWrap, str(e))
+        p.drawText(widget.rect().adjusted(15, 6, -15, -6), Qt.AlignCenter | Qt.TextWordWrap, tr(widget, str(e)))
         return
-    b = tr.mapRect(bounds)
+    b = transform.mapRect(bounds)
 
     def dim(a, z, value, highlight):
         pen(p, CYAN if highlight else GREY, 1.4)
@@ -67,24 +68,24 @@ def sketch(widget, p, v):
                     and (abs(abs(start - o) * 2 - val) < 1e-5 or abs(abs(start - o) - val) < 1e-5)
                 ):
                     pen(p, CYAN, 2)
-                    p.drawLine(tr.map(qpoint(o)), tr.map(qpoint(start)))
+                    p.drawLine(transform.map(qpoint(o)), transform.map(qpoint(start)))
                 elif o is None and val > 0 and abs(abs(end - start) - val) < 1e-5:
                     pen(p, CYAN, 3)
-                    p.drawLine(tr.map(qpoint(start)), tr.map(qpoint(end)))
+                    p.drawLine(transform.map(qpoint(start)), transform.map(qpoint(end)))
                 start = end
     if key in ("pcd", "pcd2", "clock", "clock2"):
         value = spec["pcd2" if key.endswith("2") else "pcd"]
         pen(p, CYAN, 1, Qt.DashLine)
-        p.drawEllipse(tr.map(C.QPointF()), tr.m11() * value / 2, tr.m11() * value / 2)
+        p.drawEllipse(transform.map(C.QPointF()), transform.m11() * value / 2, transform.m11() * value / 2)
     if key in ("px", "py", "pitch", "dist", "off", "lx", "exx", "eyy"):
-        centres = [tr.map(path.boundingRect().center()) for c, path in paths if c.inside]
+        centres = [transform.map(path.boundingRect().center()) for c, path in paths if c.inside]
         pen(p, CYAN, 1.5)
         for center in centres:
             mark(p, complex(center.x(), center.y()), 4)
     x = int(widget.width() * 0.54)
     right = widget.width() - x - 4
     pen(p, GOLD)
-    p.drawText(C.QRect(x, 1, right, 35), Qt.TextWordWrap | Qt.AlignVCenter, v["shape"])
+    p.drawText(C.QRect(x, 1, right, 35), Qt.TextWordWrap | Qt.AlignVCenter, tr(widget, v["shape"]))
     fields = list(spec)
     start = max(0, fields.index(key) - 2) if key in fields else 0
     for i, k in enumerate(fields[start : start + 5]):
@@ -92,13 +93,13 @@ def sketch(widget, p, v):
         value = spec[k]
         if type(value) in (int, float):
             value = number(value)
-        p.drawText(x, 48 + 18 * i, f"{field_label(template, k)}   {value}")
+        p.drawText(x, 48 + 18 * i, f"{tr(widget, field_label(template, k))}   {tr(widget, str(value))}")
     pen(p, RED if blocked(v) else GREY)
     text = ("Preview only • " + blocked(v)) if blocked(v) else template.hint
     p.drawText(
         C.QRect(x, 128, right, 56),
         Qt.AlignVCenter | Qt.TextWordWrap,
-        p.fontMetrics().elidedText(text, Qt.ElideRight, right * 2 + 30),
+        p.fontMetrics().elidedText(tr(widget, text), Qt.ElideRight, right * 2 + 30),
     )
 
 
@@ -121,7 +122,7 @@ class Gallery(W.QWidget):
         top.addWidget(self.query, 1)
         button(top, "Help", lambda: owner.h.reference.open_page("shapes-patterns.md"))
         self.filter = W.QComboBox()
-        self.filter.addItems(
+        options(self.filter,
             ["All", "Burny 01–50", "Shipyard", "Favorites", "Recent"]
             + sorted({t.family for t in LIBRARY.values()} - {"Shipyard"})
         )
@@ -174,10 +175,10 @@ class Gallery(W.QWidget):
 
     def select(self, item):
         if item:
-            name = item.text()
+            name = item.data(ROLE)
             t = LIBRARY[name]
-            self.star.setText("★ Saved" if name in self.favorites else "☆ Favorite")
-            self.hint.setText(
+            put(self.star, "★ Saved" if name in self.favorites else "☆ Favorite")
+            put(self.hint,
                 name
                 + "  •  "
                 + (
@@ -188,24 +189,24 @@ class Gallery(W.QWidget):
                 + t.hint
             )
         else:
-            self.hint.setText("No matching shapes")
+            put(self.hint, "No matching shapes")
 
     def favorite(self):
         item = self.cards.currentItem()
         if item:
-            name = item.text()
+            name = item.data(ROLE)
             if name in self.favorites:
                 self.favorites.remove(name)
             else:
                 self.favorites.append(name)
             self.store("favorites", self.favorites)
             self.select(item)
-            if self.filter.currentText() == "Favorites":
+            if self.filter.itemData(self.filter.currentIndex(), ROLE) == "Favorites":
                 self.populate()
 
     def populate(self):
         self.cards.clear()
-        group = self.filter.currentText()
+        group = self.filter.itemData(self.filter.currentIndex(), ROLE)
         q = self.query.text().strip().lower()
         if q.isdigit():
             q = q.zfill(2)
@@ -218,7 +219,7 @@ class Gallery(W.QWidget):
             if self.filter.currentIndex() not in (0, 1, 3, 4) and t.family != group:
                 continue
             if not all(
-                token in (name + " " + t.family + " " + t.keywords).lower() for token in q.split()
+                token in " ".join((name, tr(self, name), t.family, tr(self, t.family), t.keywords)).lower() for token in q.split()
             ):
                 continue
             if name not in self.icons:
@@ -230,8 +231,7 @@ class Gallery(W.QWidget):
                 painter.end()
                 self.icons[name] = G.QIcon(img)
             item = W.QListWidgetItem(self.icons[name], name)
-            item.setToolTip(t.hint)
-            self.cards.addItem(item)
+            list_entry(self.cards, name, item, t.hint)
         self.cards.setCurrentRow(0)
 
     def apply(self, mode):
@@ -240,7 +240,7 @@ class Gallery(W.QWidget):
         from nesting import part
 
         e = self.editor
-        name = self.cards.currentItem().text()
+        name = self.cards.currentItem().data(ROLE)
         self.recent = ([name] + [s for s in self.recent if s != name])[:20]
         self.store("recent", self.recent)
         self.close_page()

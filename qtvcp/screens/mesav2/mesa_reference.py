@@ -1,6 +1,7 @@
 """Read-only local library. No controller, HAL or program loader access."""
 
 from pathlib import Path
+from language import ROLE, language, list_entry, put, tr
 from machine_guide import Index, Route
 
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -58,7 +59,8 @@ class Reference:
         self.pages = [path for _, path in SECTIONS]
         self.menu = QtWidgets.QListWidget()
         self.menu.setObjectName("referenceMenu")
-        self.menu.addItems([name for name, _ in SECTIONS])
+        for name, _ in SECTIONS:
+            list_entry(self.menu, name)
         self.menu.setVerticalScrollMode(QtWidgets.QAbstractItemView.ScrollPerPixel)
         self.reader = QtWidgets.QTextBrowser()
         self.reader.setOpenLinks(False)
@@ -139,13 +141,14 @@ class Reference:
         self.diagram.hide()
         self.hits = self.index.search(text)
         self.results.clear()
-        self.results.addItems([self.index.rows[i][0] for i in self.hits])
+        for i in self.hits:
+            list_entry(self.results, self.index.rows[i][0])
         if text and self.hits:
             self.results.setCurrentRow(0)
         elif text:
-            self.reader.setPlainText('No route found • try TB5 13, Motion Ready or a signal name')
+            self.reader.setPlainText(tr(self.w, 'No route found • try TB5 13, Motion Ready or a signal name'))
         else:
-            self.reader.setMarkdown(self.read(self.root/'docs/machine-io.md'))
+            self.reader.setMarkdown(self.page(0))
 
     def card(self, row):
         if row>=0:
@@ -153,9 +156,9 @@ class Reference:
             self.diagram.setVisible(isinstance(value,Route))
             if isinstance(value,Route):
                 from html import escape
-                steps = '<br><span style="color:#ffee06">↓</span><br>'.join(escape(step) for step in value.trace())
+                steps = '<br><span style="color:#ffee06">↓</span><br>'.join(escape(tr(self.w, step)) for step in value.trace())
                 self.diagram.setHtml('<p align="center" style="color:#63e2e1">'+steps+'</p>')
-                self.reader.setHtml(value.article())
+                self.reader.setHtml(value.article(lambda text: tr(self.w, text)))
             else:
                 self.reader.setHtml(value)
             self.reader.moveCursor(QtGui.QTextCursor.Start)
@@ -167,23 +170,61 @@ class Reference:
             self.examples.setCurrentText(name)
         self.source.setPlainText(self.read(self.sources[name]))
 
-    @staticmethod
-    def read(path):
+    def read(self, path):
         try:
             return path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
-            return f"Unavailable — {exc}"
+            return tr(self.w, f"Unavailable — {exc}")
+
+    def page(self, row):
+        lang = language(self.w)
+        path = self.pages[row]
+        if lang and lang.norwegian and path in lang.help:
+            page = lang.help[path]
+            if path == "hal-signals.md":
+                source = self.read(self.root / "docs" / path)
+                # Keep the signal directory tied to the actual project nets.
+                for entry in source.split("\n\n")[3:]:
+                    pins, _, rule = entry.strip().rpartition("\n")
+                    page += "\n\n" + pins + "\n" + lang.translate(rule)
+            elif path == "shapes-patterns.md":
+                from catalog import LIBRARY
+                for name, template in LIBRARY.items():
+                    page += f"\n\n**{lang.translate(name)}**  \n{lang.translate(template.hint)}"
+            return page
+        return self.read(self.root / "docs" / path)
+
+    def retranslate(self):
+        lang = language(self.w)
+        self.index = Index(self.root, lang.help if lang.norwegian else {}, lambda s: tr(self.w, s))
+        row = self.menu.currentRow()
+        scroll = self.reader.verticalScrollBar()
+        position = scroll.value()
+        if row == 0:
+            current = self.results.currentItem()
+            selected = current.data(ROLE) if current else None
+            self.filter_routes(self.search.text())
+            for i, hit in enumerate(self.hits):
+                if self.index.rows[hit][0] == selected:
+                    self.results.setCurrentRow(i)
+                    break
+        else:
+            self.render(row)
+        scroll.setValue(position)
 
     def show(self, row):
-        self.title.setText('  ROUTES    /    READ ONLY' if not row else '  SOURCE   /   READ ONLY')
+        put(self.title, '  ROUTES    /    READ ONLY' if not row else '  SOURCE   /   READ ONLY')
         self.route_panel.setVisible(not row)
         self.examples.setVisible(bool(row))
         self.source.setVisible(bool(row))
-        self.search.setPlaceholderText('Search I/O • M65 P0, TB5 13, pin, signal…' if not row else 'Find in this section')
+        put(self.search, 'Search I/O • M65 P0, TB5 13, pin, signal…' if not row else 'Find in this section', 'hint')
         self.search.clear()
         if not row:
             self.filter_routes('')
-        self.reader.setMarkdown(self.read(self.root / "docs" / self.pages[row]))
+        self.render(row)
+
+    def render(self, row):
+        self.reader.setMarkdown(self.page(row))
         # Qt 5 Markdown hardcodes dark blue anchors even on a dark palette.
         doc = self.reader.document()
         style = QtGui.QTextCharFormat()
@@ -213,7 +254,7 @@ class Reference:
             self.reader.moveCursor(QtGui.QTextCursor.Start)
             if not self.reader.find(text):
                 QtWidgets.QToolTip.showText(self.search.mapToGlobal(self.search.rect().bottomLeft()),
-                                            "No match in this section")
+                                            tr(self.w, "No match in this section"))
 
     def open_link(self, url):
         path = url.path()

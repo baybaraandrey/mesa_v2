@@ -3,6 +3,7 @@
 from cmath import phase, rect
 from math import isfinite, radians
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
+from language import tr
 from profiles_xy import generate, qpoint, outline
 from nesting import new_feature
 from metric_grid import indices, number, spacing
@@ -346,7 +347,7 @@ class Plot(W.QWidget):
             pen(p, "#77806c", 1, Qt.DashLine)
             p.drawRect(sheet.adjusted(m, m, -m, -m))
             pen(p, GREY)
-            text = f"Sheet  {number(s['sw'])} × {number(s['sh'])} mm"
+            text = tr(self, "Sheet") + f"  {number(s['sw'])} × {number(s['sh'])} mm"
             r = C.QRectF(0, 0, p.fontMetrics().horizontalAdvance(text) + 6, 20)
             r.moveCenter(sheet.center())
             r.moveBottom(sheet.top() - 3)
@@ -357,7 +358,7 @@ class Plot(W.QWidget):
                 pen(p, CYAN, 2)
                 corner = sheet.bottomLeft()
                 p.drawRect(C.QRectF(corner.x() - 3, corner.y() - 3, 6, 6))
-                text = f"Sheet X {number(s['sx'])}  Y {number(s['sy'])} mm"
+                text = tr(self, "Sheet") + f" X {number(s['sx'])}  Y {number(s['sy'])} mm"
                 r = C.QRectF(
                     corner.x() + 6, corner.y() + 2, p.fontMetrics().horizontalAdvance(text) + 6, 20
                 )
@@ -454,8 +455,9 @@ class Plot(W.QWidget):
         if step.minor:
             text += f" · Minor {step.label(step.minor, step.minor)} {step.unit}"
         if not self.grid:
-            text = "Ruler  " + text
+            text = tr(self, "Ruler") + "  " + tr(self, text)
         pen(p, "#c8d4ce")
+        text = tr(self, text)
         p.drawText(8, y + 15, text)
         start = p.fontMetrics().horizontalAdvance(text) + 22
         end = start + cam.scale * step.major
@@ -470,25 +472,25 @@ class Plot(W.QWidget):
             p.drawText(
                 8,
                 y + 36,
-                "STALE   /   REVIEW EDITS"
+                tr(self, "STALE   /   REVIEW EDITS")
                 if self.layout_data
-                else "Enter valid sheet dimensions for a preview",
+                else tr(self, "Enter valid sheet dimensions for a preview"),
             )
             return
         if box is None:
-            p.drawText(8, y + 36, "No placement")
+            p.drawText(8, y + 36, tr(self, "No placement"))
         else:
-            name = "Nest" if self.selected is None else f"#{self.selected[0] + 1}.{self.selected[1] + 1}"
+            name = tr(self, "Nest") if self.selected is None else f"#{self.selected[0] + 1}.{self.selected[1] + 1}"
             text = (
                 f"{name}   X min {number(box.left())}   Y min {number(box.top())}"
                 f"   W {number(box.width())}   H {number(box.height())} mm"
             )
-            self.status_line(p, y + 36, text)
+            self.status_line(p, y + 36, tr(self, text))
             if self.stock.isValid():
                 pen(p, GREY)
                 distances = edge_distances(self.stock, box)
-                values = "   ".join(k + " " + number(d) for k, d in zip("LRBT", distances))
-                self.status_line(p, y + 56, f"Nominal edges   {values} mm")
+                values = "   ".join(k + " " + number(d) for k, d in zip(tr(self, "LRBT"), distances))
+                self.status_line(p, y + 56, tr(self, "Nominal edges") + f"   {values} mm")
 
     def status_line(self, p, y, text):
         if p.fontMetrics().horizontalAdvance(text) > self.width() - 16:
@@ -561,12 +563,12 @@ class Sketch(W.QWidget):
             arrow(p, b, a)
             at = (a + b) / 2
             # Keep vertical labels and short diameter callouts inside the sketch.
-            width = p.fontMetrics().horizontalAdvance(self.labels[key][0]) + 8
+            width = p.fontMetrics().horizontalAdvance(tr(self, self.labels[key][0])) + 8
             at = complex(
                 max(width / 2 + 1, min(self.width() * 0.63 - width / 2, at.real)),
                 max(12, min(174, at.imag)),
             )
-            label(p, at, self.labels[key][0])
+            label(p, at, tr(self, self.labels[key][0]))
 
         primary = next(
             (key for key in ("width", "outer", "pitch", "diameter") if key in self.labels), None
@@ -645,7 +647,7 @@ class Sketch(W.QWidget):
             stop = complex(self.width() * 0.52 if z.real >= origin.real else self.width() * 0.1, 87)
             p.drawLine(qpoint(target), qpoint(stop))
             arrow(p, stop, target, 5)
-            label(p, stop, self.labels["hole"][0])
+            label(p, stop, tr(self, self.labels["hole"][0]))
         elif "inner" in self.labels:
             dim("inner", origin - v["inner"] * k / 2, origin + v["inner"] * k / 2, 0j)
         angle = next(
@@ -668,5 +670,5 @@ class Sketch(W.QWidget):
             p.drawText(
                 C.QRectF(self.width() * 0.64, 5 + i * 25, self.width() * 0.36 - 4, 24),
                 Qt.AlignVCenter | Qt.AlignLeft,
-                f"{name}  {value:g}",
+                f"{tr(self, name)}  {value:g}",
             )

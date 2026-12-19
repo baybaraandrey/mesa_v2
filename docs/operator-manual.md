@@ -1,5 +1,7 @@
 # Operator Manual
 
+Select **English** or **Norsk (bokmål)** on the bottom bar. The setting takes effect immediately and is remembered separately for simulation and machine. See [Language and input mode](touch-mode.md).
+
 ## Recall an MDI command
 
 1. On MAIN type a draft. HISTORY opens above the DRO. The most recent command is at the bottom. Scroll up for older commands. Tap any line or press Enter in the list to copy it. Escape closes without replacing the editor.

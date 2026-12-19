@@ -3,6 +3,7 @@
 from pathlib import Path
 from weakref import WeakKeyDictionary
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
+from language import Language, put, tr
 from touch_keyboard import Keypad, Multi, Spin, alive, editor
 
 Qt, E = C.Qt, C.QEvent
@@ -21,6 +22,8 @@ def parent_of(w, kind):
 
 def file_name(parent, title, path, filters, save=False):
     """Use Qt's own chooser, including its filters and overwrite confirmation."""
+    title = tr(parent, title)
+    filters = ";;".join(tr(parent, item) for item in filters.split(";;"))
     if not parent.window().property("touchMode"):
         method = W.QFileDialog.getSaveFileName if save else W.QFileDialog.getOpenFileName
         return method(parent, title, path, filters)
@@ -115,6 +118,7 @@ class TouchMode(C.QObject):
         self.tabs.currentChanged.connect(self.interrupt)
         self.app = W.QApplication.instance()
         self.app.applicationStateChanged.connect(self.app_state)
+        self.language = Language(handler, bar)
         self.app.installEventFilter(self)
         self.switch(self.settings.value("input_mode", "Desktop") == "Touch", False)
         # QtVCP loads its main QSS after initialized__.
@@ -130,7 +134,7 @@ class TouchMode(C.QObject):
                     b.setDown(False)
         self.enabled = bool(on)
         self.toggle.setChecked(self.enabled)
-        self.toggle.setText("TOUCH  ›  Desktop" if on else "DESKTOP  ›  Touch")
+        put(self.toggle, "TOUCH  ›  Desktop" if on else "DESKTOP  ›  Touch")
         self.multi.setVisible(self.enabled)
         if not on:
             self.multi.setChecked(False)
@@ -352,7 +356,8 @@ class TouchMode(C.QObject):
             return
         field = editor(self.values.get(w, w))
         if field is None:
-            self.pad.fold()
+            if not self.language.is_selector(w):
+                self.pad.fold()
             if isinstance(w, W.QLabel) and w.toolTip():
                 # Elided file names, job values and hints otherwise depend on hover.
                 info = W.QMessageBox(self.w)
@@ -452,8 +457,8 @@ class TouchMode(C.QObject):
                 source.click()
             elif isinstance(source, W.QAbstractButton):
                 source.setDown(True)
-                if self.pad.isAncestorOf(source) and source.text() in ("⌫", "←", "→"):
-                    self.pad.held = source.text()
+                if self.pad.isAncestorOf(source) and source.property("character") in ("⌫", "←", "→"):
+                    self.pad.held = source.property("character")
                     self.pad.repeat.start(420)
             return True
         source = self.source
@@ -513,7 +518,7 @@ class TouchMode(C.QObject):
                     self.pad.position(w.cursorPositionAt(e.pos()))
                     return True
                 return False
-            if w is self.toggle:
+            if w is self.toggle or self.language.is_selector(w):
                 return False
             field = editor(self.values.get(w, w))
             if isinstance(field, (Spin, W.QSlider)) and (w is not field or isinstance(field, Spin)):
@@ -567,6 +572,8 @@ class TouchMode(C.QObject):
                 e.globalPos() - last
             ).manhattanLength() < 48 and C.QDateTime.currentMSecsSinceEpoch() - stamp < 500:
                 return True
+        if t == E.Show:
+            self.language.localize(w)
         if t in TOUCH and (self.enabled or w is self.toggle or self.source is self.toggle):
             return self.touch(w, e)
         if t in (E.Hide, E.Close, E.DeferredDelete) and isinstance(w, W.QDialog):
@@ -615,6 +622,8 @@ class TouchMode(C.QObject):
                 self.pad.fold()
         if t == E.Resize and w is self.w and self.pad.target is not None and alive(self.pad.target):
             self.pad.place()
+        if self.language.is_selector(w):
+            return False
         if t == E.FocusIn and self.pad.target is not None and not self.pad.isAncestorOf(w):
             if editor(w) is not self.pad.target and w is not self.pad.target:
                 self.pad.fold()

@@ -8,6 +8,7 @@ from queue import Full, Queue
 
 import linuxcnc
 from PyQt5 import QtWidgets as Q
+from language import options, put, tr
 from preflight import setup
 from touch_mode import file_name
 
@@ -64,7 +65,7 @@ class History:
         self.title.setSizePolicy(Q.QSizePolicy.Ignored, Q.QSizePolicy.Fixed)
         row.addWidget(self.title, 1)
         self.filter = Q.QComboBox()
-        self.filter.addItems(["All events", "INFO", "ERROR"])
+        options(self.filter, ["All events", "INFO", "ERROR"])
         self.filter.setMinimumSize(120, 40)
         row.addWidget(self.filter)
         export = Q.QPushButton("EXPORT VIEW")
@@ -81,20 +82,26 @@ class History:
         self.record("LinuxCNC screen startup")
 
     def matches(self, line):
-        return not self.filter.currentIndex() or line[20:25].strip() == self.filter.currentText()
+        return not self.filter.currentIndex() or line[20:25].strip() == ("", "INFO", "ERROR")[self.filter.currentIndex()]
+
+    def display(self, line):
+        prefix, sep, message = line.partition("] ")
+        return prefix + sep + tr(self.view, message)
 
     def refresh(self):
         self.view.clear()
         for line in self.journal.lines:
             if self.matches(line):
-                self.view.appendPlainText(line)
+                self.view.appendPlainText(self.display(line))
 
     def export(self):
         path, _ = file_name(self.view, "Export new file", "events.txt", "Text (*.txt)", save=True)
         if path:
             try:
                 with Path(path).open("x", encoding="utf8") as out:
-                    print(self.view.toPlainText(), file=out)
+                    for line in self.journal.lines:
+                        if self.matches(line):
+                            print(line, file=out)
             except OSError as exc:
                 Q.QMessageBox.warning(self.view, "Export to a new file", str(exc))
 
@@ -109,11 +116,11 @@ class History:
         line = f"{datetime.now():%Y-%m-%d %H:%M:%S} {severity} [{mode}] {message}"
         self.journal.append(line)
         if self.matches(line):
-            self.view.appendPlainText(line)
+            self.view.appendPlainText(self.display(line))
 
     def observe(self):
         if self.journal.failed:
-            self.title.setText("HISTORY • WRITE ERROR")
+            put(self.title, "HISTORY • WRITE ERROR")
         s, pin = self.s, self.pin
         def edge(key, value, on, off=None, error=False):
             old = self.last.get(key, False)

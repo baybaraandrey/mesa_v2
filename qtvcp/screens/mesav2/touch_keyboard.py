@@ -1,6 +1,7 @@
 """One local edit panel. No key injection, dialog acceptance or controller API."""
 
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W, sip
+from language import put
 
 Qt = C.Qt
 Spin = W.QAbstractSpinBox
@@ -59,7 +60,7 @@ def spin_parser(w):
 
 def caption(w):
     special = {"mdiLine": "MDI • Execute separately", "fileNameEdit": "File name"}
-    name = MACHINE.get(w.objectName()) or special.get(w.objectName()) or w.accessibleName()
+    name = MACHINE.get(w.objectName()) or special.get(w.objectName()) or getattr(w, "_mesa_name", w.accessibleName())
     if name:
         return name
     parent = w.parentWidget()
@@ -67,14 +68,14 @@ def caption(w):
     if isinstance(layout, W.QFormLayout):
         label = layout.labelForField(w)
         if label:
-            return label.text()
+            return getattr(label, "_mesa_sources", {}).get("text", (label.text(),))[0]
     if isinstance(layout, W.QGridLayout):
         i = layout.indexOf(w)
         if i >= 0:
             r, c, *_ = layout.getItemPosition(i)
             item = layout.itemAtPosition(r, c - 1) if c else None
             if item and isinstance(item.widget(), W.QLabel):
-                return item.widget().text()
+                return getattr(item.widget(), "_mesa_sources", {}).get("text", (item.widget().text(),))[0]
     if isinstance(w, W.QLineEdit) and w.placeholderText():
         return w.placeholderText()
     return w.objectName() or w.window().windowTitle() or "Entry"
@@ -143,7 +144,8 @@ class Keypad(W.QFrame):
         b.setAutoDefault(False)
         b.setFocusPolicy(Qt.NoFocus)
         b.setSizePolicy(W.QSizePolicy.Ignored, W.QSizePolicy.Ignored)
-        b.clicked.connect(lambda: self.type_key(b.property("character") or b.text()))
+        b.setProperty("character", key)
+        b.clicked.connect(lambda: self.type_key(b.property("character")))
         return b
 
     def repeat_key(self):
@@ -207,7 +209,7 @@ class Keypad(W.QFrame):
                 b = self.pool[idx]
                 idx += 1
                 b.setProperty("character", key)
-                b.setText("&&" if key == "&" else key)
+                put(b, "&&" if key == "&" else key)
                 b.setProperty(
                     "accent",
                     key in ("Apply", "Done", "123")
@@ -357,7 +359,7 @@ class Keypad(W.QFrame):
                 msg = self.error
         elif not ok:
             msg = "Incomplete input"
-        self.info.setText(self.label + ("    /    " + msg if msg else ""))
+        put(self.info, self.label + ("    /    " + msg if msg else ""))
         self.info.setStyleSheet("color:#ff9977" if not ok or self.error else "color:#b9cec8")
         for k in ("Apply", "Done"):
             if k in self.keys:

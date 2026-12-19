@@ -6,6 +6,7 @@ from math import cos, radians, sin, isfinite
 from pathlib import Path
 
 from PyQt5 import QtWidgets as W, QtCore as C
+from language import list_entry, options, put
 
 from drawings import Plot, Sketch
 from touch_mode import file_name
@@ -194,7 +195,7 @@ def combo(bar, slot):
 def fill(box, names, i):
     with C.QSignalBlocker(box):
         box.clear()
-        box.addItems(names)
+        options(box, names)
         box.setCurrentIndex(i)
 
 
@@ -421,7 +422,7 @@ class Conversation(W.QWidget):
                 names += "".join(
                     "  • " + x["pattern"]["kind"] for x in [p, *p["features"]] if "pattern" in x
                 )
-                self.parts.addItem(f"  {i + 1:02}     {p['qty']} ×   {names}")
+                list_entry(self.parts, f"  {i + 1:02}     {p['qty']} ×   {names}")
             self.parts.setCurrentRow(self.i)
         self.select_bounds()
 
@@ -450,7 +451,7 @@ class Conversation(W.QWidget):
             self.profile = W.QComboBox()
             self.profile.setSizePolicy(W.QSizePolicy.Ignored, W.QSizePolicy.Fixed)
             self.profile.setFixedHeight(37)
-            self.profile.addItem("No material • programmed feed", None)
+            options(self.profile, ["No material • programmed feed"])
             for item in self.h.profiles:
                 self.profile.addItem(item["name"], item["id"])
             self.profile.setCurrentIndex(self.profile.findData(self.s["profile"]))
@@ -463,7 +464,7 @@ class Conversation(W.QWidget):
             if key in OPTIONS:
                 control = W.QComboBox()
                 fill(control, OPTIONS[key], OPTIONS[key].index(value))
-                control.activated[str].connect(lambda val, k=key: self.change(k, val))
+                control.activated[int].connect(lambda i, k=key: self.change(k, OPTIONS[k][i]))
             elif isinstance(value, bool):
                 control = W.QCheckBox()
                 control.setChecked(value)
@@ -712,7 +713,7 @@ class Conversation(W.QWidget):
 
     def group(self):
         if not self.i:
-            self.note.setText("Select the lower of two adjacent parts to group")
+            put(self.note, "Select the lower of two adjacent parts to group")
             return
         a, b = self.state["parts"][self.i - 1 : self.i + 1]
         if any(
@@ -726,7 +727,7 @@ class Conversation(W.QWidget):
             or p["scale"] != 1
             for p in (a, b)
         ):
-            self.note.setText("Group unlocked single rows before scaling, reflection or patterns")
+            put(self.note, "Group unlocked single rows before scaling, reflection or patterns")
             return
         self.remember()
         x, y, angle, _ = a["places"][0]
@@ -745,7 +746,7 @@ class Conversation(W.QWidget):
 
     def split(self):
         if "pattern" in self.current:
-            self.note.setText("Explode the part pattern before splitting")
+            put(self.note, "Explode the part pattern before splitting")
             return
         if len(self.current["features"]) > 1:
             self.remember()
@@ -758,11 +759,11 @@ class Conversation(W.QWidget):
 
     def apply_array(self):
         if "pattern" in self.current:
-            self.note.setText("Use Linear or Polar to edit linked copies, or Explode first")
+            put(self.note, "Use Linear or Polar to edit linked copies, or Explode first")
             return
         a = self.array
         if a["rows"] * a["columns"] > 120 or any(x and x[3] for x in self.current["places"]):
-            self.note.setText("Array requires unlocked copies and at most 120 positions")
+            put(self.note, "Array requires unlocked copies and at most 120 positions")
             return
         self.remember()
         t = radians(a["tilt"])
@@ -795,16 +796,16 @@ class Conversation(W.QWidget):
         self.fit_sheet.setEnabled(False)
         self.fit_job.setEnabled(False)
         self.nest_bounds.setEnabled(False)
-        self.title.setText("  Job XY")
-        self.report.setPlainText("Review in progress • previous positions unverified")
+        put(self.title, "  Job XY")
+        put(self.report, "Review in progress • previous positions unverified", "report")
         self.plot.update()
         self.update_access(self.prepared)
-        self.note.setText("Checking sheet…")
+        put(self.note, "Checking sheet…")
         if self.worker:
             self.worker.requestInterruption()
         if self.invalid:
             self.timer.stop()
-            self.note.setText(label(sorted(self.invalid)[0], self.v) + " • enter a valid value")
+            put(self.note, label(sorted(self.invalid)[0], self.v) + " • enter a valid value")
         else:
             self.timer.start()
 
@@ -818,7 +819,7 @@ class Conversation(W.QWidget):
             self.pending = nest
             return
         self.pending = None
-        self.note.setText(
+        put(self.note,
             "Nesting…   CANCEL keeps the previous positions" if nest else "Checking geometry…"
         )
         self.worker = Calculation(self, nest)
@@ -833,8 +834,8 @@ class Conversation(W.QWidget):
                 self.preview(self.pending)
             return
         if w.error:
-            self.note.setText(w.error)
-            self.report.setPlainText("STALE • " + w.error)
+            put(self.note, w.error)
+            put(self.report, "STALE • " + w.error, "report")
             return
         if w.nest:
             self.remember()
@@ -847,15 +848,15 @@ class Conversation(W.QWidget):
         self.fit_job.setEnabled(bool(self.plot.traces))
         self.nest_bounds.setEnabled(bool(self.plot.traces))
         if not w.layout.valid:
-            self.title.setText("  Job XY  •  EXPORT BLOCKED")
+            put(self.title, "  Job XY  •  EXPORT BLOCKED")
         elif len(w.layout.items) > 1:
             box = self.plot.nest
             title = f"  Job XY • Nest {number(box.width())} × {number(box.height())} mm"
             if self.title.fontMetrics().horizontalAdvance(title) + 4 <= min(250, self.title.width()):
-                self.title.setText(title)
+                put(self.title, title)
         data = self.result
         reasons = data.errors + [f"#{i + 1} {msg}" for i, msg in data.missing.items()]
-        self.note.setText(
+        put(self.note,
             reasons[0]
             if reasons
             else "Sheet checked • LOAD MAIN for limits. START still targets the loaded file."
@@ -881,18 +882,18 @@ class Conversation(W.QWidget):
                 lines.append("Advisory • zero kerf gives an uncompensated cut")
             elif self.s["percent"] < 100 and any(c.slow for item in data.items for _, c in item.pairs):
                 lines.append(f"Advisory • small circles use {self.s['percent']:g}% of feed")
-        self.report.setPlainText(data.summary() + "\n" + "\n".join(lines))
+        put(self.report, data.summary() + "\n" + "\n".join(lines), "report")
         self.update_access(self.prepared)
 
     def cancel(self):
         self.timer.stop()
         self.pending = None
         if not self.result:
-            self.note.setText("Cancelled • Preview to revalidate")
+            put(self.note, "Cancelled • Preview to revalidate")
         if self.worker:
             self.version += 1
             self.worker.requestInterruption()
-            self.note.setText("Cancelled • Preview to revalidate")
+            put(self.note, "Cancelled • Preview to revalidate")
 
     def shutdown(self):
         self.pattern_panel.shutdown()
@@ -927,7 +928,7 @@ class Conversation(W.QWidget):
             self.h._load_job(job, self.s["profile"])
             self.h.w.mainTabs.setCurrentIndex(0)
         except ValueError as exc:
-            self.note.setText(str(exc))
+            put(self.note, str(exc))
 
     def back_up(self, archive=False):
         try:
@@ -942,7 +943,7 @@ class Conversation(W.QWidget):
                 raise OSError(out.errorString())
             return True
         except OSError as exc:
-            self.note.setText("Could not save draft • " + str(exc))
+            put(self.note, "Could not save draft • " + str(exc))
             return False
 
     def new(self):
@@ -970,7 +971,7 @@ class Conversation(W.QWidget):
             self.i = self.j = self.k = self.seg = 0
             self.updated()
         except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
-            self.note.setText("Cannot open draft • " + str(exc))
+            put(self.note, "Cannot open draft • " + str(exc))
 
     def save(self):
         name, _ = file_name(
@@ -988,10 +989,10 @@ class Conversation(W.QWidget):
                 json.dump(self.state, stream, indent=2)
             with target.open("x") as stream:
                 stream.write(program)
-            self.note.setText("Saved " + str(target))
+            put(self.note, "Saved " + str(target))
             self.dirty = False
         except (ValueError, OSError) as exc:
-            self.note.setText(str(exc))
+            put(self.note, str(exc))
 
 
 def validate_document(data):

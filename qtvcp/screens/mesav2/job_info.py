@@ -6,6 +6,7 @@ import time
 
 import linuxcnc
 from PyQt5 import QtCore, QtWidgets as Q
+from language import put
 from preflight import setup, digest, violations
 from cut_jobs import PostedJob
 
@@ -229,8 +230,8 @@ class Jobs:
                     and 0 <= self.completed <= self.requested <= self.completed + 1
                     and self.requested < len(self.job.contours)):
                 next_id = f"Next contour {self.job.first+self.requested}"
-            self.next_label.setText(next_id)
-            self.reason.setText(reason or "Recovery skips the interrupted contour and loads the remaining path.")
+            put(self.next_label, next_id)
+            put(self.reason, reason or "Recovery skips the interrupted contour and loads the remaining path.")
             self.prepare.setEnabled(not reason)
             self.show_stats()
 
@@ -257,5 +258,4 @@ class Jobs:
                     frac = min(.99, self.distance / (feed+rapid)) if self.active else 1.
                     rows[10] = f"{frac:.0%} / {duration(total*(1-frac) if total else None)}"
         for label, text in zip(self.values, rows):
-            label.setToolTip(text)
-            label.setText(label.fontMetrics().elidedText(text, QtCore.Qt.ElideMiddle, label.width()))
+            put(label, text, "elided", raw=label is self.values[0])
