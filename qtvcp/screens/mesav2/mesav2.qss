@@ -246,3 +246,19 @@ QPushButton[live="true"] { color: black; background: #ff6500; }
 #simStartupCaption, #simRetractCaption { min-width: 124px; }
 #diagnosticsNotice { min-height: 38px; max-height: 38px; }
 #trajectoryVelocity, #nominalVelocity, #velocityPercent, #fileNameLabel { font-size: 9pt; }
+
+#touchKeyboard { background:#1a211e; border:2px solid #68deda; border-radius:6px; }
+#touchKeyboard QLabel {background:transparent; color:#b9cec8; font:10pt 'DejaVu Sans';}
+#touchKeyboard QLineEdit {background:#090e0b; color:#ffffff; border:1px solid #63e2e1;
+    font:14pt 'DejaVu Sans Mono'; min-height:30px; padding:2px 7px;}
+#touchKeyboard QPushButton {min-width:0; min-height:0; padding:0; border:1px solid #75857a;
+    background:#29312a; color:#ffee06; font:bold 11pt 'DejaVu Sans';border-radius:4px;}
+#touchKeyboard QPushButton:disabled {background:#161915;color:#868c86;border:1px dashed #535d55;}
+#touchKeyboard QPushButton[accent="true"] {background:#ffee06;color:#151810;}
+#touchKeyboard QPushButton:pressed {background:#63e2e1;color:black;}
+
+#galleryCards::item {padding:3px;border:1px solid #353d34;}
+#galleryCards::item:selected {background:#364338;color:#ffee06;}
+#settingsGroup {border:1px solid #ffee06; border-radius:4px;}
+#languageSelector, #themeSelector {padding-left:10px;}
+#languageSelector:focus, #themeSelector:focus {border:2px solid #63e2e1; padding-left:9px;}

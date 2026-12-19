@@ -1,22 +1,25 @@
 # Desktop and Touch mode
 
-## Language
+## Settings
 
-Choose **English** or **Norsk (bokmål)** next to the input mode button on the bottom bar. Click or tap the list, or use Tab and the arrow keys. Text changes immediately. The current page, unfinished drawing, material selection, MDI draft and loaded program stay in place. Switching language sends no machine command.
+Open **Settings** after **HELP / MACHINE I/O** on the bottom bar. Choose **Language** or **Theme** with a click or tap, or use Tab and the arrow keys. Each choice takes effect immediately. The job preview stays on the left. Switching sends no machine commands and keeps your loaded program, drawing and MDI draft.
 
-The first launch uses English regardless of the system language. The screen saves `language` as `en` or `nb_NO` alongside `input_mode` in the active profile's `simulation.prefs` or `machine.prefs`. If saving fails, the selector tooltip indicates a session-only change. An unknown setting or unavailable catalog uses English. Missing individual entries and help pages use their English sources.
+- **Language** offers **English** (`en`) and **Norsk (bokmål)** (`nb_NO`). On the Norwegian screen, open **Innstillinger** and choose **Språk** or **Tema**.
+- **Theme** offers Original Yellow, Industrial Yellow, Graphite Blue, Industrial Light, Titanium Orange, Midnight Cyan and Classic Green. The preview and G-code editor stay dark. Machine status and alarm colors retain their meanings. Select Original Yellow to restore the original colors.
 
-The screen loads `nb_NO.json` and `nb_help.json` beside the handler. Keep these files with the screen when copying the configuration. The Norwegian help summarizes each chapter. Switch to English for the complete technical documents. Source listings, file names, material records, controller messages and exported log records keep their original text. The selection does not change the numeric locale, units, G-code or machine configuration.
+The screen saves `language` and `theme` independently alongside `input_mode` in the active profile's `simulation.prefs` or `machine.prefs`. A missing or unknown value falls back to English or Original Yellow (`original_yellow`) for that setting alone. A session-only notice means the selection may need to be made again after restarting.
+
+Keep the complete screen directory together when copying the configuration, including `mesa_themes.py`, `themes.qss`, `mesav2.qss`, `touch.qss`, `nb_NO.json` and `nb_help.json`. Missing translations use English. Norwegian help summarizes each chapter. Switch to English for the full technical documents. Source listings, file names, material records, controller messages and exported log records keep their original text. Units, number formats and G-code stay unchanged.
 
 ## Input mode
 
-The button at the bottom right shows the **current mode first**. Tap **DESKTOP › Touch** for finger entry. Tap the cyan **TOUCH › Desktop** to go back. The screen keeps the open page and job. The last choice is saved separately for simulation and machine. A missing or unrecognized preference starts in Desktop.
+The button at the bottom right shows the **current mode first**. Tap **DESKTOP › Touch** for finger entry. Tap **TOUCH › Desktop** to go back. The screen keeps the open page and job. The last choice is saved separately for simulation and machine. A missing or unrecognized preference starts in Desktop.
 
 Switching input modes does not change the controller mode or replace a stop. Release any jog first. The minimum window is **1280 × 720 logical pixels**. Check the entire bottom bar and both edges of the screen before use.
 
 ## Enter or correct a value
 
-- Tap an editable field, even if it already has focus. A cyan border identifies the target. The keyboard opens on **123**. Automatic focus, read-only displays and disabled controls do not open it.
+- Tap an editable field, even if it already has focus. A highlighted border identifies the target. The keyboard opens on **123**. Automatic focus, read-only displays and disabled controls do not open it.
 - Check the field name and the value above the keys. Tap that value to place the caret. Use **All** to replace the entire value, **Clear** to empty it and **⌫** to erase to the left. Hold Backspace or a cursor arrow to repeat.
 - The initial number is normally selected. Type over it or use **±** to change sign where allowed. **Step −** and **Step +** use the field's normal increment. Check the displayed range and decimal places. Enter the decimal separator shown on the key. In MDI use a period and the literal minus key.
 - Tap **ABC** for letters. **⇧** changes case once and **Caps** keeps the selected case. MDI starts with uppercase letters. **#+=** opens punctuation and brackets. **More** includes æ, ø and å. Use **Space** between words and **↵** for a new line in notes. **123** returns to numbers and the full editing controls.

@@ -1,6 +1,7 @@
 """Read-only local library. No controller, HAL or program loader access."""
 
 from pathlib import Path
+from mesa_themes import colors, THEMES, ORIGINAL
 from language import ROLE, language, list_entry, put, tr
 from machine_guide import Index, Route
 
@@ -148,7 +149,7 @@ class Reference:
         elif text:
             self.reader.setPlainText(tr(self.w, 'No route found • try TB5 13, Motion Ready or a signal name'))
         else:
-            self.reader.setMarkdown(self.page(0))
+            self.render(0)
 
     def card(self, row):
         if row>=0:
@@ -156,9 +157,16 @@ class Reference:
             self.diagram.setVisible(isinstance(value,Route))
             if isinstance(value,Route):
                 from html import escape
-                steps = '<br><span style="color:#ffee06">↓</span><br>'.join(escape(tr(self.w, step)) for step in value.trace())
-                self.diagram.setHtml('<p align="center" style="color:#63e2e1">'+steps+'</p>')
-                self.reader.setHtml(value.article(lambda text: tr(self.w, text)))
+                tone = colors(self.reader)
+                original = tone is THEMES[ORIGINAL]
+                detail = "#63e2e1" if original else tone.text
+                separator = f'<br><span style="color:{tone.dro}">↓</span><br>'
+                steps = separator.join(escape(tr(self.w, step)) for step in value.trace())
+                self.diagram.setHtml(f'<p align="center" style="color:{detail}">{steps}</p>')
+                article = value.article(lambda text: tr(self.w, text)).replace("#63e2e1", detail)
+                if tone is THEMES["industrial_light"]:
+                    article = article.replace("#ffb347", "#8b3700")
+                self.reader.setHtml(article)
             else:
                 self.reader.setHtml(value)
             self.reader.moveCursor(QtGui.QTextCursor.Start)
@@ -221,15 +229,32 @@ class Reference:
         self.search.clear()
         if not row:
             self.filter_routes('')
-        self.render(row)
+        else:
+            self.render(row)
 
     def render(self, row):
         self.reader.setMarkdown(self.page(row))
+        self.color_links()
+        self.reader.moveCursor(QtGui.QTextCursor.Start)
+
+    def recolor(self):
+        scroll = self.reader.verticalScrollBar()
+        pos = scroll.value()
+        if self.menu.currentRow() == 0 and self.results.currentRow() >= 0:
+            self.card(self.results.currentRow())
+        else:
+            self.color_links()
+        scroll.setValue(pos)
+
+    def color_links(self):
         # Qt 5 Markdown hardcodes dark blue anchors even on a dark palette.
         doc = self.reader.document()
         style = QtGui.QTextCharFormat()
-        style.setForeground(QtGui.QColor("#ffb347"))
-        style.setFontUnderline(True)
+        tone = colors(self.reader)
+        # The I/O landing page originally used Qt's blue links, other chapters amber.
+        original = "#ffb347" if self.menu.currentRow() else "#0000ff"
+        style.setForeground(QtGui.QColor(original if tone is THEMES[ORIGINAL] else tone.dro))
+        style.setFontUnderline(tone is not THEMES[ORIGINAL] or self.menu.currentRow() != 0)
         cursor = QtGui.QTextCursor(doc)
         block = doc.begin()
         while block.isValid():
@@ -242,7 +267,6 @@ class Reference:
                     cursor.mergeCharFormat(style)
                 it += 1
             block = block.next()
-        self.reader.moveCursor(QtGui.QTextCursor.Start)
 
     def find_next(self):
         if self.menu.currentRow()==0:

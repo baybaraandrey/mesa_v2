@@ -19,7 +19,7 @@ import language
 import catalog
 
 
-class Languages(unittest.TestCase):
+class Screen(unittest.TestCase):
     sequence = touch.Touch.sequence
     tap = touch.Touch.tap
     wait = touch.Touch.wait
@@ -44,7 +44,7 @@ class Languages(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def start(self):
+    def start(self, simulation=True):
         h = self.h = gui.HandlerClass.__new__(gui.HandlerClass)
         w = self.w = h.w = touch.window()
         self.addCleanup(w.close)
@@ -52,7 +52,7 @@ class Languages(unittest.TestCase):
         w.setStyleSheet((SCREEN / "mesav2.qss").read_text().replace("qproperty-background_color: #000000;", ""))
         w.graphics.load_preview = Mock()
         w.graphics.set_alpha_mode = Mock()
-        h.simulation = True
+        h.simulation = simulation
         h.loaded_program = "Rectangle.ngc"
         h.profiles = []
         h.active_profile_id = h.touch = None
@@ -66,10 +66,12 @@ class Languages(unittest.TestCase):
         self.e.backup = self.folder / "draft"
         self.addCleanup(self.e.shutdown)
         self.addCleanup(h.history.close)
+        self.actions.reset_mock()
         h.touch_ui = self.m = gui.TouchMode(h)
         self.addCleanup(self.m.close)
         self.lang = self.m.language
         self.combo = self.lang.combo
+        self.assertEqual(self.actions.mock_calls, [])
         self.actions.reset_mock()
         self.assertFalse(self.combo.isEditable())
         self.assertEqual([self.combo.itemText(i) for i in range(2)], ["English", "Norsk (bokmål)"])
@@ -81,6 +83,8 @@ class Languages(unittest.TestCase):
         QTest.qWait(40)
         self.wait()
 
+
+class Languages(Screen):
     def test_restore_and_fallback(self):
         self.addCleanup(C.QLocale.setDefault, C.QLocale())
         C.QLocale.setDefault(C.QLocale("nb_NO"))
@@ -136,7 +140,7 @@ class Languages(unittest.TestCase):
                 self.assertEqual(e.shape.currentText(), ("Rectangle", "Rektangel")[i])
                 self.assertEqual(snapshot(), before)
                 self.assertEqual(w.size(), C.QSize(1280, 720))
-                for b in (self.combo, self.m.toggle, w.btn_abort, w.btn_estop, w.faultMessage):
+                for b in (self.m.toggle, w.btn_abort, w.btn_estop, w.faultMessage):
                     self.assertTrue(b.isVisible() and w.rect().contains(b.mapTo(w, b.rect().bottomRight())))
                 shots = os.getenv("MESA_LANGUAGE_SHOTS")
                 if shots and not mode:
@@ -147,6 +151,7 @@ class Languages(unittest.TestCase):
     def test_late_widgets(self):
         self.start()
         self.show()
+        self.w.mainTabs.setCurrentIndex(self.m.settings_tab)
         self.combo.setFocus()
         QTest.keyClick(self.combo, Qt.Key_Down)
         self.assertTrue(self.lang.norwegian)
@@ -164,9 +169,11 @@ class Languages(unittest.TestCase):
         self.assertEqual(dialog.controls["name"].text(), "Left")
         dialog.close()
         self.m.toggle.click()
+        self.w.mainTabs.setCurrentIndex(0)
         self.tap(self.w.mdiLine)
         self.assertEqual(self.m.pad.keys["Done"].text(), "Ferdig")
         self.tap(self.m.pad.hide_button)
+        self.w.mainTabs.setCurrentIndex(self.m.settings_tab)
         self.tap(self.combo)
         view = self.combo.view()
         self.tap(view.viewport(), view.visualRect(view.model().index(0, 0)).center())
@@ -264,12 +271,14 @@ class Languages(unittest.TestCase):
         self.tap(self.m.pad.keys["7"])
         draft = self.m.pad.buffer
         self.assertIs(self.m.pad.target, w.feedOverride)
+        self.w.mainTabs.setCurrentIndex(self.m.settings_tab)
         self.tap(self.combo)
         view = self.combo.view()
         self.tap(view.viewport(), view.visualRect(view.model().index(1, 0)).center())
         self.assertTrue(self.lang.norwegian)
-        self.assertIs(self.m.pad.target, w.feedOverride)
-        self.assertEqual(self.m.pad.buffer, draft)
+        # Navigation folds the keyboard as before. The pending value survives.
+        self.assertIsNone(self.m.pad.target)
+        self.assertEqual(w.feedOverride.property("touchDraft")[1], draft)
         self.assertEqual(w.feedOverride.value(), before)
         self.assertEqual(w.materialsTable.currentRow(), 0)
         self.assertIn("Navn: Left", w.materialDetails.toPlainText())

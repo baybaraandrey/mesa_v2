@@ -1,0 +1,104 @@
+/* Shared color layer. Font, spacing and touch sizes stay in the original rules. */
+* {
+    color: $text;
+    background: $background;
+    selection-color: $on_accent;
+    selection-background-color: $accent;
+}
+QFrame, QDialog, QDialog QWidget, QToolTip, QComboBox QAbstractItemView,
+QPushButton, QToolButton, QComboBox, QCheckBox, QSlider, QScrollBar, QSpinBox, QDoubleSpinBox {
+    color: $text; background: $panel; border-color: $border;
+}
+#centerPanel, #machineFrame, #phcStatus, #outputs, #feedback, #control,
+#velocity, #jog, #gcodeFrame, #droFrame, #simControlFrame, #simStatusFrame, #settingsGroup {
+    border-color: $border;
+}
+QLabel[objectName$$="Title"], #previewMaterial, #actualFeedCaption, #actualFeedValue,
+#btn_load, #fileNameLabel, #reloadProgram, QHeaderView::section {
+    background: $header; color: $text; border-color: $border;
+}
+QTabBar::tab, QCheckBox::indicator { background: $panel; color: $text; border-color: $border; }
+QTabBar::tab:hover, QPushButton:hover, QToolButton:hover, QComboBox:hover,
+#btn_load:hover, #reloadProgram:hover { background: $header; color: $dro; border-color: $accent; }
+QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QTableView, QTreeView, QListView,
+QDoubleSpinBox, QSpinBox, QComboBox QAbstractItemView {
+    background: $panel; color: $text; border-color: $border;
+    alternate-background-color: $background; gridline-color: $border;
+    selection-color: $on_accent; selection-background-color: $accent;
+}
+QComboBox QAbstractItemView::item:hover, QAbstractItemView::item:hover { background: $header; color: $text; }
+QAbstractItemView::item:selected, QComboBox QAbstractItemView::item:selected,
+#mdiHistory::item:selected, #shapeList::item:selected, #referenceMenu::item:selected,
+QTabBar::tab:selected, QPushButton:checked, QPushButton:pressed, QToolButton:pressed,
+#viewTop, #btn_load:pressed, #reloadProgram:pressed, QCheckBox::indicator:checked {
+    background: $accent; color: $on_accent; border-color: $accent;
+}
+QPushButton:checked:pressed, #viewTop:pressed { background: $header; color: $dro; }
+QPushButton:focus, QToolButton:focus, QComboBox:focus, QLineEdit:focus,
+QSpinBox:focus, QDoubleSpinBox:focus, QPlainTextEdit:focus, QAbstractItemView:focus,
+#dimensionForm QDoubleSpinBox:focus, #dimensionForm QLineEdit:focus {
+    border-color: $accent;
+}
+#languageSelector:focus, #themeSelector:focus {border-color: $accent;}
+QCheckBox::indicator:focus, QTabBar::tab:selected:focus, QPushButton:checked:focus {
+    border-color: $text;
+}
+#dimensionForm QDoubleSpinBox:focus, #dimensionForm QLineEdit:focus { color: $dro; }
+QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
+#dimensionForm QDoubleSpinBox::up-button, #dimensionForm QDoubleSpinBox::down-button {
+    background: $header; border-color: $border;
+}
+QPushButton:disabled, QToolButton:disabled, QCheckBox:disabled, QComboBox:disabled,
+QLineEdit:disabled, QDoubleSpinBox:disabled, #btn_load:disabled, #reloadProgram:disabled {
+    background: $background; color: $muted; border-color: $border;
+}
+#modeBanner, #gCodes, #mCodes { border-color: $border; }
+#xLabel, #yLabel { color: $dro; background: $header; }
+DROLabel, #droX, #droY { color: $dro; background: $background; border-color: $border; }
+#droX[isHomed="false"], #droY[isHomed="false"] { color: $muted; }
+#graphics, #gcodeEditor, #referenceSource { background: #000000; color: #e4eaf1; }
+EditorBase {
+    qproperty-styleColor0: #e4eaf1;
+    qproperty-styleColor1: #9eafa9;
+    qproperty-styleColor2: $cut;
+    qproperty-styleColor3: $pierce;
+    qproperty-styleColor4: #e4eaf1;
+    qproperty-styleColor5: $cut;
+    qproperty-styleColor6: #e4eaf1;
+    qproperty-styleColor7: $pierce;
+    qproperty-styleColorMarginText: $cut;
+    qproperty-styleColorMarginBackground: #171c22;
+    qproperty-styleColorMarkerBackground: #374657;
+    qproperty-styleColorSelectionText: $on_accent;
+    qproperty-styleColorSelectionBackground: $accent;
+}
+#touchKeyboard { background: $panel; border-color: $accent; }
+#touchKeyboard QLabel { color: $text; }
+#touchKeyboard QLineEdit { background: $background; color: $text; border-color: $accent; }
+#touchKeyboard QPushButton { background: $header; color: $text; border-color: $border; }
+#touchKeyboard QPushButton:focus { border-color: $accent; }
+#touchKeyboard QPushButton[accent="true"], #touchKeyboard QPushButton:pressed {
+    background: $accent; color: $on_accent;
+}
+#touchKeyboard QPushButton:disabled { background: $background; color: $muted; border-color: $border; }
+#galleryCards::item { border-color: $border; }
+#galleryCards::item:selected { background: $accent; color: $on_accent; }
+
+/* Keep machine state separate from decorative selections in every palette. */
+#modeBanner[simulation="true"] { color: #ffee06; background: #36362e; }
+#btn_estop { color: #16160e; background: #ffee06; }
+#btn_machine[machineOn="true"], QFrame[active="true"] {
+    color: #16160e; background: #ffee06; border-color: #ffee06;
+}
+QFrame[objectName^="ind_"][active="false"] { background: #36362e; border-color: #b0b0b0; }
+QFrame[warning="true"], QFrame[objectName^="ind_"][warning="true"] { background: #ffab00; border-color: #ffab00; }
+QFrame[alarm="true"], QFrame[objectName^="ind_"][alarm="true"],
+#btn_estop[estopped="true"], #btn_estop:pressed, #modeBanner[machine="true"],
+#faultMessage[fault="true"] { background: #ff0000; color: black; border-color: #ff0000; }
+#faultMessage[ready="true"][fault="false"] { background: #16160e; color: #ffee06; }
+#faultMessage[ready="false"][fault="false"] { background: #16160e; color: #b0b0b0; }
+#torch[live="true"] { background: #ff6500; color: black; }
+#torch[live="false"] { background: #16160e; color: #ffee06; }
+#torch[live="false"]:disabled { color: #b0b0b0; border-color: #b0b0b0; }
+QLabel[invalidPath="true"] { background: #16160e; color: #ffb347; }
+

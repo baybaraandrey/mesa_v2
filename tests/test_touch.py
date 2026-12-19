@@ -87,7 +87,6 @@ class Touch(unittest.TestCase):
         w.rightPages.addWidget(e)
         w.mainTabs.addTab("CONVERSATIONAL")
         h.reference = Reference(w, ROOT)
-        w.mainTabs.currentChanged.connect(w.leftPages.setCurrentIndex)
         w.mainTabs.currentChanged.connect(w.rightPages.setCurrentIndex)
         h.mdi = Entry(w, self.folder / "history", self.actions.send, lambda msg: None, lambda: None)
         w.coordValue.setText("G54")

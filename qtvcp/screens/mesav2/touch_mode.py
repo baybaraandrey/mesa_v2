@@ -4,6 +4,7 @@ from pathlib import Path
 from weakref import WeakKeyDictionary
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
 from language import Language, put, tr
+from mesa_themes import ORIGINAL, THEMES, ROOT, settings_page, stylesheet
 from touch_keyboard import Keypad, Multi, Spin, alive, editor
 
 Qt, E = C.Qt, C.QEvent
@@ -102,7 +103,8 @@ class TouchMode(C.QObject):
         bar.addWidget(self.toggle)
         w.rootLayout.insertLayout(1, bar)
         self.pad = Keypad(self)
-        self.rules = Path(__file__).with_name("touch.qss").read_text()
+        self.base = w.styleSheet() or (ROOT / "mesav2.qss").read_text()
+        self.touch_rules = (ROOT / "touch.qss").read_text()
         self.multi = W.QPushButton("Multi")
         self.multi.setCheckable(True)
         self.multi.setMinimumHeight(36)
@@ -118,11 +120,19 @@ class TouchMode(C.QObject):
         self.tabs.currentChanged.connect(self.interrupt)
         self.app = W.QApplication.instance()
         self.app.applicationStateChanged.connect(self.app_state)
-        self.language = Language(handler, bar)
+        self.settings_tab, combo, self.theme = settings_page(w, self.settings)
+        self.tabs.currentChanged.connect(self.show_left_page)
+        self.language = Language(handler, combo)
+        self.theme.currentIndexChanged.connect(self.change_theme)
         self.app.installEventFilter(self)
         self.switch(self.settings.value("input_mode", "Desktop") == "Touch", False)
-        # QtVCP loads its main QSS after initialized__.
-        C.QTimer.singleShot(0, self.restyle)
+
+    def show_left_page(self, index):
+        self.w.leftPages.setCurrentIndex(0 if index == self.settings_tab else index)
+
+    def change_theme(self):
+        self.restyle()
+        self.language.save_choice("theme", self.theme)
 
     def switch(self, on, save=True):
         self.interrupt()
@@ -159,10 +169,21 @@ class TouchMode(C.QObject):
     def restyle(self):
         if not alive(self.w):
             return
-        style = self.w.styleSheet().removesuffix("\n" + self.rules)
+        key = self.theme.currentData()
+        palette = THEMES[key]
+        changed = getattr(self.w, "mesa_palette", THEMES[ORIGINAL]) != palette
+        self.w.mesa_palette = palette
+        style, self.rules = stylesheet(self.base, self.touch_rules, key)
         css = style + ("\n" + self.rules if self.enabled else "")
         if css != self.w.styleSheet():
             self.w.setStyleSheet(css)
+        if changed:
+            if hasattr(self.handler, "_set_jog_icons"):
+                self.handler._set_jog_icons(palette.dro)
+            self.handler.conversation.recolor()
+            if hasattr(self.handler, "reference"):
+                self.handler.reference.recolor()
+            self.w.update()
 
     def input_method(self, w):
         key = "mesaInputMethod"

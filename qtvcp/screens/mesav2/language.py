@@ -80,7 +80,7 @@ def list_entry(view, source, item=None, tip=""):
 
 
 class Language(C.QObject):
-    def __init__(self, handler, bar):
+    def __init__(self, handler, combo):
         self.w = handler.w
         super().__init__(self.w)
         self.w.mesa_language = self
@@ -90,17 +90,10 @@ class Language(C.QObject):
         self.help = catalog(ROOT / "nb_help.json")
         self.patterns = [(k, re.compile(re.escape(k).replace(r"\{\}", "(.+?)")), v)
                          for k, v in self.words.items() if "{}" in k]
-        self.combo = W.QComboBox(self.w)
-        self.combo.setFocusPolicy(C.Qt.TabFocus)
-        self.combo.setObjectName("languageSelector")
-        self.combo.setFixedSize(158, 34)
-        self.combo.setStyleSheet("QComboBox {font-size:10pt; padding:1px;}")
-        self.combo.setAccessibleName("Language")
-        self.combo.setToolTip("Language")
+        self.combo = combo
         self.combo.addItem("English", "en")
         self.combo.addItem("Norsk (bokmål)", "nb_NO")
         self.combo.setEnabled(bool(self.words))
-        bar.insertWidget(1, self.combo)
         self.norwegian = bool(self.words and self.settings.value("language", "en") == "nb_NO")
         self.combo.setCurrentIndex(int(self.norwegian))
         self.combo.currentIndexChanged.connect(self.switch)
@@ -166,17 +159,23 @@ class Language(C.QObject):
                 self.combo.setCurrentIndex(0)
             return
         self.norwegian = index == 1
-        put(self.combo, "Language", "tip")
         self.refresh()
+        self.save_choice("language", self.combo)
+
+    def save_choice(self, key, combo):
+        put(combo, key.capitalize(), "tip")
         try:
             if self.settings.isWritable() and self.settings.status() == C.QSettings.NoError:
-                self.settings.setValue("language", self.combo.currentData())
+                self.settings.setValue(key, combo.currentData())
                 self.settings.sync()
                 if self.settings.status() == C.QSettings.NoError:
                     return
         except (OSError, RuntimeError):
             pass
-        put(self.combo, "Language changed for this session only", "tip")
+        notice = key.capitalize() + " changed for this session only"
+        put(combo, notice, "tip")
+        if hasattr(self.handler, "_message"):
+            self.handler._message(notice)
 
     def refresh(self):
         for widget in self.w.findChildren(W.QWidget):

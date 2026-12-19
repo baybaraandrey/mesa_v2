@@ -6,6 +6,7 @@ from math import cos, radians, sin, isfinite
 from pathlib import Path
 
 from PyQt5 import QtWidgets as W, QtCore as C
+from mesa_themes import THEMES, colors
 from language import list_entry, options, put
 
 from drawings import Plot, Sketch
@@ -214,7 +215,7 @@ class Dimension(W.QDoubleSpinBox):
 
         super().paintEvent(event)
         painter = QPainter(self)
-        painter.setPen(QColor("#ffee06"))
+        painter.setPen(QColor(colors(self).accent))
         option = W.QStyleOptionSpinBox()
         self.initStyleOption(option)
         for button, text in ((W.QStyle.SC_SpinBoxUp, "+"), (W.QStyle.SC_SpinBoxDown, "−")):
@@ -261,6 +262,7 @@ class Conversation(W.QWidget):
             action.setEnabled(False)
         left.addWidget(self.plot, 1)
         legend = row(left)
+        self.legend = []
         for text, color in [
             ("Nominal", "#abb5ac"),
             ("Cut →", "#ffee06"),
@@ -269,6 +271,7 @@ class Conversation(W.QWidget):
             ("Conflict", "#ff7460"),
         ]:
             tag = W.QLabel(text)
+            self.legend.append(tag)
             tag.setStyleSheet("color:" + color)
             legend.addWidget(tag)
         self.report = W.QPlainTextEdit()
@@ -347,6 +350,16 @@ class Conversation(W.QWidget):
         self.load = button(bar, "LOAD MAIN", self.accept)
         self.array = ARRAY.copy()
         self.rebuild()
+
+    def recolor(self):
+        tone = colors(self)
+        paints = ("#abb5ac", tone.cut, tone.pierce, "#bb98ff", "#ff7460")
+        for tag, color in zip(self.legend, paints):
+            tag.setStyleSheet("color:" + color + "; background:#101310" if tone is THEMES["industrial_light"]
+                              else "color:" + color)
+        self.gallery.recolor()
+        self.sketch.update()
+        self.plot.update()
 
     @property
     def current(self):

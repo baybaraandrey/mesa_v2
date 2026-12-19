@@ -220,6 +220,10 @@ class HandlerClass:
             self.geometry_timer.timeout.connect(self._run_geometry_regression)
             self.geometry_timer.start(1000)
 
+    def before_loop__(self):
+        # QtVCP reapplies its default QSS between initialized__ and the event loop.
+        self.touch_ui.restyle()
+
     def closing_cleanup__(self):
         self.touch_ui.close()
         self._stop_all_jogs()
@@ -325,11 +329,11 @@ class HandlerClass:
         self.reference = Reference(w, PROJECT_ROOT)
         self.mdi = Entry(w, INFO.MDI_HISTORY_PATH, self._dispatch_mdi, self._message,
                          lambda: self.reference.open_page("operator-manual.md"))
-        w.mainTabs.currentChanged.connect(w.leftPages.setCurrentIndex)
         w.mainTabs.currentChanged.connect(w.rightPages.setCurrentIndex)
         self.job_bar = QtWidgets.QHBoxLayout()
         w.centerLayout.addLayout(self.job_bar)
         w.torch = QtWidgets.QPushButton()
+        w.torch.setObjectName("torch")
         w.torch.setFixedHeight(44)
         w.torch.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
         w.torch.clicked.connect(self._toggle_torch)
@@ -386,7 +390,7 @@ class HandlerClass:
             widget = getattr(w, name)
             widget.setSizePolicy(QtWidgets.QSizePolicy.Ignored, widget.sizePolicy().verticalPolicy())
 
-    def _set_jog_icons(self):
+    def _set_jog_icons(self, color="#ffee06"):
         # Use the installed QtPlasmaC artwork, retaining the XY text as fallback.
         images = Path(self.paths.IMAGEDIR) / "qtplasmac" / "images"
         for axis in ("X", "Y"):
@@ -398,7 +402,7 @@ class HandlerClass:
                     continue
                 painter = QtGui.QPainter(pixmap)
                 painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-                painter.fillRect(pixmap.rect(), QtGui.QColor("#ffee06"))
+                painter.fillRect(pixmap.rect(), QtGui.QColor(color))
                 painter.end()
                 button.setIcon(QtGui.QIcon(pixmap))
                 button.setText("")

@@ -1,5 +1,7 @@
 # Shapes and editable patterns
 
+The drawing colors described here use **Original Yellow**. Other [themes](touch-mode.md) change the colors of cuts and guide marks. The symbols stay the same.
+
 Open **Conversational → Gallery**. Type a number, a name or a trade term such as saddle, doubler, lug or PCD. The Burny filter shows 01 through 50 in book order. Favorite toggles the selected card. Recent keeps the last 20 choices. Choose **Replace feature** to change the current drawing, **+ Feature** to add geometry to its part, or **+ Part** for a separate row. Double-click replaces the selected feature.
 
 All dimensions are nominal millimetres. Width is horizontal, height vertical, Ø is diameter, R is radius and T is thickness. Local X points right. Positive angles turn counterclockwise from +X unless a field says otherwise. Finished profiles are yellow in the sketch and openings are cyan. Focus a dimension for its value, with a highlight on matching edges, radii, centres or pitch circles. The two outside dimensions show the complete local envelope. A hidden or inactive variant value has no effect on the current shape.

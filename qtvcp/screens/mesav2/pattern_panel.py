@@ -4,10 +4,11 @@ from copy import deepcopy
 from math import radians, degrees, fmod
 from cmath import phase, rect
 from PyQt5 import QtWidgets as W, QtGui as G, QtCore as C
+from mesa_themes import colors
 from language import options, put, tr
 
 from profiles_xy import check, feature, qpoint
-from drawings import arrow, pen, mark, CYAN, GOLD
+from drawings import arrow, pen, mark
 import patterns as model
 from metric_grid import number
 
@@ -448,6 +449,7 @@ class PatternPanel(W.QWidget):
             self.schedule()
 
     def overlay(self, p, cam):
+        tone = colors(self.e)
         if not self.poses:
             return
 
@@ -455,11 +457,11 @@ class PatternPanel(W.QWidget):
             return cam.screen(self.world(z))
 
         start = screen(self.poses[0][1])
-        pen(p, CYAN, 1, Qt.DashLine)
+        pen(p, tone.pierce, 1, Qt.DashLine)
         for key, trace in self.hits:
             if key and cam.view.intersects(cam.transform.mapRect(trace.bounds)):
                 p.drawPath(cam.transform.map(trace.nominal))
-        pen(p, CYAN, 1, Qt.DashLine)
+        pen(p, tone.pierce, 1, Qt.DashLine)
         if self.kind == "Polar":
             center = complex(self.p["cx"], self.p["cy"])
             mid = screen(center)
@@ -486,10 +488,10 @@ class PatternPanel(W.QWidget):
                     arrow(p, start, end)
                     text = number(abs(self.poses[i][1] - self.poses[0][1])) + " mm"
                     p.drawText(qpoint((start + end) / 2 + 6 - 7j), text)
-        pen(p, GOLD, 2)
+        pen(p, tone.cut, 2)
         mark(p, start, 8)
         p.drawEllipse(qpoint(start), 10, 10)
-        pen(p, CYAN, 1)
+        pen(p, tone.pierce, 1)
         if len(self.poses) >= 1000 and not self.skipped:
             return
         for key, z, _ in self.poses:

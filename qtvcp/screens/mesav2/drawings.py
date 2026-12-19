@@ -3,13 +3,14 @@
 from cmath import phase, rect
 from math import isfinite, radians
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
+from mesa_themes import colors
 from language import tr
 from profiles_xy import generate, qpoint, outline
 from nesting import new_feature
 from metric_grid import indices, number, spacing
 
 Qt = C.Qt
-INK, GOLD, CYAN, GREY, RED = "#101310", "#ffee06", "#63e2e1", "#abb5ac", "#ff7460"
+INK, GREY, RED = "#101310", "#abb5ac", "#ff7460"
 
 
 def pen(p, color, width=1, style=Qt.SolidLine):
@@ -293,6 +294,7 @@ class Plot(W.QWidget):
         return axes
 
     def draw_rulers(self, p, cam, axes, box):
+        tone = colors(self)
         v = cam.view
         x0, y0 = v.left(), v.bottom()
         pen(p, "#77857b")
@@ -323,11 +325,11 @@ class Plot(W.QWidget):
                 if r.left() < 0 or r.top() < 18 or r.bottom() > last[x]:
                     continue
                 last[x] = r.top() - 3
-            pen(p, CYAN if value == 0 else "#c1ccc3")
+            pen(p, tone.pierce if value == 0 else "#c1ccc3")
             p.drawText(r, Qt.AlignCenter, text)
         if box is not None:
             proj = cam.transform.mapRect(box)
-            pen(p, GOLD, 2)
+            pen(p, tone.cut, 2)
             for x in (proj.left(), proj.right()):
                 if x0 <= x < v.right():
                     p.drawLine(C.QLineF(x, y0, x, y0 + 7))
@@ -336,6 +338,7 @@ class Plot(W.QWidget):
                     p.drawLine(C.QLineF(x0 - 7, y, x0, y))
 
     def draw_sheet(self, p, cam, sheet):
+        tone = colors(self)
         v, z = cam.view, cam.zero
         origin = C.QRectF(z.real - 23, z.imag - 35, 57, 57) if v.contains(qpoint(z)) else C.QRectF()
         occupied = [origin]
@@ -355,7 +358,7 @@ class Plot(W.QWidget):
                 p.drawText(r, Qt.AlignCenter, text)
                 occupied.append(r)
             if s["sx"] or s["sy"]:
-                pen(p, CYAN, 2)
+                pen(p, tone.pierce, 2)
                 corner = sheet.bottomLeft()
                 p.drawRect(C.QRectF(corner.x() - 3, corner.y() - 3, 6, 6))
                 text = tr(self, "Sheet") + f" X {number(s['sx'])}  Y {number(s['sy'])} mm"
@@ -368,7 +371,7 @@ class Plot(W.QWidget):
                     p.drawText(r, Qt.AlignCenter, text)
                     occupied.append(r)
         if not origin.isNull():
-            pen(p, CYAN, 1.5)
+            pen(p, tone.pierce, 1.5)
             mark(p, z, 5)
             for direction, name in ((1, "X"), (-1j, "Y")):
                 end = z + direction * 17
@@ -384,12 +387,13 @@ class Plot(W.QWidget):
         return occupied
 
     def draw_traces(self, p, cam, occupied):
+        tone = colors(self)
         pen(p, "#bb98ff", 1, Qt.DashLine)
         p.drawPath(cam.transform.map(self.rapids))
         nominal = G.QPen(G.QColor(GREY), 3)
-        pierce = G.QPen(G.QColor(CYAN), 2)
+        pierce = G.QPen(G.QColor(tone.pierce), 2)
         cuts = {
-            (error, selected): G.QPen(G.QColor(RED if error else GOLD), 1.6 if selected else 1)
+            (error, selected): G.QPen(G.QColor(RED if error else tone.cut), 1.6 if selected else 1)
             for error in (True, False)
             for selected in (True, False)
         }
@@ -444,10 +448,11 @@ class Plot(W.QWidget):
                     break
 
         for error, centres in dots.items():
-            pen(p, RED if error else CYAN, 2)
+            pen(p, RED if error else tone.pierce, 2)
             p.drawPoints(G.QPolygonF(centres))
 
     def draw_status(self, p, cam, box):
+        tone = colors(self)
         y = self.height() - self.STATUS
         p.fillRect(0, y, self.width(), self.STATUS, G.QColor("#191e19"))
         step = self.interval
@@ -467,7 +472,7 @@ class Plot(W.QWidget):
             for x in (start, end):
                 p.drawLine(C.QLineF(x, y + 7, x, y + 15))
             p.setRenderHint(G.QPainter.Antialiasing, False)
-        pen(p, RED if self.stale or (self.layout_data and not self.layout_data.valid) else GOLD)
+        pen(p, RED if self.stale or (self.layout_data and not self.layout_data.valid) else tone.cut)
         if self.stale:
             p.drawText(
                 8,
@@ -508,6 +513,7 @@ class Sketch(W.QWidget):
         self.labels = {}
 
     def paintEvent(self, event):
+        tone = colors(self)
         p = G.QPainter(self)
         p.setRenderHint(G.QPainter.Antialiasing)
         p.fillRect(self.rect(), G.QColor(INK))
@@ -536,7 +542,7 @@ class Sketch(W.QWidget):
         def pos(z):
             return origin + z.conjugate() * k
 
-        pen(p, GOLD, 1.6)
+        pen(p, tone.cut, 1.6)
         for c, line in zip(curves, raw):
             path = [pos(z) for z in line]
             p.drawPath(outline(path))
@@ -548,13 +554,13 @@ class Sketch(W.QWidget):
         left, right = pos(complex(box.left(), 0)).real, pos(complex(box.right(), 0)).real
         top, bottom = pos(complex(0, box.bottom())).imag, pos(complex(0, box.top())).imag
         datum = complex(left, bottom) if v["origin"] == "Lower left" else origin
-        pen(p, CYAN, 2)
+        pen(p, tone.pierce, 2)
         p.drawEllipse(qpoint(datum), 3, 3)
 
         def dim(key, a, b, offset):
             if key not in self.labels or abs(a - b) < 1:
                 return
-            pen(p, CYAN if key == self.active else GREY, 1.5 if key == self.active else 1)
+            pen(p, tone.pierce if key == self.active else GREY, 1.5 if key == self.active else 1)
             for q in (a, b):
                 p.drawLine(qpoint(q), qpoint(q + offset * 1.2))
             a, b = a + offset, b + offset
@@ -598,7 +604,7 @@ class Sketch(W.QWidget):
                 dim("ex", origin, complex(t.real, origin.imag), 18j)
                 dim("ey", complex(t.real, origin.imag), t, 18)
             if c is not None:
-                pen(p, CYAN if self.active == "arc_r" else GREY, 1, Qt.DashLine)
+                pen(p, tone.pierce if self.active == "arc_r" else GREY, 1, Qt.DashLine)
                 mark(p, pos(c))
                 p.drawLine(qpoint(pos(c)), qpoint(t))
                 if "mx" in self.labels:
@@ -623,7 +629,7 @@ class Sketch(W.QWidget):
                         else "r"
                         + str((0 if c.real < 0 else 1) if c.imag < 0 else (3 if c.real < 0 else 2))
                     )
-                    pen(p, CYAN if key == self.active else GREY)
+                    pen(p, tone.pierce if key == self.active else GREY)
                     mark(p, pos(c), 3)
                     radius = v[key]
                     z = pos(c)
@@ -634,7 +640,7 @@ class Sketch(W.QWidget):
         if v["shape"] != "Gusset":
             dim("height", complex(left, top), complex(left, bottom), -19)
         if "pitch" in self.labels:
-            pen(p, CYAN if self.active == "pitch" else GREY, 1, Qt.DashLine)
+            pen(p, tone.pierce if self.active == "pitch" else GREY, 1, Qt.DashLine)
             r = v["pitch"] * k / 2
             p.drawEllipse(qpoint(origin), r, r)
             if "outer" in self.labels:
@@ -642,7 +648,7 @@ class Sketch(W.QWidget):
             center = curves[1 if v["shape"] == "Flange" else 0].segments[0][1]
             z = pos(center)
             # Radial callout to the first hole, away from the pitch dimension.
-            pen(p, CYAN if self.active == "hole" else GREY)
+            pen(p, tone.pierce if self.active == "hole" else GREY)
             target = z + (1 if z.real >= origin.real else -1) * v["hole"] * k / 2
             stop = complex(self.width() * 0.52 if z.real >= origin.real else self.width() * 0.1, 87)
             p.drawLine(qpoint(target), qpoint(stop))
@@ -656,7 +662,7 @@ class Sketch(W.QWidget):
         if angle and (self.labels[angle][1] % 360 or angle == self.active):
             a = self.labels[angle][1]
             at = origin if v["shape"] in ("Gusset", "Sector", "Line / arc") else complex(right + 30, 38)
-            pen(p, CYAN if self.active == angle else GREY)
+            pen(p, tone.pierce if self.active == angle else GREY)
             p.drawArc(C.QRectF(at.real - 16, at.imag - 16, 32, 32), 0, int(a * 16))
             for t in (0, a):
                 p.drawLine(qpoint(at), qpoint(at + rect(20, -radians(t))))
@@ -666,7 +672,7 @@ class Sketch(W.QWidget):
             rows[6] = self.active
         for i, key in enumerate(rows[:7]):
             name, value = self.labels[key]
-            pen(p, CYAN if self.active == key else GOLD)
+            pen(p, tone.pierce if self.active == key else tone.cut)
             p.drawText(
                 C.QRectF(self.width() * 0.64, 5 + i * 25, self.width() * 0.36 - 4, 24),
                 Qt.AlignVCenter | Qt.AlignLeft,

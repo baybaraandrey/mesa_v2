@@ -1,5 +1,7 @@
 # Single Cut and Conversational
 
+The drawing colors described here use **Original Yellow**. Other [themes](touch-mode.md) change the colors of cuts and guide marks. The symbols stay the same.
+
 Open [Shape gallery and editable patterns](shapes-patterns.md) for the Burny drawings, shipyard templates, chain restrictions and repeat examples.
 
 Both tools make metric XY jobs. Conversational editing works offline. Before loading, verify the active work origin, homing and stationary state. Resolve any process fault or clearance warning and DISARM. Use [Bounds and Torch](job-safety.md) to check the job before starting. Only an explicit load replaces the current program. Save any needed conversational file before closing. Normal idle shutdown removes temporary jobs. An interruption can leave temporary files behind. Restart metadata always expires with the session.

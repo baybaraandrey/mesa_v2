@@ -247,7 +247,7 @@ def controls():
     yield 350
     capture("")
     ref = self.reference
-    w.mainTabs.setCurrentIndex(w.mainTabs.count() - 1)
+    w.mainTabs.setCurrentIndex(ref.tab)
     for i, page in enumerate(ref.pages):
         ref.menu.setCurrentRow(i)
         yield 90
@@ -945,7 +945,7 @@ def campreview():
         for value, target in zip(s.actual_position, endpoint):
             near(value, target)
     ref = self.reference
-    w.mainTabs.setCurrentIndex(w.mainTabs.count()-1)
+    w.mainTabs.setCurrentIndex(ref.tab)
     original = s.file
     ref.open_link(QUrl("cam-postprocessors.md"))
     for post in ("freecad/mesa_v2_post.py", "sheetcam/mesa_v2.scpost", "fusion360/mesa_v2.cps"):
@@ -1013,6 +1013,55 @@ def cam():
     assert self.check.problem.startswith("OUT OF BOUNDS"), self.check.problem
 
 
+def themes():
+    """Switch styles with a real QtVCP preview and a loaded, idle job."""
+    from mesa_themes import THEMES
+    ui = self.touch_ui
+    yield from load("complex_cutting", 2100)
+    w.zoomIn.click()
+    yield 350
+    w.mdiLine.setText("G1 X5.25")
+    editor = w.gcodeEditor
+    editor.setCursorPosition(3, 0)
+
+    def state():
+        s.poll()
+        return (s.file, s.task_state, s.task_mode, s.actual_position[:2], s.feedrate,
+                s.rapidrate, s.motion_line, editor.getCursorPosition(), editor.text(),
+                w.graphics.get_zoom_distance(), w.droX.text(), w.droY.text(), w.mdiLine.text(),
+                pin("status-interlock"), pin("status-armed"), pin("status-cycle-start"),
+                pin("torch-enabled"), pin("request-count"), pin("reference-velocity"))
+
+    before = state()
+    assert not any(before[-4:-1])
+    original = w.styleSheet()
+    w.mainTabs.setCurrentIndex(ui.settings_tab)
+    for code in ("en", "nb_NO"):
+        ui.language.combo.setCurrentIndex(ui.language.combo.findData(code))
+        for key, palette in THEMES.items():
+            ui.theme.setCurrentIndex(ui.theme.findData(key))
+            yield 120
+            assert ui.theme.currentData() == key and w.mainTabs.currentIndex() == ui.settings_tab
+            assert w.leftPages.currentWidget() is w.centerPanel and w.rightPages.currentIndex() == ui.settings_tab
+            assert state() == before, key
+            assert editor.styleColorBackground.name() == "#000000"
+            assert editor.styleColorMarginText.name() == palette.cut.lower(), key
+            if code == "nb_NO" and key == "industrial_light":
+                capture("_settings_nb")
+            if code == "en" and key == "graphite_blue":
+                capture("_settings_en")
+                w.mainTabs.setCurrentIndex(0)
+                yield 200
+                capture("_graphite")
+                w.mainTabs.setCurrentIndex(ui.settings_tab)
+    ui.theme.setCurrentIndex(ui.theme.findData("original_yellow"))
+    ui.language.combo.setCurrentIndex(0)
+    w.mainTabs.setCurrentIndex(0)
+    yield 250
+    assert state() == before and original == w.styleSheet()
+    assert editor.styleColorMarginText.name() == "#ffee06"
+
+
 def run():
     yield 1350
     assert not w.zeroXY.isEnabled()
@@ -1024,7 +1073,7 @@ def run():
     click(w.btn_home)
     yield from wait(lambda: all(s.homed[:2]) and w.zeroXY.isEnabled())
     suite = os.environ["MESAV2_SUITE"]
-    suites = {fn.__name__: fn for fn in (freecad, camduplicates, campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
+    suites = {fn.__name__: fn for fn in (themes, freecad, camduplicates, campreview, cam, camfaults, camabort, dryfaults, recovery, history, stats, shapes, single,
                                          framing, torch, boundaries, controls, limits, examples, faults)}
     yield from suites[suite]()
     print("PASS", suite)

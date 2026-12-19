@@ -1,6 +1,7 @@
 """Embedded vector catalogue and focus-aware local dimensions."""
 
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
+from mesa_themes import colors
 from language import ROLE, list_entry, options, put, tr
 from profiles_xy import generate, outline, qpoint
 from nesting import new_feature
@@ -11,7 +12,7 @@ from metric_grid import number
 Qt = C.Qt
 
 
-def render(p, feature, box, active=""):
+def render(p, feature, box, tone):
     raw = generate(feature, 1, 0, 0)
     paths = [(c, outline(c.points())) for c in raw]
     bounds = C.QRectF()
@@ -23,20 +24,21 @@ def render(p, feature, box, active=""):
     transform.scale(k, -k)
     transform.translate(-bounds.center().x(), -bounds.center().y())
     for c, path in paths:
-        color = "#63e2e1" if c.inside else "#ffee06"
+        color = tone.pierce if c.inside else tone.cut
         p.setPen(G.QPen(G.QColor(color), 1.6))
         p.drawPath(transform.map(path))
     return bounds, transform, paths
 
 
 def sketch(widget, p, v):
-    from drawings import pen, arrow, label, mark, CYAN, GREY, GOLD, RED
+    from drawings import pen, arrow, label, mark, GREY, RED
 
+    tone = colors(widget)
     template = LIBRARY[v["shape"]]
     key = widget.active.removeprefix("@")
     spec = v["spec"]
     try:
-        bounds, transform, paths = render(p, v, C.QRectF(46, 28, widget.width() * 0.49 - 36, 116))
+        bounds, transform, paths = render(p, v, C.QRectF(46, 28, widget.width() * 0.49 - 36, 116), tone)
     except (ValueError, ArithmeticError) as e:
         pen(p, RED)
         p.drawText(widget.rect().adjusted(15, 6, -15, -6), Qt.AlignCenter | Qt.TextWordWrap, tr(widget, str(e)))
@@ -44,7 +46,7 @@ def sketch(widget, p, v):
     b = transform.mapRect(bounds)
 
     def dim(a, z, value, highlight):
-        pen(p, CYAN if highlight else GREY, 1.4)
+        pen(p, tone.pierce if highlight else GREY, 1.4)
         p.drawLine(qpoint(a), qpoint(z))
         arrow(p, a, z, 5)
         arrow(p, z, a, 5)
@@ -67,29 +69,29 @@ def sketch(widget, p, v):
                     and val > 0
                     and (abs(abs(start - o) * 2 - val) < 1e-5 or abs(abs(start - o) - val) < 1e-5)
                 ):
-                    pen(p, CYAN, 2)
+                    pen(p, tone.pierce, 2)
                     p.drawLine(transform.map(qpoint(o)), transform.map(qpoint(start)))
                 elif o is None and val > 0 and abs(abs(end - start) - val) < 1e-5:
-                    pen(p, CYAN, 3)
+                    pen(p, tone.pierce, 3)
                     p.drawLine(transform.map(qpoint(start)), transform.map(qpoint(end)))
                 start = end
     if key in ("pcd", "pcd2", "clock", "clock2"):
         value = spec["pcd2" if key.endswith("2") else "pcd"]
-        pen(p, CYAN, 1, Qt.DashLine)
+        pen(p, tone.pierce, 1, Qt.DashLine)
         p.drawEllipse(transform.map(C.QPointF()), transform.m11() * value / 2, transform.m11() * value / 2)
     if key in ("px", "py", "pitch", "dist", "off", "lx", "exx", "eyy"):
         centres = [transform.map(path.boundingRect().center()) for c, path in paths if c.inside]
-        pen(p, CYAN, 1.5)
+        pen(p, tone.pierce, 1.5)
         for center in centres:
             mark(p, complex(center.x(), center.y()), 4)
     x = int(widget.width() * 0.54)
     right = widget.width() - x - 4
-    pen(p, GOLD)
+    pen(p, tone.cut)
     p.drawText(C.QRect(x, 1, right, 35), Qt.TextWordWrap | Qt.AlignVCenter, tr(widget, v["shape"]))
     fields = list(spec)
     start = max(0, fields.index(key) - 2) if key in fields else 0
     for i, k in enumerate(fields[start : start + 5]):
-        pen(p, CYAN if key == k else GREY)
+        pen(p, tone.pierce if key == k else GREY)
         value = spec[k]
         if type(value) in (int, float):
             value = number(value)
@@ -136,9 +138,7 @@ class Gallery(W.QWidget):
         self.cards.setGridSize(C.QSize(158, 118))
         self.cards.setWordWrap(True)
         self.cards.setVerticalScrollMode(W.QListView.ScrollPerPixel)
-        self.cards.setStyleSheet(
-            "QListWidget::item {padding:3px;border:1px solid #353d34;} QListWidget::item:selected{background:#364338;color:#ffee06;}"
-        )
+        self.cards.setObjectName("galleryCards")
         base.addWidget(self.cards, 1)
         self.hint = W.QLabel()
         self.hint.setWordWrap(True)
@@ -222,17 +222,26 @@ class Gallery(W.QWidget):
                 token in " ".join((name, tr(self, name), t.family, tr(self, t.family), t.keywords)).lower() for token in q.split()
             ):
                 continue
-            if name not in self.icons:
-                img = G.QPixmap(128, 62)
-                img.fill(G.QColor("#101310"))
-                painter = G.QPainter(img)
-                painter.setRenderHint(G.QPainter.Antialiasing)
-                render(painter, new_feature(name), C.QRectF(5, 4, 118, 54))
-                painter.end()
-                self.icons[name] = G.QIcon(img)
-            item = W.QListWidgetItem(self.icons[name], name)
+            item = W.QListWidgetItem(self.icon(name), name)
             list_entry(self.cards, name, item, t.hint)
         self.cards.setCurrentRow(0)
+
+    def icon(self, name):
+        if name not in self.icons:
+            img = G.QPixmap(128, 62)
+            img.fill(G.QColor("#101310"))
+            painter = G.QPainter(img)
+            painter.setRenderHint(G.QPainter.Antialiasing)
+            render(painter, new_feature(name), C.QRectF(5, 4, 118, 54), colors(self))
+            painter.end()
+            self.icons[name] = G.QIcon(img)
+        return self.icons[name]
+
+    def recolor(self):
+        self.icons.clear()
+        for i in range(self.cards.count()):
+            item = self.cards.item(i)
+            item.setIcon(self.icon(item.data(ROLE)))
 
     def apply(self, mode):
         if not self.cards.currentItem():

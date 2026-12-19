@@ -1,6 +1,6 @@
 # Operator Manual
 
-Select **English** or **Norsk (bokmål)** on the bottom bar. The setting takes effect immediately and is remembered separately for simulation and machine. See [Language and input mode](touch-mode.md).
+Open **Settings** on the bottom bar to choose **Language** and **Theme**. Changes take effect immediately and are remembered separately for simulation and machine. The Desktop/Touch button stays at the bottom right. See [Settings and input mode](touch-mode.md).
 
 ## Recall an MDI command
 

@@ -2,6 +2,7 @@
 
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W, sip
 from language import put
+from mesa_themes import colors, THEMES, ORIGINAL
 
 Qt = C.Qt
 Spin = W.QAbstractSpinBox
@@ -89,7 +90,7 @@ class Echo(W.QLineEdit):
         if not self.hasSelectedText():
             r = self.cursorRect()
             p = G.QPainter(self)
-            p.fillRect(r.center().x(), 6, 2, self.height() - 12, G.QColor("#63e2e1"))
+            p.fillRect(r.center().x(), 6, 2, self.height() - 12, G.QColor(colors(self).pierce))
 
 
 class Keypad(W.QFrame):
@@ -99,17 +100,6 @@ class Keypad(W.QFrame):
         self.target = None
         self.page = "123"
         self.setObjectName("touchKeyboard")
-        self.setStyleSheet("""
-        #touchKeyboard { background:#1a211e; border:2px solid #68deda; border-radius:6px; }
-        #touchKeyboard QLabel {background:transparent; color:#b9cec8; font:10pt 'DejaVu Sans';}
-        #touchKeyboard QLineEdit {background:#090e0b; color:#ffffff; border:1px solid #63e2e1;
-            font:14pt 'DejaVu Sans Mono'; min-height:30px; padding:2px 7px;}
-        #touchKeyboard QPushButton {min-width:0; min-height:0; padding:0; border:1px solid #75857a;
-            background:#29312a; color:#ffee06; font:bold 11pt 'DejaVu Sans';border-radius:4px;}
-        #touchKeyboard QPushButton:disabled {background:#161915;color:#868c86;border:1px dashed #535d55;}
-        #touchKeyboard QPushButton[accent="true"] {background:#ffee06;color:#151810;}
-        #touchKeyboard QPushButton:pressed {background:#63e2e1;color:black;}
-        """)
         box = W.QVBoxLayout(self)
         box.setSpacing(4)
         box.setContentsMargins(7, 6, 7, 7)
@@ -360,7 +350,10 @@ class Keypad(W.QFrame):
         elif not ok:
             msg = "Incomplete input"
         put(self.info, self.label + ("    /    " + msg if msg else ""))
-        self.info.setStyleSheet("color:#ff9977" if not ok or self.error else "color:#b9cec8")
+        palette = colors(self)
+        hint = "#b9cec8" if palette is THEMES[ORIGINAL] else palette.text
+        error = "color:#ff9977" if palette is THEMES[ORIGINAL] else "color:#ff9977;background:#16160e"
+        self.info.setStyleSheet(error if not ok or self.error else "color:" + hint)
         for k in ("Apply", "Done"):
             if k in self.keys:
                 self.keys[k].setEnabled(ok)
